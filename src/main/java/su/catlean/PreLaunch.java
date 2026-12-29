@@ -30,7 +30,7 @@ public final class PreLaunch implements PreLaunchEntrypoint {
    public void onPreLaunch() {
       if (SystemUtils.IS_OS_WINDOWS) {
          SwingUtilities.invokeLater(() -> {
-            JFrame jFrame2 = new JFrame("CatLean");
+            JFrame jFrame2 = new JFrame("zizaClient");
             jFrame2.setDefaultCloseOperation(2);
             jFrame2.getContentPane().add(LoadingPanel.INSTANCE);
             jFrame2.pack();
