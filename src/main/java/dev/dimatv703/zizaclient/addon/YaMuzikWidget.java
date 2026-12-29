@@ -20,11 +20,10 @@ public final class YaMuzikWidget extends AddonWidget {
         Minecraft client = Minecraft.getInstance();
         String fullTitle = track.artists().isBlank()
                 ? track.title()
-                : track.artists() + " — " + track.title();
+                : track.title() + " — " + track.artists();
 
-        // Keep zizaClient's known-good widget renderer. Prefix the label with a
-        // music glyph so the widget remains recognizable even with its default icon.
-        String title = "♫  " + fullTitle;
+        // Music widget uses a clean text-only plate: no missing SVG icon or divider.
+        String title = fullTitle;
         int maxWidth = 220;
         while (!title.isEmpty() && client.font.width(title) > maxWidth) {
             title = title.substring(0, title.length() - 1);
@@ -36,7 +35,7 @@ public final class YaMuzikWidget extends AddonWidget {
             title += "…";
         }
 
-        context.drawSingleLine(title);
+        context.drawSingleLinePlain(title);
         context.setBounds(client.font.width(title) + 4.0f, client.font.lineHeight + 2.0f);
     }
 
