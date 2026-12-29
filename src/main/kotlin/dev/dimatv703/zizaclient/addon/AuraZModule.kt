@@ -9,9 +9,9 @@ import net.minecraft.world.item.AxeItem
 import net.minecraft.world.item.ShieldItem
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket
 import net.minecraft.world.InteractionHand
-import su.zizaclient.api.addon.feature.AddonModule
-import su.zizaclient.api.event.events.player.PlayerUpdateEvent
-import su.zizaclient.gofra.Flow
+import su.catlean.api.addon.feature.AddonModule
+import su.catlean.api.event.events.player.PlayerUpdateEvent
+import su.catlean.gofra.Flow
 import kotlin.math.atan2
 import kotlin.math.abs
 import kotlin.math.sqrt
