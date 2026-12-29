@@ -3,9 +3,9 @@ package dev.dimatv703.zizaclient.addon
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket
 import net.minecraft.world.phys.BlockHitResult
-import su.zizaclient.api.addon.feature.AddonModule
-import su.zizaclient.api.event.events.player.PlayerUpdateEvent
-import su.zizaclient.gofra.Flow
+import su.catlean.api.addon.feature.AddonModule
+import su.catlean.api.event.events.player.PlayerUpdateEvent
+import su.catlean.gofra.Flow
 
 object ClickTPModule : AddonModule("click-tp", "misc", listOf("ctp", "clicktp")) {
     private var blockOffset by setting("BlockOffset", 1.0f, -1.0f..1.0f)
