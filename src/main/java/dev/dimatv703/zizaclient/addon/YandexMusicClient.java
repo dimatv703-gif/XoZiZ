@@ -41,7 +41,7 @@ public final class YandexMusicClient {
             try {
                 String deviceId = UUID.randomUUID().toString();
                 String body = form(Map.of("client_id", CLIENT_ID, "device_id", deviceId,
-                        "device_name", "CatLean YaMuzik", "scope", "login:info music:content"));
+                        "device_name", "zizaClient YaMuzik", "scope", "login:info music:content"));
                 JsonObject result = requestJson(OAUTH + "/device/code", body, false);
                 String deviceCode = result.get("device_code").getAsString();
                 DeviceCode code = new DeviceCode(result.get("user_code").getAsString(),
