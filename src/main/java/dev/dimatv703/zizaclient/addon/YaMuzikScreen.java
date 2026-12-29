@@ -9,6 +9,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
+import su.catlean.client.render.font.Fonts;
 
 import java.awt.Color;
 import java.awt.Desktop;
@@ -213,16 +214,11 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // This is a regular Minecraft Screen, not CatLean's custom ClickGUI
-        // overlay. Collect text through the vanilla GUI extractor so it is
-        // submitted by the renderer that owns this screen.
-        g.text(Minecraft.getInstance().font, Component.literal(value),
-                Math.round(x), Math.round(y), color.getRGB(), false);
+        Fonts.getFontRenderer().render(g, value, x, y, color);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        g.centeredText(Minecraft.getInstance().font, Component.literal(value),
-                Math.round(x), Math.round(y), color.getRGB());
+        Fonts.getFontRenderer6().render2(g, value, x, y, color);
     }
 
     private void drawBrandLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
@@ -230,7 +226,7 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawMainTitle(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        drawLabel(g, value, x, y, color);
+        Fonts.getFontRenderer7().render(g, value, x, y, color);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
@@ -247,6 +243,10 @@ public final class YaMuzikScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        // Render through CatLean's auxiliary GUI renderer, matching the native ClickGUI.
+    }
+
+    public void renderOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         // This is the actual drawing hook used by this Minecraft/ClickGUI version.
         updateLayout();
         g.pose().pushMatrix();
