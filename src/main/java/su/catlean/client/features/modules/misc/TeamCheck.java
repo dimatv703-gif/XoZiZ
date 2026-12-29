@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.api.event.events.player.PlayerUpdateEvent;
@@ -15,7 +16,6 @@ import su.catlean.client.features.modules.SubCategories;
 import su.catlean.client.services.FriendManager;
 import su.catlean.gofra.Flow;
 import su.catlean.utils.MinecraftHolder;
-import su.catlean.utils.chat.ChatUtil;
 
 public final class TeamCheck extends Module {
    @NotNull
@@ -39,7 +39,6 @@ public final class TeamCheck extends Module {
             continue;
          }
 
-         // Remember the white/unselected state first; notify only after it changes.
          int teamColor = this.getTabColor(info);
          if (teamColor == 0) {
             Player player = MinecraftHolder.getMinecraft().level.getPlayerByUUID(info.getProfile().id());
@@ -124,7 +123,11 @@ public final class TeamCheck extends Module {
          case 0xAA5500 -> "коричневую";
          default -> String.format("#%06X", rgb);
       };
-      ChatUtil.defaultImpl(this, "Тиммейт " + name + " вступил в " + teamName + " команду", false, 2, null);
+
+      Component message = Component.literal("Тиммейт " + name + " вступил в ")
+         .append(Component.literal(teamName + " команду")
+            .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(rgb))));
+      MinecraftHolder.getLocalPlayer().sendSystemMessage(message);
    }
 
    @Override
