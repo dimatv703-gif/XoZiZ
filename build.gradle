@@ -8,6 +8,7 @@
  */
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'org.jetbrains.kotlin.jvm' version '2.2.20'
 }
 
 version = project.version
@@ -27,7 +28,10 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    runtimeOnly "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
+    implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
+    implementation 'com.googlecode.soundlibs:mp3spi:1.9.5.4'
+    implementation 'com.googlecode.soundlibs:jlayer:1.0.1.4'
+    implementation 'com.googlecode.soundlibs:tritonus-share:0.3.7.4'
 
     // kotlin stdlib, kotlinx-serialization, jsvg, netty-socks, media-player-info: bundled by the original jar
     implementation files('libs/catlean-bundled-libs.jar')
@@ -42,6 +46,9 @@ tasks.withType(JavaCompile).configureEach {
 
 
 jar {
+    from(configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA', 'module-info.class'
+    }
     archiveBaseName = 'zizaClient'
     // the original ships its libraries unrelocated inside the mod jar
     from(zipTree('libs/catlean-bundled-libs.jar')) {
