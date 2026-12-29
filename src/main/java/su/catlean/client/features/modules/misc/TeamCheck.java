@@ -7,7 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Team;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.api.event.events.player.PlayerUpdateEvent;
 import su.catlean.client.features.modules.Module;
@@ -44,7 +44,7 @@ public final class TeamCheck extends Module {
             continue;
          }
 
-         PlayerTeam team = player.getTeam();
+         Team team = player.getTeam();
          ChatFormatting color = team == null ? ChatFormatting.WHITE : team.getColor();
          int teamColor = color == null || color == ChatFormatting.WHITE || color == ChatFormatting.RESET
             ? 0
