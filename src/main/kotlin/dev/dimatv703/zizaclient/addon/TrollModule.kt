@@ -4,7 +4,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
-import su.zizaclient.api.addon.feature.AddonModule
+import su.catlean.api.addon.feature.AddonModule
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
