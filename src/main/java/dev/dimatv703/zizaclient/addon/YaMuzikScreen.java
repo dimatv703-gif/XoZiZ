@@ -201,7 +201,9 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer3().render2(g, value, x, y, color);
+        // Use the raw pose-stack overload: the GuiGraphicsExtractor overload
+        // centers text around x/y, while this screen supplies top-left positions.
+        Fonts.getFontRenderer3().render2(g.pose(), value, x, y, color, false, 0);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
