@@ -3,7 +3,6 @@ package su.catlean.client.features.modules.misc;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -94,25 +93,16 @@ public final class TeamCheck extends Module {
    }
 
    private void notifyTeam(String name, int rgb) {
-      ChatFormatting formatting = null;
-      for (ChatFormatting candidate : ChatFormatting.values()) {
-         Integer candidateColor = candidate.getColor();
-         if (candidateColor != null && candidateColor == rgb) {
-            formatting = candidate;
-            break;
-         }
-      }
-
-      String teamName = formatting == null ? String.format("#%06X", rgb) : switch (formatting) {
-         case DARK_RED, RED -> "красную";
-         case GOLD, YELLOW -> "жёлтую";
-         case DARK_GREEN, GREEN -> "зелёную";
-         case AQUA, DARK_AQUA -> "голубую";
-         case DARK_BLUE, BLUE -> "синюю";
-         case LIGHT_PURPLE, DARK_PURPLE -> "фиолетовую";
-         case DARK_GRAY, GRAY -> "серую";
-         case BLACK -> "чёрную";
-         default -> formatting.getName();
+      String teamName = switch (rgb) {
+         case 0xFF5555, 0xAA0000 -> "красную";
+         case 0xFFFF55, 0xFFAA00 -> "жёлтую";
+         case 0x55FF55, 0x00AA00 -> "зелёную";
+         case 0x55FFFF, 0x00AAAA -> "голубую";
+         case 0x5555FF, 0x0000AA -> "синюю";
+         case 0xFF55FF, 0xAA00AA -> "фиолетовую";
+         case 0x555555, 0xAAAAAA -> "серую";
+         case 0x000000 -> "чёрную";
+         default -> String.format("#%06X", rgb);
       };
       ChatUtil.defaultImpl(this, "Тиммейт " + name + " вступил в " + teamName + " команду", false, 2, null);
    }
