@@ -44,7 +44,7 @@ jobs:
         if: ${{ hashFiles('build.gradle') != '' }}
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.1'
+          gradle-version: '9.8.2'
       - name: Build mod
         if: ${{ hashFiles('build.gradle') != '' }}
         run: gradle --no-daemon clean build
