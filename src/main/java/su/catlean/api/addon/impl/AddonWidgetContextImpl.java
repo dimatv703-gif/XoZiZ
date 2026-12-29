@@ -29,6 +29,11 @@ public final class AddonWidgetContextImpl implements AddonWidgetContext {
    }
 
    @Override
+   public void drawSingleLineWithLeadingIcon(String icon, String text) {
+      this.addonWidgetAdapter.renderWithLeadingIcon(this.guiGraphicsExtractor, icon, text);
+   }
+
+   @Override
    public void setBounds(float amount, float amount2) {
       AddonWidgetAdapter.updateAddonWidgetAdapter(this.addonWidgetAdapter, amount, amount2);
    }
