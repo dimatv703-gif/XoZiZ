@@ -87,7 +87,7 @@ public final class YaMuzikAudio {
                                 output = (SourceDataLine) AudioSystem.getLine(info);
                                 line = output;
                                 output.open(pcm, 65536);
-                                output.start();
+                                if (!paused) output.start();
                             }
                             short[] pcmSamples = samples.getBuffer();
                             int count = samples.getBufferLength();
@@ -101,6 +101,12 @@ public final class YaMuzikAudio {
                             }
                             int offset = 0;
                             while (offset < pcmBytes.length && generation == GENERATION.get() && !STOP.get()) {
+                                while (paused && generation == GENERATION.get() && !STOP.get()) {
+                                    if (output.isRunning()) output.stop();
+                                    Thread.sleep(40L);
+                                }
+                                if (generation != GENERATION.get() || STOP.get()) break;
+                                if (!output.isRunning()) output.start();
                                 offset += output.write(pcmBytes, offset, pcmBytes.length - offset);
                             }
                             if (!announced && generation == GENERATION.get() && !STOP.get()) {
@@ -246,11 +252,14 @@ public final class YaMuzikAudio {
         worker = null;
     }
 
-    public static void togglePause() {
-        SourceDataLine active = line;
-        if (active == null) return;
+    public static synchronized void togglePause() {
+        if (STOP.get()) return;
         paused = !paused;
-        if (paused) active.stop(); else active.start();
+        SourceDataLine active = line;
+        if (active != null) {
+            if (paused) active.stop();
+            else active.start();
+        }
     }
 
     public static boolean isPaused() { return paused; }
