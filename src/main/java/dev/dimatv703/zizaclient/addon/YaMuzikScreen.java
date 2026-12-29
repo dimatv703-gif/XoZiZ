@@ -8,7 +8,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import su.catlean.client.render.font.Fonts;
-import su.catlean.client.render.TexturedQuadPass;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
 
@@ -203,9 +202,15 @@ public final class YaMuzikScreen extends Screen {
 
     private void drawPanel(GuiGraphicsExtractor g, float x, float y, float w, float h,
                            float radius, Color fill, Color outline) {
-        // Match ClickGUI: submit rounded panels immediately, before the SF glyph pass.
-        TexturedQuadPass.render(g.pose(), x, y, w, h, radius, 2.0f, 0.0f, 1.0f,
-                toned(fill, 150), toned(outline, 190), 0.0f, 0.0f, radius);
+        // Keep the reliable GUI fill path here. TexturedQuadPass depends on the
+        // ClickGUI blur/render pipeline and can make a standalone Screen disappear.
+        int left = Math.round(x), top = Math.round(y);
+        int width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
+        int r = Math.max(3, Math.round(radius));
+        fillRounded(g, left, top, width, height, r, toned(outline, 145).getRGB());
+        int inset = Math.max(1, Math.min(2, r / 4));
+        fillRounded(g, left + inset, top + inset, width - inset * 2, height - inset * 2,
+                Math.max(2, r - inset), toned(fill, 64).getRGB());
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
@@ -244,6 +249,10 @@ public final class YaMuzikScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(uiLeft, uiTop);
         g.pose().scale(uiScale);
+        int renderMouseX = Math.round((mouseX - uiLeft) / uiScale);
+        int renderMouseY = Math.round((mouseY - uiTop) / uiScale);
+        mouseX = renderMouseX;
+        mouseY = renderMouseY;
         int x = panelLeft(), y = panelTop(), w = panelWidth(), h = panelHeight();
         Color surface = ThemeManager.INSTANCE.getColor4();
         Color outline = ThemeManager.INSTANCE.getColor6();
