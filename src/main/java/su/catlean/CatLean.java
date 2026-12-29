@@ -28,6 +28,9 @@ public final class CatLean implements IPasteable {
       ShutdownHooks.applyAddShutdownHook(this);
       DiscordRpcBootstrap.applyPlugAll(this);
       AddonLoader.INSTANCE.applyError();
+      dev.dimatv703.zizaclient.addon.ClickTPAddon.INSTANCE.onCatLeanAddon(
+         su.catlean.api.addon.impl.CatLeanApiImpl.INSTANCE
+      );
    }
 
    @Flow

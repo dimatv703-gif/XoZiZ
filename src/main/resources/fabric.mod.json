@@ -17,7 +17,8 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "su.catlean.CatLean"
+      "su.catlean.CatLean",
+      "dev.dimatv703.zizaclient.addon.YaMuzikClient"
     ],
     "preLaunch": [
       "su.catlean.PreLaunch"
