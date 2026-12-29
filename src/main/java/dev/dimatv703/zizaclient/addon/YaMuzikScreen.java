@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
+import su.catlean.utils.render.Render2D;
 
 import java.awt.Color;
 import java.awt.Desktop;
@@ -298,6 +299,7 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
         drawButton(g, x + w - 102, bottom + 36, 82, 30, "ЗАКРЫТЬ", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
+        Render2D.INSTANCE.render(g);
         Fonts.getFontRenderer3().update();
     }
 
