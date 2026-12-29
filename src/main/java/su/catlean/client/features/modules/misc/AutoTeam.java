@@ -61,10 +61,6 @@ public final class AutoTeam extends Module {
             return;
          }
 
-         if (this.lastMenuId == menu.containerId && this.pendingTeamColor == this.targetTeamColor) {
-            return;
-         }
-
          this.lastMenuId = menu.containerId;
          this.pendingTeamColor = this.targetTeamColor;
          this.retryTicks = 12;
