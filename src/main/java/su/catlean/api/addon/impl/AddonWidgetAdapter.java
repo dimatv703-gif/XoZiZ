@@ -30,6 +30,10 @@ public final class AddonWidgetAdapter extends Widget {
       this.renderPlainText(context, text);
    }
 
+   public void renderPlainFit(GuiGraphicsExtractor context, String text) {
+      this.renderPlainTextFit(context, text);
+   }
+
    @Override
    public void update() {
       this.shaderProgramWrapper.update();
