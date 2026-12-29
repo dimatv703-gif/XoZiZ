@@ -19,4 +19,18 @@ Minecraft client mod for Fabric.
 - No build has been verified and no release JAR is published.
 - The archive's upstream metadata declares `All-Rights-Reserved`; obtain redistribution permission before committing its source, assets, bundled libraries, or binaries.
 
-See [NOTICE.md](NOTICE.md) and [SOURCE_IMPORT.md](SOURCE_IMPORT.md) before importing or publishing source.
+See [NOTICE.md](NOTICE.md), [SOURCE_IMPORT.md](SOURCE_IMPORT.md), and [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+
+## Import the prepared source archive
+
+After downloading the prepared `zizaClient-source.zip`, run this from a local clone of this repository:
+
+```bash
+python3 scripts/import-source.py /path/to/zizaClient-source.zip
+git status --short
+git add -A
+git commit -m "Import authorized zizaClient source"
+git push origin main
+```
+
+The GitHub Actions build workflow runs automatically after the root Gradle project is imported.
