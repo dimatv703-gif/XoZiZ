@@ -2,6 +2,8 @@
 package su.catlean.client.services;
 
 import net.minecraft.world.entity.player.Player;
+import java.util.ArrayList;
+import java.util.List;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.api.service.Service;
 import su.catlean.client.services.proxy.ProxyManager;
@@ -11,6 +13,10 @@ public final class FriendManager implements Service {
    public static final FriendManager INSTANCE = new FriendManager();
 
    private FriendManager() {
+   }
+
+   public final List<String> getFriends() {
+      return new ArrayList<>(ProxyManager.INSTANCE.getFriendsDataSource().getItems());
    }
 
    public final boolean checkContains(String name) {
