@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import org.jetbrains.annotations.NotNull;
@@ -61,25 +62,42 @@ public final class TeamCheck extends Module {
    }
 
    private int getTabColor(PlayerInfo info) {
+      String name = info.getProfile().name();
       Component tabName = info.getTabListDisplayName();
+
+      // The server may not send a custom TAB display name. In that case,
+      // Minecraft formats the profile name using the player's scoreboard team.
+      if (tabName == null) {
+         PlayerTeam team = MinecraftHolder.getMinecraft().level.getScoreboard().getPlayersTeam(name);
+         if (team != null) {
+            tabName = PlayerTeam.formatNameForTeam(team, Component.literal(name));
+         }
+      }
+
       if (tabName == null) {
          return 0;
       }
 
-      TextColor color = tabName.getStyle().getColor();
-      if (color == null) {
-         for (Component sibling : tabName.getSiblings()) {
-            color = sibling.getStyle().getColor();
-            if (color != null) {
-               break;
-            }
-         }
-      }
-
+      TextColor color = this.findTextColor(tabName);
       if (color == null || color.getValue() == 0xFFFFFF) {
          return 0;
       }
       return color.getValue();
+   }
+
+   private TextColor findTextColor(Component component) {
+      TextColor color = component.getStyle().getColor();
+      if (color != null) {
+         return color;
+      }
+
+      for (Component sibling : component.getSiblings()) {
+         color = this.findTextColor(sibling);
+         if (color != null) {
+            return color;
+         }
+      }
+      return null;
    }
 
    private boolean isBedWars() {
