@@ -21,7 +21,7 @@ public final class FriendsOnlineWidget extends AddonWidget {
         if (client.player == null || client.level == null) {
             lines.add("Friends: not connected");
         } else {
-            lines.add("Friends online (" + friends.size() + "):");
+            lines.add("Friends online (" + friends.size() + ") | ♧");
             for (String friend : friends) {
                 String line = "• " + friend;
                 int maxWidth = 220;
@@ -38,7 +38,7 @@ public final class FriendsOnlineWidget extends AddonWidget {
             }
         }
 
-        String text = "♧  " + String.join("\n", lines);
+        String text = String.join("\n", lines);
         context.drawSingleLine(text);
 
         int width = 0;
