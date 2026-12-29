@@ -291,8 +291,10 @@ public final class NameTags extends Module {
             if (var83 != null) {
                boolean isLocalPlayer = Intrinsics.areEqual(var82, MinecraftHolder.getMinecraft().player);
                String var74 = this.fetchGameProfile((Player)var82);
-               float crownWidth = isLocalPlayer ? Fonts.getFontRenderer6().computeAmount("♛ ") : 0.0F;
-               float var75 = Fonts.getFontRenderer6().computeAmount(var74) + crownWidth;
+               boolean isFriend = !isLocalPlayer && FriendManager.INSTANCE.checkContains(var82.getGameProfile().name());
+               String prefix = isLocalPlayer ? "♛ " : (isFriend ? "♥ " : "");
+               float prefixWidth = prefix.isEmpty() ? 0.0F : Fonts.getFontRenderer6().computeAmount(prefix);
+               float var75 = Fonts.getFontRenderer6().computeAmount(var74) + prefixWidth;
                float var76 = (float)(var83.x + (float)(var83.z - var83.x) / 2.0F - var75 / 2.0F);
                if (!Float.isNaN(var76)) {
                   float var77 = this.drawAmount((Player)var82, var70, var83.x, var83.y);
@@ -316,10 +318,11 @@ public final class NameTags extends Module {
                      texturedQuadRenderer.render(render2DEvent.getContext().pose(), var76 - 2, (float)(var83.y - 13.0F), var75 + 4, 12.0F, var78 ? 0.5F : 1.0F);
                   }
 
-                  if (isLocalPlayer) {
-                     FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), ChatFormatting.GOLD.toString() + "♛", var76, (float)var83.y - 15.0F, new Color(-1), false, 0, 96, null);
+                  if (!prefix.isEmpty()) {
+                     String prefixColor = isLocalPlayer ? ChatFormatting.GOLD.toString() : ChatFormatting.RED.toString();
+                     FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), prefixColor + prefix.trim(), var76, (float)var83.y - (isLocalPlayer ? 15.0F : 13.0F), new Color(-1), false, 0, 96, null);
                   }
-                  FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), var74, var76 + crownWidth, (float)var83.y - 13.0F, new Color(-1), false, 0, 96, null);
+                  FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), var74, var76 + prefixWidth, (float)var83.y - 13.0F, new Color(-1), false, 0, 96, null);
                   if (this.getHealth() != NameTags.Health.Number) {
                      var70.pose().pushMatrix();
                      this.render(
