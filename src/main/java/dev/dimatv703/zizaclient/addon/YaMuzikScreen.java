@@ -7,8 +7,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
 
@@ -215,16 +213,18 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Use the same SF Medium renderer as the client's ClickGUI. Its Java2D
-        // font loader includes Noto as a glyph fallback, so Cyrillic and symbols
-        // remain visible instead of becoming missing-glyph squares.
-        su.catlean.client.render.font.Fonts.getFontRenderer().render(g, value, x, y, color);
+        // This is a regular Minecraft Screen, not CatLean's custom ClickGUI
+        // overlay. Collect text through the vanilla GUI extractor so it is
+        // submitted by the renderer that owns this screen.
+        g.text(Minecraft.getInstance().font, Component.literal(value),
+                Math.round(x), Math.round(y), color.getRGB(), false);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Match the client's centered SF rendering path and fallback behavior.
-        su.catlean.client.render.font.Fonts.getFontRenderer().render2(g, value, x, y, color);
+        g.centeredText(Minecraft.getInstance().font, Component.literal(value),
+                Math.round(x), Math.round(y), color.getRGB());
     }
+
     private void drawBrandLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
         drawLabel(g, value, x, y, color);
     }
