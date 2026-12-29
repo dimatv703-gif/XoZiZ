@@ -9,7 +9,8 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
-SKIP = {"README.md", "NOTICE.md"}
+SKIP = {"README.md", "NOTICE.md", "SECURITY_REVIEW.md", "SOURCE_IMPORT.md"}
+SKIP_DIRS = {".git", ".github", "scripts"}
 ROOT_NAME = "zizaClient"
 
 
@@ -59,7 +60,7 @@ def main() -> None:
             if not source.is_file():
                 continue
             rel = source.relative_to(extracted)
-            if rel.as_posix() in SKIP:
+            if rel.as_posix() in SKIP or (rel.parts and rel.parts[0] in SKIP_DIRS):
                 continue
             destination = repo / rel
             destination.parent.mkdir(parents=True, exist_ok=True)
