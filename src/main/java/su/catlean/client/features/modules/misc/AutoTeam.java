@@ -30,9 +30,7 @@ public final class AutoTeam extends Module {
       }
 
       if (!(MinecraftHolder.getLocalPlayer().containerMenu instanceof ChestMenu menu)
-         || MinecraftHolder.getMinecraft().gui.screen() == null
-         || MinecraftHolder.getLocalPlayer().getInventory().getItem(0).isEmpty()
-         || !this.isWhiteWool(MinecraftHolder.getLocalPlayer().getInventory().getItem(0))) {
+         || MinecraftHolder.getMinecraft().gui.screen() == null) {
          this.reset();
          return;
       }
@@ -83,10 +81,6 @@ public final class AutoTeam extends Module {
       return -1;
    }
 
-   private boolean isWhiteWool(ItemStack stack) {
-      return !stack.isEmpty()
-         && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("white_wool");
-   }
 
    private void reset() {
       this.lastMenuId = -1;
