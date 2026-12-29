@@ -61,7 +61,23 @@ public final class TeamCheck extends Module {
    }
 
    public int getDetectedTeamColor() {
-      for (int color : this.friendTeams.values()) {
+      if (MinecraftHolder.getMinecraft().player == null || MinecraftHolder.getMinecraft().level == null) {
+         return 0;
+      }
+
+      for (PlayerInfo info : MinecraftHolder.getClientPacketListener().getListedOnlinePlayers()) {
+         if (!FriendManager.INSTANCE.checkContains(info.getProfile().name())) {
+            continue;
+         }
+
+         int color = this.getTabColor(info);
+         if (color == 0) {
+            Player player = MinecraftHolder.getMinecraft().level.getPlayerByUUID(info.getProfile().id());
+            if (player != null) {
+               color = this.getHeldWoolColor(player.getMainHandItem());
+            }
+         }
+
          if (color != 0) {
             return color;
          }
