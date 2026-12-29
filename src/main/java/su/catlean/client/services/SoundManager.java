@@ -182,11 +182,7 @@ public final class SoundManager implements Service {
       SoundEngineAccessor soundEngine = (SoundEngineAccessor)((SoundManagerAccessor)MinecraftHolder.getMinecraft().getSoundManager()).getSoundEngine();
       if (!flag && soundEngine.isLoaded()) {
          flag = true;
-         if (!ProxyManager.INSTANCE.getSharedDataSource().getSharedConfig().isFlag()) {
-            sound3.applyExecuteIfPossible();
-         } else {
-            sound.applyExecuteIfPossible();
-         }
+         // zizaClient: original CatLean startup voice greeting disabled.
       }
    }
 
