@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
-import su.catlean.zizaClientKt;
+import su.catlean.CatLeanKt;
 import su.catlean.api.data.IPCUser;
 import su.catlean.client.features.ui.hud.Widget;
 import su.catlean.client.render.RemoteTextureCache;
@@ -36,7 +36,7 @@ public final class WatermarkWidget extends Widget {
       String name;
       String text2;
       label16: {
-         text = " " + ChatFormatting.GRAY + "v" + zizaClientKt.getModContainer().getMetadata().getVersion();
+         text = " " + ChatFormatting.GRAY + "v" + CatLeanKt.getModContainer().getMetadata().getVersion();
          name = MinecraftHolder.getLocalPlayer().getGameProfile().name();
          ServerData serverData = MinecraftHolder.getClientPacketListener().getServerData();
          if (serverData != null) {
