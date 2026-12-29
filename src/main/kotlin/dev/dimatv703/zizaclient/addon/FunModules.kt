@@ -2,9 +2,9 @@ package dev.dimatv703.zizaclient.addon
 
 import net.minecraft.client.Minecraft
 import net.minecraft.world.entity.player.PlayerModelPart
-import su.zizaclient.api.addon.feature.AddonModule
-import su.zizaclient.api.event.events.player.PlayerUpdateEvent
-import su.zizaclient.gofra.Flow
+import su.catlean.api.addon.feature.AddonModule
+import su.catlean.api.event.events.player.PlayerUpdateEvent
+import su.catlean.gofra.Flow
 import kotlin.random.Random
 
 private fun syncClientOptions() {
