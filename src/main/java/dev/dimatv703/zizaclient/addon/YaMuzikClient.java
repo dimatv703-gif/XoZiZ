@@ -1,6 +1,7 @@
 package dev.dimatv703.zizaclient.addon;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.api.setting.settings.BindSetting;
