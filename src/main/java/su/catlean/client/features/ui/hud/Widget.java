@@ -387,6 +387,23 @@ public abstract class Widget implements SettingHolder, Keybindable {
       this.amount5 = 13.0F;
    }
 
+   public final void renderPlainTextWithLeadingIcon(GuiGraphicsExtractor context, String icon, String text) {
+      float iconWidth = Fonts.getFontRenderer().computeAmount(icon);
+      float textWidth = Fonts.getFontRenderer().computeAmount(text);
+      float dividerX = this.getAmount3() + iconWidth + 5.0F;
+      float textX = dividerX + 4.0F;
+      float width = iconWidth + textWidth + 13.0F;
+      float x = this.getAmount3();
+      float y = this.getAmount4();
+
+      defaultImpl(this, context.pose(), x, y, width, 13.0F, 0.0F, false, 96, null);
+      this.render(context, icon, x + 2.0F, y + 1.0F, ThemeManager.INSTANCE.getColor7());
+      defaultImpl(this, context.pose(), dividerX, y + 3.0F, 0.0F, 8, null);
+      this.render(context, text, textX, y + 1.0F, ThemeManager.INSTANCE.getColor7());
+      this.amount6 = width;
+      this.amount5 = 13.0F;
+   }
+
    public final void renderPlainTextFit(GuiGraphicsExtractor context, String text) {
       float textWidth = Fonts.getFontRenderer().computeAmount(text);
       float naturalWidth = textWidth + 8.0F;
