@@ -101,6 +101,7 @@
     "render.ScreenMixin",
     "render.ShaderManagerMixin",
     "render.TitleScreenMixin",
-    "render.VisGraphMixin"
+    "render.VisGraphMixin",
+    "addon.mixin.LocalPlayerDerpMixin"
   ]
 }
