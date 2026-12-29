@@ -2,7 +2,9 @@
 package su.catlean.api.addon.feature;
 
 public interface AddonWidgetContext {
-   void drawSingleLine(String text);\n\n   void drawSingleLinePlain(String text);
+   void drawSingleLine(String text);
+
+   void drawSingleLinePlain(String text);
 
    void setBounds(float value, float value2);
 }
