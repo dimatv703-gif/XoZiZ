@@ -33,7 +33,7 @@ object AuraZModule : AddonModule("auraZ", "misc", listOf("auraz", "aura-z", "kil
     private var lockTarget by setting("LockTarget", true)
     private var elytraTarget by setting("ElytraTarget", true)
 
-    // Advanced and Targets are independent switches; their child options remain simple CatLean settings.
+    // Advanced and Targets are independent switches; their child options remain simple zizaClient settings.
     private var advanced by setting("Advanced", false)
     private var targetsEnabled by setting("Targets", true)
     private var pauseInInventory by setting("PauseInInventory", true)
