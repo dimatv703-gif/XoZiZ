@@ -51,6 +51,19 @@ jobs:
           gradle --no-daemon printCompileClasspath
           echo '--- compile classpath Kotlin stdlib entries ---'
           tr ':' '\n' < build/compile-classpath.txt | grep -i 'kotlin\|catlean-bundled' || true
+          echo '--- bundled jar Kotlin builtins ---'
+          jar tf libs/catlean-bundled-libs.jar | grep -E '^kotlin/(Unit.class|collections/CollectionsKt.class|reflect/)' | head -20 || true
+          echo '--- resolved stdlib Kotlin builtins ---'
+          stdlib=$(find ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20 -name '*.jar' -print -quit)
+          echo "$stdlib"
+          jar tf "$stdlib" | grep -E '^kotlin/(Unit.class|collections/CollectionsKt.class|collections/CollectionsKt__CollectionsKt.class)
+      - name: Upload mod JAR
+        if: ${{ hashFiles('build.gradle') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: zizaClient-${{ github.sha }}
+          path: build/libs/*.jar
+          if-no-files-found: error || true
           gradle --no-daemon clean build
       - name: Upload mod JAR
         if: ${{ hashFiles('build.gradle') != '' }}
