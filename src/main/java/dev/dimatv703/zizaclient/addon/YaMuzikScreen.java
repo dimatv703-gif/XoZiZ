@@ -8,7 +8,12 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import su.catlean.client.render.TexturedQuadPass;
+import su.catlean.client.render.font.Fonts;
+import su.catlean.client.services.ThemeManager;
+import su.catlean.utils.render.Render2D;
 
+import java.awt.Color;
 import java.awt.Desktop;
 import java.net.URI;
 import java.util.ArrayList;
@@ -171,83 +176,108 @@ public final class YaMuzikScreen extends Screen {
         status = YaMuzikAudio.isPaused() ? "Пауза" : "Воспроизведение";
     }
 
+    private void drawPanel(GuiGraphicsExtractor g, float x, float y, float w, float h,
+                           float radius, Color fill, Color outline) {
+        TexturedQuadPass.defaultImpl(g.pose(), x, y, w, h, radius, 2.0f,
+                0.0f, 1.0f, fill, outline, 0.0f, 0.0f, 0.0f, 14336, null);
+    }
+
+    private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
+        Fonts.getFontRenderer3().render2(g, value, x, y, color);
+    }
+
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
                             String label, boolean active, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-        int bg = active ? 0xFF6546A8 : hover ? 0xFF303B52 : 0xFF202A3B;
-        g.fill(x, y, x + w, y + h, bg);
-        g.fill(x, y, x + w, y + 1, active ? 0xFFB69CFF : 0xFF3D4B63);
-        g.centeredText(font, Component.literal(label), x + w / 2, y + (h - 8) / 2,
-                active ? 0xFFFFFFFF : 0xFFD7DCEC);
+        Color fill = active ? ThemeManager.INSTANCE.getColor2()
+                : hover ? ThemeManager.INSTANCE.getColor5() : ThemeManager.INSTANCE.getColor4();
+        Color outline = active ? ThemeManager.INSTANCE.getColor2().brighter()
+                : ThemeManager.INSTANCE.getColor6();
+        drawPanel(g, x, y, w, h, 5.0f, fill, outline);
+        drawLabel(g, label, x + w / 2.0f, y + h / 2.0f,
+                active ? ThemeManager.INSTANCE.getColor7() : ThemeManager.INSTANCE.getColor8());
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int x = panelLeft(), y = panelTop(), w = panelWidth(), h = panelHeight();
-        g.fill(0, 0, width, height, 0xC9080B12);
-        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF080B12);
-        g.fill(x, y, x + w, y + h, 0xFF111827);
-        g.fill(x, y, x + w, y + 72, 0xFF1B2638);
-        g.fill(x, y, x + 4, y + h, 0xFF9B75F5);
-        g.fill(x + 20, y + 70, x + w - 20, y + 71, 0xFF344258);
+        Color surface = ThemeManager.INSTANCE.getColor4();
+        Color outline = ThemeManager.INSTANCE.getColor6();
+        Color text = ThemeManager.INSTANCE.getColor7();
+        Color muted = ThemeManager.INSTANCE.getColor8();
 
-        g.centeredText(font, Component.literal("zizaClient"), x + 82, y + 18, 0xFFBDA5FF);
-        g.centeredText(font, Component.literal("YA.MUZIK"), x + 82, y + 37, 0xFFFFFFFF);
-        g.centeredText(font, Component.literal("MUSIC PLAYER"), x + 82, y + 51, 0xFF8794AA);
+        // Reuse the client's blurred glass panels, theme palette, custom font atlas and rounded shader.
+        drawPanel(g, x - 5, y - 5, w + 10, h + 10, 9.0f,
+                new Color(0, 0, 0, 90), new Color(0, 0, 0, 0));
+        drawPanel(g, x, y, w, h, 8.0f, surface, outline);
+        drawPanel(g, x + 12, y + 12, 176, h - 24, 7.0f,
+                ThemeManager.INSTANCE.getColor5(), outline);
+        drawPanel(g, x + 198, y + 12, w - 210, 54, 7.0f,
+                ThemeManager.INSTANCE.getColor5(), outline);
 
-        int tabY = y + 84;
-        drawButton(g, x + 20, tabY, 118, 28, "Поиск", activeTab.equals("Поиск"), mouseX, mouseY);
-        drawButton(g, x + 146, tabY, 118, 28, "Моя волна", activeTab.equals("Моя волна"), mouseX, mouseY);
-        drawButton(g, x + 272, tabY, 118, 28, "♥ Лайкнутые", activeTab.equals("Лайкнутые"), mouseX, mouseY);
-        drawButton(g, x + w - 154, y + 18, 132, 30, "АККАУНТ / ВХОД", false, mouseX, mouseY);
+        drawLabel(g, "zizaClient", x + 30, y + 30, ThemeManager.INSTANCE.getColor2());
+        drawLabel(g, "YA.MUZIK", x + 30, y + 53, text);
+        drawLabel(g, "YOUR PERSONAL MUSIC SPACE", x + 30, y + 72, muted);
 
-        int searchY = y + 124;
-        g.fill(x + 20, searchY, x + w - 112, searchY + 32, searchFocused ? 0xFF29364B : 0xFF1B2638);
-        g.fill(x + 20, searchY, x + w - 112, searchY + 1, searchFocused ? 0xFFB69CFF : 0xFF3B4A61);
-        String shownQuery = searchQuery.isEmpty() ? "Поиск по трекам и исполнителям..." : searchQuery;
-        g.centeredText(font, Component.literal(shownQuery), x + (w - 112) / 2, searchY + 12,
-                searchQuery.isEmpty() ? 0xFF7F8BA0 : 0xFFE6EAF2);
-        drawButton(g, x + w - 102, searchY, 82, 32, "НАЙТИ", false, mouseX, mouseY);
+        drawButton(g, x + 22, y + 104, 156, 31, "⌕   ПОИСК",
+                activeTab.equals("Поиск"), mouseX, mouseY);
+        drawButton(g, x + 22, y + 143, 156, 31, "✦   МОЯ ВОЛНА",
+                activeTab.equals("Моя волна"), mouseX, mouseY);
+        drawButton(g, x + 22, y + 182, 156, 31, "♥   ЛАЙКНУТЫЕ",
+                activeTab.equals("Лайкнутые"), mouseX, mouseY);
 
-        int listTop = y + 170;
-        int rowHeight = 34;
-        int listBottom = y + h - 116;
-        g.fill(x + 20, listTop, x + w - 20, listBottom, 0xFF0D1420);
-        g.centeredText(font, Component.literal(activeTab.toUpperCase() + "  ·  " + tracks.size() + " ТРЕКОВ"),
-                x + w / 2, listTop - 14, 0xFFBDA5FF);
-        int rows = Math.min(visibleRows, Math.max(0, (listBottom - listTop - 8) / rowHeight));
+        drawLabel(g, "МУЗЫКА", x + 216, y + 31, muted);
+        drawLabel(g, activeTab.toUpperCase(), x + 216, y + 52, text);
+        drawButton(g, x + w - 154, y + 24, 132, 30, "АККАУНТ",
+                false, mouseX, mouseY);
+
+        int searchY = y + 80;
+        drawPanel(g, x + 198, searchY, w - 210, 36, 5.0f,
+                ThemeManager.INSTANCE.getColor5(), searchFocused ? ThemeManager.INSTANCE.getColor2() : outline);
+        String shownQuery = searchQuery.isEmpty() ? "Поиск треков и исполнителей..." : searchQuery;
+        drawLabel(g, shownQuery, x + 214, searchY + 18,
+                searchQuery.isEmpty() ? muted : text);
+        drawButton(g, x + w - 102, searchY + 2, 82, 32, "НАЙТИ",
+                false, mouseX, mouseY);
+
+        int listTop = y + 132;
+        int rowHeight = 38;
+        int listBottom = y + h - 118;
+        drawPanel(g, x + 198, listTop, w - 210, listBottom - listTop, 7.0f,
+                ThemeManager.INSTANCE.getColor5(), outline);
+        drawLabel(g, tracks.size() + " ТРЕКОВ", x + 218, listTop + 17, muted);
+        int rows = Math.min(visibleRows, Math.max(0, (listBottom - listTop - 34) / rowHeight));
         for (int row = 0; row < rows && listOffset + row < tracks.size(); row++) {
             int index = listOffset + row;
             YandexMusicClient.Track track = tracks.get(index);
-            int ry = listTop + 5 + row * rowHeight;
-            boolean hover = mouseX >= x + 28 && mouseX <= x + w - 28 && mouseY >= ry && mouseY <= ry + 30;
-            g.fill(x + 26, ry, x + w - 26, ry + 30,
-                    index == currentTrack ? 0xFF392D59 : hover ? 0xFF202C40 : 0xFF172131);
-            g.fill(x + 26, ry, x + 29, ry + 30, index == currentTrack ? 0xFFB69CFF : 0xFF344258);
-            String title = track.title();
-            String artist = track.artists();
-            g.centeredText(font, Component.literal(title), x + w / 2, ry + 4, 0xFFF0F2F8);
-            g.centeredText(font, Component.literal(artist), x + w / 2, ry + 17, 0xFF9AA8BD);
+            int ry = listTop + 28 + row * rowHeight;
+            boolean hover = mouseX >= x + 206 && mouseX <= x + w - 20
+                    && mouseY >= ry && mouseY <= ry + 34;
+            if (index == currentTrack || hover) {
+                drawPanel(g, x + 206, ry, w - 226, 34, 4.0f,
+                        index == currentTrack ? ThemeManager.INSTANCE.getColor10()
+                                : ThemeManager.INSTANCE.getColor4(), outline);
+            }
+            drawLabel(g, track.title(), x + 220, ry + 12,
+                    index == currentTrack ? ThemeManager.INSTANCE.getColor2() : text);
+            drawLabel(g, track.artists(), x + 220, ry + 25, muted);
         }
-        if (tracks.isEmpty()) {
-            g.centeredText(font, Component.literal(status), x + w / 2, listTop + 34, 0xFF9AA8BD);
-        }
+        if (tracks.isEmpty()) drawLabel(g, status, x + 218, listTop + 54, muted);
 
-        int bottom = y + h - 92;
-        g.fill(x + 20, bottom, x + w - 20, bottom + 1, 0xFF344258);
+        int bottom = y + h - 102;
+        drawPanel(g, x + 198, bottom, w - 210, 88, 7.0f,
+                ThemeManager.INSTANCE.getColor5(), outline);
         YandexMusicClient.Track playing = YaMuzikState.getCurrent();
         String now = playing == null ? "Ничего не воспроизводится"
                 : playing.artists() + " — " + playing.title();
-        if (now.length() > 64) now = now.substring(0, 61) + "...";
-        g.centeredText(font, Component.literal(now), x + w / 2, bottom + 12, 0xFFE4D9FF);
-        drawButton(g, x + w / 2 - 108, bottom + 34, 42, 30, "◀", false, mouseX, mouseY);
-        drawButton(g, x + w / 2 - 58, bottom + 34, 116, 30,
+        if (now.length() > 58) now = now.substring(0, 55) + "...";
+        drawLabel(g, now, x + 218, bottom + 19, text);
+        drawButton(g, x + w / 2 - 100, bottom + 36, 36, 30, "‹", false, mouseX, mouseY);
+        drawButton(g, x + w / 2 - 54, bottom + 36, 108, 30,
                 YaMuzikAudio.isPaused() ? "▶  PLAY" : "Ⅱ  PAUSE", false, mouseX, mouseY);
-        drawButton(g, x + w / 2 + 66, bottom + 34, 42, 30, "▶", false, mouseX, mouseY);
-        drawButton(g, x + w - 100, bottom + 34, 80, 30, "ЗАКРЫТЬ", false, mouseX, mouseY);
-        g.centeredText(font, Component.literal("ГРОМКОСТЬ  " +
-                Math.round(YaMuzikAudio.getVolume() * 100) + "%"), x + 78, bottom + 45, 0xFFBDA5FF);
-        g.centeredText(font, Component.literal(status), x + w / 2, y + h - 12, 0xFF7F8BA0);
+        drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
+        drawButton(g, x + w - 102, bottom + 36, 82, 30, "ЗАКРЫТЬ", false, mouseX, mouseY);
+        drawLabel(g, status, x + 218, y + h - 10, muted);
     }
 
     @Override
