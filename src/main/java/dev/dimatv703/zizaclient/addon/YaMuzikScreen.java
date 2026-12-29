@@ -31,7 +31,7 @@ public final class YaMuzikScreen extends Screen {
     private static String savedSearchQuery = "";
     private String searchQuery = savedSearchQuery;
     private boolean searchFocused = false;
-    private int visibleRows = 7;
+    private int visibleRows = 5;
 
     public YaMuzikScreen(Screen parent) {
         super(Component.literal("zizaClient YaMuzik"));
@@ -40,14 +40,14 @@ public final class YaMuzikScreen extends Screen {
 
     @Override
     protected void init() {
-        visibleRows = Math.max(3, Math.min(8, (height - 210) / 34));
+        visibleRows = Math.max(3, Math.min(6, (height - 300) / 34));
         if (activeTab.equals("Лайкнутые") && tracks.isEmpty() && !likesLoading) loadLikes();
     }
 
-    private int panelLeft() { return Math.max(18, (width - 760) / 2); }
-    private int panelTop() { return Math.max(18, (height - 500) / 2); }
-    private int panelWidth() { return Math.min(760, width - 36); }
-    private int panelHeight() { return Math.min(500, height - 36); }
+    private int panelLeft() { return Math.max(12, (width - 660) / 2); }
+    private int panelTop() { return Math.max(12, (height - 440) / 2); }
+    private int panelWidth() { return Math.min(660, width - 24); }
+    private int panelHeight() { return Math.min(440, height - 24); }
 
     private void login() {
         status = "Запрашиваю код авторизации...";
@@ -174,15 +174,30 @@ public final class YaMuzikScreen extends Screen {
         status = YaMuzikAudio.isPaused() ? "Пауза" : "Воспроизведение";
     }
 
+    private void fillRounded(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int argb) {
+        int r = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
+        for (int row = 0; row < h; row++) {
+            double dy = row < r ? r - row - 0.5 : row >= h - r ? row - (h - r) + 0.5 : 0.0;
+            int inset = dy == 0.0 ? 0 : Math.max(0, r - (int)Math.floor(Math.sqrt(Math.max(0.0, r * r - dy * dy))));
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, argb);
+        }
+    }
+
+    private Color toned(Color source, int alpha) {
+        return new Color(Math.min(255, (int)(source.getRed() * 0.34f + 12)),
+                Math.min(255, (int)(source.getGreen() * 0.34f + 14)),
+                Math.min(255, (int)(source.getBlue() * 0.34f + 20)), alpha);
+    }
+
     private void drawPanel(GuiGraphicsExtractor g, float x, float y, float w, float h,
                            float radius, Color fill, Color outline) {
-        // Screen-level fallback: do not depend on the ClickGUI blur texture being available.
-        // This keeps the standalone screen visible even when BlurService has no captured frame.
         int left = Math.round(x), top = Math.round(y);
-        int right = Math.round(x + w), bottom = Math.round(y + h);
-        g.fill(left, top, right, bottom, outline.getRGB());
-        int inset = Math.max(1, Math.min(2, Math.round(radius / 3.0f)));
-        g.fill(left + inset, top + inset, right - inset, bottom - inset, fill.getRGB());
+        int width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
+        int r = Math.max(3, Math.round(radius));
+        fillRounded(g, left, top, width, height, r, toned(outline, 235).getRGB());
+        int inset = Math.max(1, Math.min(2, r / 4));
+        fillRounded(g, left + inset, top + inset, width - inset * 2, height - inset * 2,
+                Math.max(2, r - inset), toned(fill, 225).getRGB());
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
@@ -196,7 +211,7 @@ public final class YaMuzikScreen extends Screen {
                 : hover ? ThemeManager.INSTANCE.getColor5() : ThemeManager.INSTANCE.getColor4();
         Color outline = active ? ThemeManager.INSTANCE.getColor2().brighter()
                 : ThemeManager.INSTANCE.getColor6();
-        drawPanel(g, x, y, w, h, 5.0f, fill, outline);
+        drawPanel(g, x, y, w, h, 11.0f, fill, outline);
         drawLabel(g, label, x + w / 2.0f, y + h / 2.0f,
                 active ? ThemeManager.INSTANCE.getColor7() : ThemeManager.INSTANCE.getColor8());
     }
@@ -210,12 +225,12 @@ public final class YaMuzikScreen extends Screen {
         Color muted = ThemeManager.INSTANCE.getColor8();
 
         // Reuse the client's blurred glass panels, theme palette, custom font atlas and rounded shader.
-        drawPanel(g, x - 5, y - 5, w + 10, h + 10, 9.0f,
+        drawPanel(g, x - 5, y - 5, w + 10, h + 10, 18.0f,
                 new Color(0, 0, 0, 90), new Color(0, 0, 0, 0));
-        drawPanel(g, x, y, w, h, 8.0f, surface, outline);
-        drawPanel(g, x + 12, y + 12, 176, h - 24, 7.0f,
+        drawPanel(g, x, y, w, h, 16.0f, surface, outline);
+        drawPanel(g, x + 12, y + 12, 176, h - 24, 14.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
-        drawPanel(g, x + 198, y + 12, w - 210, 54, 7.0f,
+        drawPanel(g, x + 198, y + 12, w - 210, 54, 14.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
 
         drawLabel(g, "zizaClient", x + 30, y + 30, ThemeManager.INSTANCE.getColor2());
@@ -235,7 +250,7 @@ public final class YaMuzikScreen extends Screen {
                 false, mouseX, mouseY);
 
         int searchY = y + 80;
-        drawPanel(g, x + 198, searchY, w - 210, 36, 5.0f,
+        drawPanel(g, x + 198, searchY, w - 210, 36, 12.0f,
                 ThemeManager.INSTANCE.getColor5(), searchFocused ? ThemeManager.INSTANCE.getColor2() : outline);
         String shownQuery = searchQuery.isEmpty() ? "Поиск треков и исполнителей..." : searchQuery;
         drawLabel(g, shownQuery, x + 214, searchY + 18,
@@ -246,7 +261,7 @@ public final class YaMuzikScreen extends Screen {
         int listTop = y + 132;
         int rowHeight = 38;
         int listBottom = y + h - 118;
-        drawPanel(g, x + 198, listTop, w - 210, listBottom - listTop, 7.0f,
+        drawPanel(g, x + 198, listTop, w - 210, listBottom - listTop, 15.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
         drawLabel(g, tracks.size() + " ТРЕКОВ", x + 218, listTop + 17, muted);
         int rows = Math.min(visibleRows, Math.max(0, (listBottom - listTop - 34) / rowHeight));
@@ -257,7 +272,7 @@ public final class YaMuzikScreen extends Screen {
             boolean hover = mouseX >= x + 206 && mouseX <= x + w - 20
                     && mouseY >= ry && mouseY <= ry + 34;
             if (index == currentTrack || hover) {
-                drawPanel(g, x + 206, ry, w - 226, 34, 4.0f,
+                drawPanel(g, x + 206, ry, w - 226, 34, 10.0f,
                         index == currentTrack ? ThemeManager.INSTANCE.getColor10()
                                 : ThemeManager.INSTANCE.getColor4(), outline);
             }
@@ -268,7 +283,7 @@ public final class YaMuzikScreen extends Screen {
         if (tracks.isEmpty()) drawLabel(g, status, x + 218, listTop + 54, muted);
 
         int bottom = y + h - 102;
-        drawPanel(g, x + 198, bottom, w - 210, 88, 7.0f,
+        drawPanel(g, x + 198, bottom, w - 210, 88, 15.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
         YandexMusicClient.Track playing = YaMuzikState.getCurrent();
         String now = playing == null ? "Ничего не воспроизводится"
