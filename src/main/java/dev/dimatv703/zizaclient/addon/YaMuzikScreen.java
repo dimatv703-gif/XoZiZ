@@ -216,6 +216,15 @@ public final class YaMuzikScreen extends Screen {
                 Math.max(2, r - inset), toned(fill, 64).getRGB());
     }
 
+    private String fitText(String value, float maxWidth, FontRenderer font) {
+        if (value == null || value.isEmpty()) return "";
+        if (font.computeAmount(value) <= maxWidth) return value;
+        String suffix = "…";
+        int end = value.length();
+        while (end > 0 && font.computeAmount(value.substring(0, end) + suffix) > maxWidth) end--;
+        return end == 0 ? suffix : value.substring(0, end) + suffix;
+    }
+
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
         pendingText.add(new TextCommand(Fonts.getFontRenderer(), value, x, y, color, false));
     }
@@ -299,7 +308,9 @@ public final class YaMuzikScreen extends Screen {
         int searchY = y + 80;
         drawPanel(g, x + 198, searchY, w - 210, 36, 12.0f,
                 ThemeManager.INSTANCE.getColor5(), searchFocused ? ThemeManager.INSTANCE.getColor2() : outline);
-        String shownQuery = searchQuery.isEmpty() ? "Search tracks and artists..." : searchQuery;
+        String shownQuery = searchQuery.isEmpty() ? "Type a track or artist..." : searchQuery;
+        if (searchFocused) shownQuery += " |";
+        shownQuery = fitText(shownQuery, w - 340, Fonts.getFontRenderer());
         drawLabel(g, shownQuery, x + 214, searchY + 18,
                 searchQuery.isEmpty() ? muted : text);
         drawButton(g, x + w - 102, searchY + 2, 82, 32, "SEARCH",
@@ -323,9 +334,13 @@ public final class YaMuzikScreen extends Screen {
                         index == currentTrack ? ThemeManager.INSTANCE.getColor10()
                                 : ThemeManager.INSTANCE.getColor4(), outline);
             }
-            drawLabel(g, track.title(), x + 220, ry + 12,
+            float rowCenter = x + 198 + (w - 210) / 2.0f;
+            float textWidth = w - 260.0f;
+            String title = fitText(track.title(), textWidth, Fonts.getFontRenderer6());
+            String artists = fitText(track.artists(), textWidth, Fonts.getFontRenderer());
+            drawCenteredLabel(g, title, rowCenter, ry + 10,
                     index == currentTrack ? ThemeManager.INSTANCE.getColor2() : text);
-            drawLabel(g, track.artists(), x + 220, ry + 25, muted);
+            drawCenteredLabel(g, artists, rowCenter, ry + 24, muted);
         }
         if (tracks.isEmpty()) drawLabel(g, status, x + 218, listTop + 54, muted);
 
@@ -407,8 +422,9 @@ public final class YaMuzikScreen extends Screen {
         if (inside(mx, my, x + 22, tabY, 156, 31)) { activeTab = "Search"; status = "Enter a query and press Search"; return true; }
         if (inside(mx, my, x + 22, tabY + 39, 156, 31)) { loadWave(); return true; }
         if (inside(mx, my, x + 22, tabY + 78, 156, 31)) { loadLikes(); return true; }
-        if (inside(mx, my, x + 198, searchY, w - 210, 36)) { searchFocused = true; return true; }
+        // Handle the action button before the enclosing input field.
         if (inside(mx, my, x + w - 102, searchY + 2, 82, 32)) { search(); return true; }
+        if (inside(mx, my, x + 198, searchY, w - 210, 36)) { searchFocused = true; return true; }
         if (inside(mx, my, x + 206, listTop + 28, w - 226, listBottom - listTop - 28)) {
             int row = (my - listTop - 28) / 38;
             if (row >= 0 && row < visibleRows) play(listOffset + row);
