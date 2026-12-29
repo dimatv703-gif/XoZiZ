@@ -7,6 +7,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import su.catlean.client.render.font.Fonts;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
 
@@ -200,13 +201,20 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Use Minecraft's native GUI text collector instead of the client's custom glyph atlas.
-        // GuiGraphicsExtractor submits text into the same GUI render state as the panels.
-        g.text(Minecraft.getInstance().font, value, Math.round(x), Math.round(y), color.getRGB(), false);
+        // Use the client's native SF Medium 8px face through the immediate glyph-atlas path.
+        Fonts.getFontRenderer3().render(g, value, x, y, color);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        g.centeredText(Minecraft.getInstance().font, value, Math.round(x), Math.round(y), color.getRGB());
+        Fonts.getFontRenderer3().render2(g, value, x, y, color);
+    }
+
+    private void drawBrandLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
+        Fonts.getFontRenderer9().render(g, value, x, y, color);
+    }
+
+    private void drawMainTitle(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
+        Fonts.getFontRenderer7().render(g, value, x, y, color);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
@@ -239,8 +247,8 @@ public final class YaMuzikScreen extends Screen {
         drawPanel(g, x + 198, y + 12, w - 210, 54, 14.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
 
-        drawLabel(g, "zizaClient", x + 30, y + 30, ThemeManager.INSTANCE.getColor2());
-        drawLabel(g, "YA.MUZIK", x + 30, y + 53, text);
+        drawBrandLabel(g, "zizaClient", x + 30, y + 27, ThemeManager.INSTANCE.getColor2());
+        drawMainTitle(g, "YA.MUZIK", x + 30, y + 48, text);
         drawLabel(g, "YOUR PERSONAL MUSIC SPACE", x + 30, y + 72, muted);
 
         drawButton(g, x + 22, y + 104, 156, 31, "SEARCH",
