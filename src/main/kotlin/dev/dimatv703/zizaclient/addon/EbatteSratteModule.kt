@@ -5,7 +5,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.InteractionResult
-import su.zizaclient.api.addon.feature.AddonModule
+import su.catlean.api.addon.feature.AddonModule
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.exists
