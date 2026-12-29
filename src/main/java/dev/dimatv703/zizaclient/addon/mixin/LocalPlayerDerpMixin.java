@@ -1,4 +1,7 @@
-package dev.dimatv703.zizaclient.addon.mixin;
+package su.catlean.mixins.addon;
+
+import dev.dimatv703.zizaclient.addon.DerpModule;
+import dev.dimatv703.zizaclient.addon.AuraZModule;
 
 import dev.dimatv703.zizaclient.addon.DerpModule;
 import dev.dimatv703.zizaclient.addon.AuraZModule;
