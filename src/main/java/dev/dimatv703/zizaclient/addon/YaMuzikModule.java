@@ -1,24 +1,22 @@
 package dev.dimatv703.zizaclient.addon;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import su.catlean.api.addon.feature.AddonModule;
+import su.catlean.api.setting.settings.BindSetting;
 import java.util.List;
 
 public final class YaMuzikModule extends AddonModule {
     public static final YaMuzikModule INSTANCE = new YaMuzikModule();
-    private YaMuzikModule() { super("yamuzik", "misc", List.of("yandexmusic", "ym")); }
+    private static volatile BindSetting openMenuBind;
 
-    @Override public void onEnable() {
-        Minecraft client = Minecraft.getInstance();
-        Screen parent = client.gui.screen();
-        if (!(parent instanceof YaMuzikScreen)) {
-            client.gui.setScreen(new YaMuzikScreen(parent));
-        }
+    private YaMuzikModule() {
+        super("yamuzik", "misc", List.of("yandexmusic", "ym"));
     }
 
-    @Override public void onDisable() {
-        Minecraft client = Minecraft.getInstance();
-        if (client.gui.screen() instanceof YaMuzikScreen screen) screen.onClose();
+    public void setOpenMenuBind(BindSetting setting) {
+        openMenuBind = setting;
+    }
+
+    public static BindSetting getOpenMenuBind() {
+        return openMenuBind;
     }
 }
