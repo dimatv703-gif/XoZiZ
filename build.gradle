@@ -76,6 +76,10 @@ tasks.register('printCompileClasspath') {
     doLast { file("$buildDir/compile-classpath.txt").text = sourceSets.main.compileClasspath.asPath }
 }
 
+kotlin {
+    jvmToolchain(27)
+}
+
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
     compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
 }
