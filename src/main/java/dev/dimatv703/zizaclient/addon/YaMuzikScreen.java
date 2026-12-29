@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
 import su.catlean.client.render.font.Fonts;
+import su.catlean.client.render.font.FontRenderer;
 
 import java.awt.Color;
 import java.awt.Desktop;
@@ -35,6 +36,8 @@ public final class YaMuzikScreen extends Screen {
     private float uiScale = 0.78f;
     private float uiLeft;
     private float uiTop;
+    private GuiGraphicsExtractor renderContext;
+    private final List<TextCommand> pendingText = new ArrayList<>();
 
     public YaMuzikScreen(Screen parent) {
         super(Component.literal("zizaClient YaMuzik"));
@@ -214,14 +217,11 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Use CatLean's immediate glyph-mesh path. The extractor overload only queues glyphs
-        // for the shared ClickGUI font flush, which is not guaranteed for this standalone screen.
-        Fonts.getFontRenderer().render(g.pose(), value, x, y, color, false, 0);
+        pendingText.add(new TextCommand(Fonts.getFontRenderer(), value, x, y, color, false));
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // MatrixStack overload renders the glyph mesh immediately into the main render target.
-        Fonts.getFontRenderer6().render(g.pose(), value, x, y, color);
+        pendingText.add(new TextCommand(Fonts.getFontRenderer6(), value, x, y, color, true));
     }
 
     private void drawBrandLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
@@ -229,7 +229,7 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawMainTitle(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer7().render(g.pose(), value, x, y, color, false, 0);
+        pendingText.add(new TextCommand(Fonts.getFontRenderer7(), value, x, y, color, false));
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
@@ -253,7 +253,10 @@ public final class YaMuzikScreen extends Screen {
     }
 
     public void renderOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        // This is the actual drawing hook used by this Minecraft/ClickGUI version.
+        // CatLean renders the auxiliary GUI state after RenderScreenEvent. Queue text here,
+        // then draw its glyph meshes from Release2DEvent after the panels have been rendered.
+        pendingText.clear();
+        renderContext = g;
         updateLayout();
         g.pose().pushMatrix();
         g.pose().translate(uiLeft, uiTop);
@@ -342,6 +345,45 @@ public final class YaMuzikScreen extends Screen {
         drawLabel(g, status, x + 218, y + h - 10, muted);
 
         g.pose().popMatrix();
+    }
+
+    public void renderTextOverlay() {
+        GuiGraphicsExtractor g = renderContext;
+        if (g == null) return;
+
+        g.pose().pushMatrix();
+        g.pose().translate(uiLeft, uiTop);
+        g.pose().scale(uiScale);
+        for (TextCommand command : pendingText) {
+            if (command.centered) {
+                command.font.render(g.pose(), command.text, command.x, command.y, command.color);
+            } else {
+                // This overload sends glyph meshes directly to mainRenderTarget.
+                command.font.render2(g.pose(), command.text, command.x, command.y, command.color, false, 0);
+            }
+        }
+        g.pose().popMatrix();
+
+        pendingText.clear();
+        renderContext = null;
+    }
+
+    private static final class TextCommand {
+        private final FontRenderer font;
+        private final String text;
+        private final float x;
+        private final float y;
+        private final Color color;
+        private final boolean centered;
+
+        private TextCommand(FontRenderer font, String text, float x, float y, Color color, boolean centered) {
+            this.font = font;
+            this.text = text;
+            this.x = x;
+            this.y = y;
+            this.color = color;
+            this.centered = centered;
+        }
     }
 
     @Override
