@@ -320,7 +320,7 @@ public final class NameTags extends Module {
 
                   if (!prefix.isEmpty()) {
                      String prefixColor = isLocalPlayer ? ChatFormatting.GOLD.toString() : ChatFormatting.RED.toString();
-                     FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), prefixColor + prefix.trim(), var76, (float)var83.y - (isLocalPlayer ? 15.0F : 13.0F), new Color(-1), false, 0, 96, null);
+                     FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), prefixColor + prefix.trim(), var76, (float)var83.y - 13.0F, new Color(-1), false, 0, 96, null);
                   }
                   FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), var74, var76 + prefixWidth, (float)var83.y - 13.0F, new Color(-1), false, 0, 96, null);
                   if (this.getHealth() != NameTags.Health.Number) {
