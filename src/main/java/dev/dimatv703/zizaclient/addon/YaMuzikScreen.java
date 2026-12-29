@@ -8,10 +8,8 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
-import su.catlean.client.render.TexturedQuadPass;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
-import su.catlean.utils.render.Render2D;
 
 import java.awt.Color;
 import java.awt.Desktop;
@@ -178,8 +176,13 @@ public final class YaMuzikScreen extends Screen {
 
     private void drawPanel(GuiGraphicsExtractor g, float x, float y, float w, float h,
                            float radius, Color fill, Color outline) {
-        TexturedQuadPass.defaultImpl(g.pose(), x, y, w, h, radius, 2.0f,
-                0.0f, 1.0f, fill, outline, 0.0f, 0.0f, 0.0f, 14336, null);
+        // Screen-level fallback: do not depend on the ClickGUI blur texture being available.
+        // This keeps the standalone screen visible even when BlurService has no captured frame.
+        int left = Math.round(x), top = Math.round(y);
+        int right = Math.round(x + w), bottom = Math.round(y + h);
+        g.fill(left, top, right, bottom, outline.getRGB());
+        int inset = Math.max(1, Math.min(2, Math.round(radius / 3.0f)));
+        g.fill(left + inset, top + inset, right - inset, bottom - inset, fill.getRGB());
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
