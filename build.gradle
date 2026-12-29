@@ -74,7 +74,7 @@ tasks.withType(JavaExec).configureEach {
 }
 
 tasks.register('printCompileClasspath') {
-    doLast { file("$buildDir/compile-classpath.txt").text = sourceSets.main.compileClasspath.asPath }
+    doLast { def output = file("$buildDir/compile-classpath.txt"); output.parentFile.mkdirs(); output.text = sourceSets.main.compileClasspath.asPath }
 }
 
 kotlin {
