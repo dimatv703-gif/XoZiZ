@@ -39,11 +39,7 @@ public final class FriendsOnlineWidget extends AddonWidget {
         }
 
         String text = String.join("\n", lines);
-        if (lines.size() == 1) {
-            context.drawSingleLineWithLeadingIcon("♧", text);
-        } else {
-            context.drawSingleLine(text);
-        }
+        context.drawSingleLineWithLeadingIcon("♧", text);
 
         int width = 0;
         for (String line : lines) {
