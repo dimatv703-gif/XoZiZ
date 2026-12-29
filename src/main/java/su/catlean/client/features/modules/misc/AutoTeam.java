@@ -31,8 +31,8 @@ public final class AutoTeam extends Module {
 
       if (!(MinecraftHolder.getLocalPlayer().containerMenu instanceof ChestMenu menu)
          || MinecraftHolder.getMinecraft().gui.screen() == null
-         || menu.slots.isEmpty()
-         || !this.isWhiteWool(menu.getSlot(0).getItem())) {
+         || MinecraftHolder.getLocalPlayer().getInventory().getItem(0).isEmpty()
+         || !this.isWhiteWool(MinecraftHolder.getLocalPlayer().getInventory().getItem(0))) {
          this.reset();
          return;
       }
