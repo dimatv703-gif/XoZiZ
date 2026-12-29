@@ -12,6 +12,11 @@ Minecraft client mod for Fabric.
 - Java toolchain: `27`
 - Project version: `0.1.3`
 
-## Build status
+## Repository status
 
-The source archive has been prepared, but the complete source tree has not yet been imported into this repository. The build has not been verified, and no release JAR is published. The full source import and a successful reproducible Gradle build are required before calling this project complete.
+- Repository scaffolding and project documentation are committed.
+- The prepared source archive has **not** been imported.
+- No build has been verified and no release JAR is published.
+- The archive's upstream metadata declares `All-Rights-Reserved`; obtain redistribution permission before committing its source, assets, bundled libraries, or binaries.
+
+See [NOTICE.md](NOTICE.md) and [SOURCE_IMPORT.md](SOURCE_IMPORT.md) before importing or publishing source.
