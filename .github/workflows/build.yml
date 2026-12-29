@@ -48,15 +48,17 @@ jobs:
       - name: Build mod
         if: ${{ hashFiles('build.gradle') != '' }}
         run: |
-          gradle --no-daemon printCompileClasspath
-          echo '--- compile classpath Kotlin stdlib entries ---'
+          gradle --no-daemon filteredBundledLibs printCompileClasspath
+          echo '--- compile classpath Kotlin entries ---'
           tr ':' '\n' < build/compile-classpath.txt | grep -i 'kotlin\|catlean-bundled' || true
-          echo '--- bundled jar Kotlin builtins ---'
-          jar tf libs/catlean-bundled-libs.jar | grep -E '^kotlin/(Unit.class|collections/CollectionsKt.class|reflect/)' | head -20 || true
-          echo '--- resolved stdlib Kotlin builtins ---'
-          stdlib=$(find ~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20 -name '*.jar' -print -quit)
-          echo "$stdlib"
-          jar tf "$stdlib" | grep -E '^kotlin/(Unit.class|collections/CollectionsKt.class|collections/CollectionsKt__CollectionsKt.class)$' || true
+          echo '--- verify filtered bundle excludes Kotlin runtime ---'
+          filtered='build/filtered-libs/catlean-bundled-libs-filtered.jar'
+          if jar tf "$filtered" | grep -q '^kotlin/'; then
+            echo 'ERROR: bundled Kotlin classes remain in filtered archive'
+            exit 1
+          else
+            echo 'Filtered archive contains no kotlin/ classes.'
+          fi
           gradle --no-daemon clean build
       - name: Upload mod JAR
         if: ${{ hashFiles('build.gradle') != '' }}
