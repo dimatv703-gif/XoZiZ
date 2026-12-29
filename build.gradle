@@ -15,11 +15,12 @@ version = project.version
 
 // The original bundled archive contains its own old Kotlin stdlib. Keep its
 // non-Kotlin libraries, but let Fabric Language Kotlin provide the runtime.
-def filteredBundledLibs = tasks.register('filteredBundledLibs', Zip) {
+def filteredBundledLibsFile = file("$buildDir/filtered-libs/catlean-bundled-libs-filtered.jar")
+def filteredBundledLibsTask = tasks.register('filteredBundledLibs', Zip) {
     archiveFileName = 'catlean-bundled-libs-filtered.jar'
     destinationDirectory = layout.buildDirectory.dir('filtered-libs')
-    dependsOn filteredBundledLibs
-    from({ zipTree(filteredBundledLibs.get().archiveFile.get().asFile) }) {
+    dependsOn filteredBundledLibsTask
+    from(zipTree(filteredBundledLibsFile)) {
         exclude 'kotlin/**', 'kotlinx/**', 'META-INF/*.kotlin_module', 'META-INF/kotlin*'
     }
 }
@@ -48,7 +49,7 @@ dependencies {
     include 'com.googlecode.soundlibs:tritonus-share:0.3.7.4'
 
     // kotlin stdlib, kotlinx-serialization, jsvg, netty-socks, media-player-info: bundled by the original jar
-    implementation files(filteredBundledLibs.flatMap { it.archiveFile })
+    implementation files(filteredBundledLibsFile)
     compileOnly 'com.viaversion:viaversion-common:5.5.1'
 }
 
