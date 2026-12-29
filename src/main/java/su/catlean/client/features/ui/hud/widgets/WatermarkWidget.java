@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
-import su.catlean.CatLeanKt;
+import su.catlean.zizaClientKt;
 import su.catlean.api.data.IPCUser;
 import su.catlean.client.features.ui.hud.Widget;
 import su.catlean.client.render.RemoteTextureCache;
@@ -36,7 +36,7 @@ public final class WatermarkWidget extends Widget {
       String name;
       String text2;
       label16: {
-         text = " " + ChatFormatting.GRAY + "v" + CatLeanKt.getModContainer().getMetadata().getVersion();
+         text = " " + ChatFormatting.GRAY + "v" + zizaClientKt.getModContainer().getMetadata().getVersion();
          name = MinecraftHolder.getLocalPlayer().getGameProfile().name();
          ServerData serverData = MinecraftHolder.getClientPacketListener().getServerData();
          if (serverData != null) {
@@ -50,7 +50,7 @@ public final class WatermarkWidget extends Widget {
       }
 
       String text3 = text2;
-      float amount = Fonts.getFontRenderer().computeAmount("CatLean " + text);
+      float amount = Fonts.getFontRenderer().computeAmount("zizaClient " + text);
       float amount2 = Fonts.getFontRenderer().computeAmount(name);
       float amount3 = Fonts.getFontRenderer().computeAmount(text3);
       float amount32 = this.getAmount3();
@@ -58,7 +58,7 @@ public final class WatermarkWidget extends Widget {
       Widget.defaultImpl(this, context.pose(), amount32 + 30.0F, this.getAmount4() + 14.0F, amount2 + 6.0F, 13.0F, 0.0F, false, 96, null);
       Widget.defaultImpl(this, context.pose(), amount32 + 31.0F + amount2 + 6.0F, this.getAmount4() + 14.0F, amount3 + 7.0F, 13.0F, 0.0F, false, 96, null);
       this.render(
-         context, text, amount32 + 33.0F + Fonts.getFontRenderer6().computeAmount("CatLean"), this.getAmount4() + 1.0F, ThemeManager.INSTANCE.getColor7()
+         context, text, amount32 + 33.0F + Fonts.getFontRenderer6().computeAmount("zizaClient"), this.getAmount4() + 1.0F, ThemeManager.INSTANCE.getColor7()
       );
       this.render(context, name, amount32 + 33.0F, this.getAmount4() + 15.0F, ThemeManager.INSTANCE.getColor7());
       this.render(context, text3, amount32 + 40.5F + amount2, this.getAmount4() + 15.0F, ThemeManager.INSTANCE.getColor7());
@@ -82,7 +82,7 @@ public final class WatermarkWidget extends Widget {
 
    @Override
    public void render2(GuiGraphicsExtractor context) {
-      Fonts.getFontRenderer6().render(context, "CatLean", this.getAmount3() + 33.0F, this.getAmount4() + 0.5F, 10);
+      Fonts.getFontRenderer6().render(context, "zizaClient", this.getAmount3() + 33.0F, this.getAmount4() + 0.5F, 10);
    }
 
    private final void render(GuiGraphicsExtractor guiGraphicsExtractor, float amount) {
