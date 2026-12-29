@@ -1,8 +1,8 @@
 package dev.dimatv703.zizaclient.addon;
 
 import net.minecraft.client.Minecraft;
-import su.zizaclient.api.addon.feature.AddonWidget;
-import su.zizaclient.api.addon.feature.AddonWidgetContext;
+import su.catlean.api.addon.feature.AddonWidget;
+import su.catlean.api.addon.feature.AddonWidgetContext;
 
 import java.util.ArrayList;
 import java.util.List;
