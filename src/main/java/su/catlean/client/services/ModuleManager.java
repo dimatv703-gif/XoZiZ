@@ -107,6 +107,7 @@ import su.catlean.client.features.modules.misc.AutoEz;
 import su.catlean.client.features.modules.misc.AutoLeave;
 import su.catlean.client.features.modules.misc.AutoPotionBrew;
 import su.catlean.client.features.modules.misc.AutoSoup;
+import su.catlean.client.features.modules.misc.AutoTeam;
 import su.catlean.client.features.modules.misc.AutoTrader;
 import su.catlean.client.features.modules.misc.ClientInterface;
 import su.catlean.client.features.modules.misc.DiscordRpc;
@@ -334,6 +335,7 @@ public final class ModuleManager implements Service {
          SelfTrap.INSTANCE,
          TeamCommunication.INSTANCE,
          TeamCheck.INSTANCE,
+         AutoTeam.INSTANCE,
          Notifier.INSTANCE,
          DiscordRpc.INSTANCE,
          Spammer.INSTANCE,
