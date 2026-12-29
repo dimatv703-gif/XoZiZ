@@ -34,6 +34,10 @@ public final class AddonWidgetAdapter extends Widget {
       this.renderPlainTextFit(context, text);
    }
 
+   public void renderWithLeadingIcon(GuiGraphicsExtractor context, String icon, String text) {
+      this.renderPlainTextWithLeadingIcon(context, icon, text);
+   }
+
    @Override
    public void update() {
       this.shaderProgramWrapper.update();
