@@ -11,12 +11,12 @@ import org.lwjgl.glfw.GLFW;
 
 public final class YaMuzikClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY =
-            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("clicktp_zizaclient", "yamuzik"));
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("zizaclient", "yamuzik"));
     private static KeyMapping openMenu;
 
     @Override public void onInitializeClient() {
         openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.clicktp_zizaclient.yamuzik", InputConstants.Type.KEYSYM,
+                "key.zizaclient.yamuzik", InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_Y, CATEGORY));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.consumeClick()) {
