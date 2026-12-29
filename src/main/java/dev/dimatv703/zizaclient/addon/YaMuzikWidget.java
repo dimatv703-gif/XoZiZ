@@ -22,7 +22,7 @@ public final class YaMuzikWidget extends AddonWidget {
                 ? track.title()
                 : track.artists() + " — " + track.title();
 
-        // Keep CatLean's known-good widget renderer. Prefix the label with a
+        // Keep zizaClient's known-good widget renderer. Prefix the label with a
         // music glyph so the widget remains recognizable even with its default icon.
         String title = "♫  " + fullTitle;
         int maxWidth = 220;
