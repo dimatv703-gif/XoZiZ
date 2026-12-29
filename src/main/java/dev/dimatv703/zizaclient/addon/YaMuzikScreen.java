@@ -214,11 +214,14 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer().render(g, value, x, y, color);
+        // Use CatLean's immediate glyph-mesh path. The extractor overload only queues glyphs
+        // for the shared ClickGUI font flush, which is not guaranteed for this standalone screen.
+        Fonts.getFontRenderer().render(g.pose(), value, x, y, color, false, 0);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer6().render2(g, value, x, y, color);
+        // MatrixStack overload renders the glyph mesh immediately into the main render target.
+        Fonts.getFontRenderer6().render(g.pose(), value, x, y, color);
     }
 
     private void drawBrandLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
@@ -226,7 +229,7 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawMainTitle(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer7().render(g, value, x, y, color);
+        Fonts.getFontRenderer7().render(g.pose(), value, x, y, color, false, 0);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
