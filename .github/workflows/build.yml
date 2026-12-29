@@ -34,12 +34,12 @@ jobs:
               git push
             fi
           fi
-      - name: Set up JDK 27
+      - name: Set up JDK 24
         if: ${{ hashFiles('build.gradle') != '' }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '27'
+          java-version: '24'
       - name: Set up Gradle
         if: ${{ hashFiles('build.gradle') != '' }}
         uses: gradle/actions/setup-gradle@v4
