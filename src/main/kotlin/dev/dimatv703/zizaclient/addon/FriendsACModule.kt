@@ -194,7 +194,7 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
         val player = Minecraft.getInstance().player ?: return
         val status = if (joined) "появился в сети" else "вышел из сети"
         player.sendSystemMessage(
-            Component.literal("§bzizaClient §8| §fВаш друг §e$name §f$status")
+            Component.literal("§blovegirls §8| §fВаш друг §e$name §f$status")
         )
     }
 
