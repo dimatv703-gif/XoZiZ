@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   import-and-build:
-    if: ${{ hashFiles('*.zip') != '' || hashFiles('build.gradle') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -36,17 +35,21 @@ jobs:
             fi
           fi
       - name: Set up JDK 27
+        if: ${{ hashFiles('build.gradle') != '' }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '27'
       - name: Set up Gradle
+        if: ${{ hashFiles('build.gradle') != '' }}
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
       - name: Build mod
+        if: ${{ hashFiles('build.gradle') != '' }}
         run: gradle --no-daemon clean build
       - name: Upload mod JAR
+        if: ${{ hashFiles('build.gradle') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: zizaClient-${{ github.sha }}
