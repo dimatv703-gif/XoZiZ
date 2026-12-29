@@ -23,6 +23,9 @@ def filteredBundledLibsTask = tasks.register('filteredBundledLibs', Zip) {
         exclude 'kotlin/**', 'kotlinx/**', 'META-INF/*.kotlin_module', 'META-INF/kotlin*'
     }
 }
+tasks.matching { it.name == 'compileJava' || it.name == 'compileKotlin' }.configureEach {
+    dependsOn filteredBundledLibsTask
+}
 group = project.group
 
 repositories {
