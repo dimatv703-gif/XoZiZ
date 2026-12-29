@@ -24,6 +24,11 @@ public final class AddonWidgetContextImpl implements AddonWidgetContext {
    }
 
    @Override
+   public void drawSingleLinePlainFit(String text) {
+      this.addonWidgetAdapter.renderPlainFit(this.guiGraphicsExtractor, text);
+   }
+
+   @Override
    public void setBounds(float amount, float amount2) {
       AddonWidgetAdapter.updateAddonWidgetAdapter(this.addonWidgetAdapter, amount, amount2);
    }
