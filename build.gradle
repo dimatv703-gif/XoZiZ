@@ -1,6 +1,6 @@
 /*
  * ============================================================
- *  CatLean 0.1.3 (Minecraft 26.2, Fabric) - DEOBFUSCATED
+ *  zizaClient 0.1.3 (Minecraft 26.2, Fabric) - DEOBFUSCATED
  *  deobf by Pusia
  *  Reverse engineering, deobfuscation and full source
  *  reconstruction of this project: deobf by Pusia
@@ -42,6 +42,7 @@ tasks.withType(JavaCompile).configureEach {
 
 
 jar {
+    archiveBaseName = 'zizaClient'
     // the original ships its libraries unrelocated inside the mod jar
     from(zipTree('libs/catlean-bundled-libs.jar')) {
         exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA', 'module-info.class'
@@ -51,7 +52,7 @@ jar {
         attributes(
             'Deobf-By': 'Pusia',
             'Deobf-Edition': 'deobf by Pusia',
-            'Implementation-Title': 'CatLean (deobf by Pusia)'
+            'Implementation-Title': 'zizaClient'
         )
     }
 }
