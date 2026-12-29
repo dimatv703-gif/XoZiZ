@@ -202,9 +202,13 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Match CategoryWindow: queue glyphs for the client's font-atlas batch flush.
-        FontRenderer.defaultImpl(Fonts.getFontRenderer3(), g.pose(), value, x, y,
-                color, false, 0, 96, null);
+        // Standalone Screen extraction must use the immediate font-atlas path.
+        // The deferred ClickGUI batch is flushed by CategoryWindow and is not owned by this screen.
+        Fonts.getFontRenderer7().render(g, value, x, y, color);
+    }
+
+    private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
+        Fonts.getFontRenderer7().render2(g, value, x, y, color);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
@@ -215,7 +219,7 @@ public final class YaMuzikScreen extends Screen {
         Color outline = active ? ThemeManager.INSTANCE.getColor2().brighter()
                 : ThemeManager.INSTANCE.getColor6();
         drawPanel(g, x, y, w, h, 11.0f, fill, outline);
-        drawLabel(g, label, x + w / 2.0f, y + h / 2.0f,
+        drawCenteredLabel(g, label, x + w / 2.0f, y + h / 2.0f,
                 active ? Color.WHITE : ThemeManager.INSTANCE.getColor7());
     }
 
@@ -300,7 +304,6 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
         drawButton(g, x + w - 102, bottom + 36, 82, 30, "CLOSE", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
-        Fonts.getFontRenderer3().update();
     }
 
     @Override
