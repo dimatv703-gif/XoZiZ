@@ -1,7 +1,7 @@
 package dev.dimatv703.zizaclient.addon
 
-import su.zizaclient.api.addon.CatLeanAddon
-import su.zizaclient.api.addon.CatLeanApi
+import su.catlean.api.addon.CatLeanAddon
+import su.catlean.api.addon.CatLeanApi
 
 object ClickTPAddon : CatLeanAddon {
     override fun onCatLeanAddon(api: CatLeanApi) {
