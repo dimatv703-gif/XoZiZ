@@ -8,6 +8,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import su.catlean.client.render.font.Fonts;
+import su.catlean.client.render.TexturedQuadPass;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
 
@@ -32,6 +33,9 @@ public final class YaMuzikScreen extends Screen {
     private String searchQuery = savedSearchQuery;
     private boolean searchFocused = false;
     private int visibleRows = 5;
+    private float uiScale = 0.78f;
+    private float uiLeft;
+    private float uiTop;
 
     public YaMuzikScreen(Screen parent) {
         super(Component.literal("zizaClient YaMuzik"));
@@ -40,14 +44,22 @@ public final class YaMuzikScreen extends Screen {
 
     @Override
     protected void init() {
-        visibleRows = Math.max(3, Math.min(6, (height - 300) / 34));
+        updateLayout();
+        visibleRows = 5;
         if (activeTab.equals("Liked") && tracks.isEmpty() && !likesLoading) loadLikes();
     }
 
-    private int panelLeft() { return Math.max(12, (width - 620) / 2); }
-    private int panelTop() { return Math.max(12, (height - 410) / 2); }
-    private int panelWidth() { return Math.min(620, width - 24); }
-    private int panelHeight() { return Math.min(410, height - 24); }
+    private void updateLayout() {
+        uiScale = Math.min(0.78f, Math.min((width - 32.0f) / 620.0f, (height - 32.0f) / 410.0f));
+        uiScale = Math.max(0.35f, uiScale);
+        uiLeft = (width - 620.0f * uiScale) / 2.0f;
+        uiTop = (height - 410.0f * uiScale) / 2.0f;
+    }
+
+    private int panelLeft() { return 0; }
+    private int panelTop() { return 0; }
+    private int panelWidth() { return 620; }
+    private int panelHeight() { return 410; }
 
     private void login() {
         status = "Requesting authorization code...";
@@ -191,13 +203,9 @@ public final class YaMuzikScreen extends Screen {
 
     private void drawPanel(GuiGraphicsExtractor g, float x, float y, float w, float h,
                            float radius, Color fill, Color outline) {
-        int left = Math.round(x), top = Math.round(y);
-        int width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
-        int r = Math.max(3, Math.round(radius));
-        fillRounded(g, left, top, width, height, r, toned(outline, 145).getRGB());
-        int inset = Math.max(1, Math.min(2, r / 4));
-        fillRounded(g, left + inset, top + inset, width - inset * 2, height - inset * 2,
-                Math.max(2, r - inset), toned(fill, 64).getRGB());
+        // Match ClickGUI: submit rounded panels immediately, before the SF glyph pass.
+        TexturedQuadPass.render(g.pose(), x, y, w, h, radius, 2.0f, 0.0f, 1.0f,
+                toned(fill, 150), toned(outline, 190), 0.0f, 0.0f, radius);
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
@@ -232,6 +240,10 @@ public final class YaMuzikScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         // This is the actual drawing hook used by this Minecraft/ClickGUI version.
+        updateLayout();
+        g.pose().pushMatrix();
+        g.pose().translate(uiLeft, uiTop);
+        g.pose().scale(uiScale);
         int x = panelLeft(), y = panelTop(), w = panelWidth(), h = panelHeight();
         Color surface = ThemeManager.INSTANCE.getColor4();
         Color outline = ThemeManager.INSTANCE.getColor6();
@@ -310,12 +322,20 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
         drawButton(g, x + w - 102, bottom + 36, 82, 30, "CLOSE", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
+
+        // Flush the same SF renderers used by CategoryWindow after all labels are submitted.
+        Fonts.getFontRenderer3().update();
+        Fonts.getFontRenderer9().update();
+        Fonts.getFontRenderer7().update();
+        g.pose().popMatrix();
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
         if (click.button() != 0) return super.mouseClicked(click, doubleClick);
-        int mx = (int) click.x(), my = (int) click.y();
+        updateLayout();
+        int mx = (int) ((click.x() - uiLeft) / uiScale);
+        int my = (int) ((click.y() - uiTop) / uiScale);
         int x = panelLeft(), y = panelTop(), w = panelWidth(), h = panelHeight();
         int tabY = y + 104, searchY = y + 80;
         int bottom = y + h - 102;
