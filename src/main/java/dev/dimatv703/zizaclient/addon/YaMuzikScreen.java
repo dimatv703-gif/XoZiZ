@@ -8,8 +8,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
-import su.catlean.client.render.font.FontRenderer;
-import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
 
 import java.awt.Color;
@@ -202,13 +200,13 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Standalone Screen extraction must use the immediate font-atlas path.
-        // The deferred ClickGUI batch is flushed by CategoryWindow and is not owned by this screen.
-        Fonts.getFontRenderer7().render(g, value, x, y, color);
+        // Use Minecraft's native GUI text collector instead of the client's custom glyph atlas.
+        // GuiGraphicsExtractor submits text into the same GUI render state as the panels.
+        g.text(Minecraft.getInstance().font, value, Math.round(x), Math.round(y), color.getRGB(), false);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer7().render2(g, value, x, y, color);
+        g.centeredText(Minecraft.getInstance().font, value, Math.round(x), Math.round(y), color.getRGB());
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
