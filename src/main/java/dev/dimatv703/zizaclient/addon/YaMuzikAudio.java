@@ -257,7 +257,7 @@ public final class YaMuzikAudio {
         paused = !paused;
         SourceDataLine active = line;
         if (active != null) {
-            if (paused) active.stop();
+            if (paused) { active.stop(); active.flush(); }
             else active.start();
         }
     }
