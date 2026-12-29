@@ -19,6 +19,7 @@ public final class YaMuzikScreen extends Screen {
     private EditBox search;
     private Button previousPageButton;
     private Button nextPageButton;
+    private Button pauseButton;
     private static int currentTrack = -1;
     private static int listOffset = 0;
     private int visibleRows = 5;
@@ -63,8 +64,9 @@ public final class YaMuzikScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("−"), b -> YaMuzikAudio.setVolume(YaMuzikAudio.getVolume() - 0.1f))
                 .bounds(left + 10, controlY, 34, 22).build());
         addRenderableWidget(Button.builder(Component.literal("⏮"), b -> previous()).bounds(left + 55, controlY, 48, 22).build());
-        addRenderableWidget(Button.builder(Component.literal(YaMuzikAudio.isPaused() ? "▶" : "Ⅱ"), b -> togglePause())
-                .bounds(left + 109, controlY, 48, 22).build());
+        pauseButton = Button.builder(Component.literal(YaMuzikAudio.isPaused() ? "▶" : "Ⅱ"), b -> togglePause())
+                .bounds(left + 109, controlY, 48, 22).build();
+        addRenderableWidget(pauseButton);
         addRenderableWidget(Button.builder(Component.literal("⏭"), b -> next()).bounds(left + 163, controlY, 48, 22).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> YaMuzikAudio.setVolume(YaMuzikAudio.getVolume() + 0.1f))
                 .bounds(left + 220, controlY, 34, 22).build());
@@ -132,6 +134,9 @@ public final class YaMuzikScreen extends Screen {
                 listOffset = 0;
                 status = loaded.isEmpty() ? "Список пуст — проверь аккаунт или подписку" : "Загружено треков: " + tracks.size();
                 refreshTrackButtons();
+                if (activeTab.equals("Моя волна") && !loaded.isEmpty()) {
+                    play(0);
+                }
             }
         }));
     }
@@ -236,7 +241,9 @@ public final class YaMuzikScreen extends Screen {
 
     private void togglePause() {
         YaMuzikAudio.togglePause();
-        status = YaMuzikAudio.isPaused() ? "Пауза" : "Воспроизведение";
+        boolean paused = YaMuzikAudio.isPaused();
+        status = paused ? "Пауза" : "Воспроизведение";
+        if (pauseButton != null) pauseButton.setMessage(Component.literal(paused ? "▶" : "Ⅱ"));
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
@@ -246,9 +253,9 @@ public final class YaMuzikScreen extends Screen {
         graphics.fill(left - 1, 21, left + panelWidth + 1, height - 21, 0xFF070B12);
         graphics.fill(left, 22, left + panelWidth, height - 22, 0xF0141B28);
         graphics.fill(left, 22, left + panelWidth, 62, 0xFF1C2638);
-        graphics.fill(left, 22, left + 3, height - 22, 0xFF9B65F5);
+        graphics.fill(left, 22, left + 3, height - 22, 0xFF8B5CF6);
         graphics.fill(left + 3, 59, left + panelWidth, 60, 0xFF34435B);
-        graphics.centeredText(font, Component.literal("ZIZACLIENT  /  YA.MUZIK"), width / 2, 29, 0xFFB78CFF);
+        graphics.centeredText(font, Component.literal("ZIZACLIENT  /  YA.MUZIK"), width / 2, 29, 0xFFB69CFF);
         graphics.centeredText(font, Component.literal("Яндекс Музыка"), width / 2, 43, 0xFFFFFFFF);
         graphics.centeredText(font, Component.literal(activeTab + "  ·  " + tracks.size() + " треков"), width / 2, 111, 0xFFC5B2F4);
         graphics.fill(left + 8, 121, left + panelWidth - 8, height - 116, 0xB8090E17);
