@@ -515,7 +515,11 @@ public final class NameTags extends Module {
          var56.add(var66 != null ? var66 : var59);
       }
 
-      var51 = var51 + KotlinCompat.joinToString(var56, "", null, null, 0, null, null, 62, null) + " ";
+      StringBuilder nameBuilder = new StringBuilder(var56.size());
+      for (Object character : var56) {
+         nameBuilder.append(character);
+      }
+      var51 = var51 + nameBuilder + " ";
       if (this.getHp() && this.getHealth() == NameTags.Health.Number) {
          var51 = var51
             + this.computeText(this.fetchScoreboard(player, this.getHealthProvider()))
