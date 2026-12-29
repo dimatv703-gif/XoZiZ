@@ -1,14 +1,13 @@
 package su.catlean.client.features.modules.misc;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.DisplaySlot;
-import net.minecraft.world.scores.Objective;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.api.event.events.player.PlayerUpdateEvent;
 import su.catlean.client.features.modules.Module;
@@ -34,26 +33,27 @@ public final class TeamCheck extends Module {
          return;
       }
 
-      if (!this.isBedWars()) {
-         this.friendTeams.clear();
-         return;
-      }
-
       for (PlayerInfo info : MinecraftHolder.getClientPacketListener().getListedOnlinePlayers()) {
          String name = info.getProfile().name();
          if (!FriendManager.INSTANCE.checkContains(name)) {
             continue;
          }
 
-         int tabColor = this.getTabColor(info);
-         Integer previousColor = this.friendTeams.put(name, tabColor);
-         if (tabColor != 0 && previousColor != null && previousColor == tabColor) {
+         // Remember the white/unselected state first; notify only after it changes.
+         int teamColor = this.getTabColor(info);
+         if (teamColor == 0) {
+            Player player = MinecraftHolder.getMinecraft().level.getPlayerByUUID(info.getProfile().id());
+            if (player != null) {
+               teamColor = this.getHeldWoolColor(player.getMainHandItem());
+            }
+         }
+
+         Integer previousColor = this.friendTeams.put(name, teamColor);
+         if (teamColor != 0 && previousColor != null && previousColor != 0 && previousColor == teamColor) {
             continue;
          }
-         if (tabColor != 0 && previousColor != null && previousColor != tabColor) {
-            this.notifyTeam(name, tabColor);
-         } else if (tabColor != 0 && previousColor == null) {
-            this.notifyTeam(name, tabColor);
+         if (teamColor != 0 && previousColor != null && previousColor != teamColor) {
+            this.notifyTeam(name, teamColor);
          }
       }
 
@@ -62,18 +62,7 @@ public final class TeamCheck extends Module {
    }
 
    private int getTabColor(PlayerInfo info) {
-      String name = info.getProfile().name();
       Component tabName = info.getTabListDisplayName();
-
-      // The server may not send a custom TAB display name. In that case,
-      // Minecraft formats the profile name using the player's scoreboard team.
-      if (tabName == null) {
-         PlayerTeam team = MinecraftHolder.getMinecraft().level.getScoreboard().getPlayersTeam(name);
-         if (team != null) {
-            tabName = PlayerTeam.formatNameForTeam(team, Component.literal(name));
-         }
-      }
-
       if (tabName == null) {
          return 0;
       }
@@ -100,14 +89,24 @@ public final class TeamCheck extends Module {
       return null;
    }
 
-   private boolean isBedWars() {
-      Objective sidebar = MinecraftHolder.getMinecraft().level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
-      if (sidebar == null) {
-         return false;
-      }
-
-      String title = (sidebar.getDisplayName().getString() + " " + sidebar.getName()).toLowerCase(Locale.ROOT);
-      return title.contains("bedwars") || title.contains("bed wars") || title.contains("bed_wars");
+   private int getHeldWoolColor(ItemStack stack) {
+      if (stack.is(Items.WHITE_WOOL)) return 0;
+      if (stack.is(Items.RED_WOOL)) return 0xFF5555;
+      if (stack.is(Items.ORANGE_WOOL)) return 0xFFAA00;
+      if (stack.is(Items.YELLOW_WOOL)) return 0xFFFF55;
+      if (stack.is(Items.LIME_WOOL)) return 0x55FF55;
+      if (stack.is(Items.GREEN_WOOL)) return 0x00AA00;
+      if (stack.is(Items.LIGHT_BLUE_WOOL)) return 0x55FFFF;
+      if (stack.is(Items.CYAN_WOOL)) return 0x00AAAA;
+      if (stack.is(Items.BLUE_WOOL)) return 0x5555FF;
+      if (stack.is(Items.PURPLE_WOOL)) return 0xAA00AA;
+      if (stack.is(Items.MAGENTA_WOOL)) return 0xFF55FF;
+      if (stack.is(Items.PINK_WOOL)) return 0xFF55FF;
+      if (stack.is(Items.BROWN_WOOL)) return 0xAA5500;
+      if (stack.is(Items.BLACK_WOOL)) return 0x000000;
+      if (stack.is(Items.GRAY_WOOL)) return 0x555555;
+      if (stack.is(Items.LIGHT_GRAY_WOOL)) return 0xAAAAAA;
+      return 0;
    }
 
    private void notifyTeam(String name, int rgb) {
@@ -120,6 +119,7 @@ public final class TeamCheck extends Module {
          case 0xFF55FF, 0xAA00AA -> "фиолетовую";
          case 0x555555, 0xAAAAAA -> "серую";
          case 0x000000 -> "чёрную";
+         case 0xAA5500 -> "коричневую";
          default -> String.format("#%06X", rgb);
       };
       ChatUtil.defaultImpl(this, "Тиммейт " + name + " вступил в " + teamName + " команду", false, 2, null);
