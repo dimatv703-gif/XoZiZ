@@ -223,6 +223,8 @@ public final class YaMuzikScreen extends Screen {
         Color outline = ThemeManager.INSTANCE.getColor6();
         Color text = ThemeManager.INSTANCE.getColor7();
         Color muted = ThemeManager.INSTANCE.getColor8();
+        // The native ClickGUI sets this scale before batching glyphs; without it the atlas receives a zero scale and text vanishes.
+        Fonts.getFontRenderer3().setAmount2(50.0f);
 
         // Reuse the client's blurred glass panels, theme palette, custom font atlas and rounded shader.
         drawPanel(g, x - 5, y - 5, w + 10, h + 10, 18.0f,
