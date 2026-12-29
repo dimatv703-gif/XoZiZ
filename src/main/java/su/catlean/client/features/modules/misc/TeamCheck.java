@@ -60,6 +60,15 @@ public final class TeamCheck extends Module {
          .noneMatch(info -> info.getProfile().name().equals(name)));
    }
 
+   public int getDetectedTeamColor() {
+      for (int color : this.friendTeams.values()) {
+         if (color != 0) {
+            return color;
+         }
+      }
+      return 0;
+   }
+
    private int getTabColor(PlayerInfo info) {
       Component tabName = info.getTabListDisplayName();
       if (tabName == null) {
