@@ -3,10 +3,14 @@ package dev.dimatv703.zizaclient.addon
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
 import su.catlean.api.addon.feature.AddonModule
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import su.catlean.client.services.FriendManager
@@ -18,6 +22,21 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
     private val handledInvites = ConcurrentHashMap<String, Long>()
     @Volatile private var previousOnlineFriends: Set<String>? = null
     private var tickCounter = 0
+    private val friendLock = Any()
+    private val friendsFile: Path = FabricLoader.getInstance().configDir
+        .resolve("zizaclient-addons")
+        .resolve("friends-ac.txt")
+    private val autoAcceptFriends = ConcurrentHashMap<String, String>().apply {
+        try {
+            if (Files.exists(friendsFile)) {
+                Files.readAllLines(friendsFile).map(String::trim)
+                    .filter { it.matches(Regex("[A-Za-z0-9_]{1,16}")) }
+                    .forEach { put(it.lowercase(Locale.ROOT), it) }
+            }
+        } catch (_: Exception) {
+            // Keep the in-memory list usable if the config file cannot be read.
+        }
+    }
 
     private val acceptCommandPattern = Regex("""(?i)/party\s+accept\s+([A-Za-z0-9_]{1,16})(?![A-Za-z0-9_])""")
 
@@ -63,7 +82,7 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
         val player = Minecraft.getInstance().player ?: return
         val args = command.split(Regex("\\s+"))
         if (args.size == 2 && args[0].equals(".friends", true) && args[1].equals("list", true)) {
-            val names = FriendManager.INSTANCE.getFriends().sortedBy { it.lowercase(Locale.ROOT) }
+            val names = synchronized(friendLock) { autoAcceptFriends.values.sortedBy { it.lowercase(Locale.ROOT) } }
             if (names.isEmpty()) {
                 player.sendSystemMessage(Component.literal("§e[FriendsAC] Список друзей пуст. Добавь игрока: .friends add ник"))
             } else {
@@ -81,14 +100,23 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
             }
             when (args[1].lowercase(Locale.ROOT)) {
                 "add" -> {
-                    val alreadyExists = FriendManager.INSTANCE.getFriends().any { it.equals(name, ignoreCase = true) }
-                    val added = !alreadyExists && FriendManager.INSTANCE.testText(name)
+                    val added = synchronized(friendLock) {
+                        val key = name.lowercase(Locale.ROOT)
+                        if (autoAcceptFriends.containsKey(key)) false
+                        else {
+                            autoAcceptFriends[key] = name
+                            saveFriends()
+                            true
+                        }
+                    }
                     player.sendSystemMessage(Component.literal(if (added) "§a[FriendsAC] $name добавлен в список." else "§e[FriendsAC] $name уже есть в списке."))
                 }
                 "rem", "remove" -> {
-                    val existingName = FriendManager.INSTANCE.getFriends()
-                        .firstOrNull { it.equals(name, ignoreCase = true) }
-                    val removed = existingName != null && FriendManager.INSTANCE.checkRemove(existingName)
+                    val removed = synchronized(friendLock) {
+                        val existed = autoAcceptFriends.remove(name.lowercase(Locale.ROOT)) != null
+                        if (existed) saveFriends()
+                        existed
+                    }
                     player.sendSystemMessage(Component.literal(if (removed) "§a[FriendsAC] $name удалён из списка." else "§e[FriendsAC] $name не найден в списке."))
                 }
                 else -> showFriendsHelp(player)
@@ -101,6 +129,21 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
 
     private fun showFriendsHelp(player: LocalPlayer) {
         player.sendSystemMessage(Component.literal("§e[FriendsAC] Команды: .friends list, .friends add ник, .friends rem ник"))
+    }
+
+    private fun saveFriends() {
+        try {
+            Files.createDirectories(friendsFile.parent)
+            Files.write(
+                friendsFile,
+                autoAcceptFriends.values.sortedBy { it.lowercase(Locale.ROOT) },
+                StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING,
+                StandardOpenOption.WRITE
+            )
+        } catch (_: Exception) {
+            // Keep the in-memory list available for this session.
+        }
     }
 
     private fun handleIncomingMessage(message: String) {
@@ -169,5 +212,5 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
     }
 
     private fun isFriend(name: String): Boolean =
-        FriendManager.INSTANCE.getFriends().any { it.equals(name, ignoreCase = true) }
+        synchronized(friendLock) { autoAcceptFriends.containsKey(name.lowercase(Locale.ROOT)) }
 }
