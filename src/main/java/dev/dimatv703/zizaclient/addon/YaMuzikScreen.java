@@ -7,7 +7,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import su.catlean.client.render.font.Fonts;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
 
@@ -214,20 +213,21 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Use the client's native SF Medium 8px face through the immediate glyph-atlas path.
-        Fonts.getFontRenderer3().render(g, value, x, y, color);
+        // Standalone Screen text must be collected by Minecraft's GUI renderer.
+        // FontAtlas submits GPU work during extraction and is not reliable for this Screen.
+        g.text(Minecraft.getInstance().font, value, Math.round(x), Math.round(y), color.getRGB(), false);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer3().render2(g, value, x, y, color);
+        g.centeredText(Minecraft.getInstance().font, value, Math.round(x), Math.round(y), color.getRGB());
     }
 
     private void drawBrandLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer9().render(g, value, x, y, color);
+        drawLabel(g, value, x, y, color);
     }
 
     private void drawMainTitle(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Fonts.getFontRenderer7().render(g, value, x, y, color);
+        drawLabel(g, value, x, y, color);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
@@ -332,10 +332,6 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + w - 102, bottom + 36, 82, 30, "CLOSE", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
 
-        // Flush the same SF renderers used by CategoryWindow after all labels are submitted.
-        Fonts.getFontRenderer3().update();
-        Fonts.getFontRenderer9().update();
-        Fonts.getFontRenderer7().update();
         g.pose().popMatrix();
     }
 
