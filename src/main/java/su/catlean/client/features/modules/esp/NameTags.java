@@ -289,7 +289,9 @@ public final class NameTags extends Module {
          if (!Intrinsics.areEqual(var82, MinecraftHolder.getMinecraft().player) || !MinecraftHolder.getMinecraft().options.getCameraType().isFirstPerson()) {
             Vector4d var83 = Render2D.INSTANCE.fetchEyeHeight((Entity)var82, this.getHealth() == NameTags.Health.Number ? 0.4F : 0.55F);
             if (var83 != null) {
-               String var74 = this.fetchGameProfile((Player)var82);
+               String var74 = Intrinsics.areEqual(var82, MinecraftHolder.getMinecraft().player)
+                  ? ChatFormatting.GOLD.toString() + "♛ " + ChatFormatting.RESET + this.fetchGameProfile((Player)var82)
+                  : this.fetchGameProfile((Player)var82);
                float var75 = Fonts.getFontRenderer6().computeAmount(var74);
                float var76 = (float)(var83.x + (float)(var83.z - var83.x) / 2.0F - var75 / 2.0F);
                if (!Float.isNaN(var76)) {
