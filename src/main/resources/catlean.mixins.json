@@ -25,6 +25,7 @@
     "client.SlimeBlockMixin",
     "client.SweetBerryBushBlockMixin",
     "client.WebBlockMixin",
+    "addon.LocalPlayerDerpMixin",
     "player.InventoryMixin",
     "player.PlayerMixin",
     "render.AvatarRendererMixin",
