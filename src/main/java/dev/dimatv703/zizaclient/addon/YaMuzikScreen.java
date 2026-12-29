@@ -215,17 +215,16 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Standalone Screen text must be collected by Minecraft's GUI renderer.
-        // FontAtlas submits GPU work during extraction and is not reliable for this Screen.
-        Component text = Component.literal(value).withStyle(style -> style.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("catlean", "ya_muzik"))));
-        g.text(Minecraft.getInstance().font, text, Math.round(x), Math.round(y), color.getRGB(), false);
+        // Use the same SF Medium renderer as the client's ClickGUI. Its Java2D
+        // font loader includes Noto as a glyph fallback, so Cyrillic and symbols
+        // remain visible instead of becoming missing-glyph squares.
+        su.catlean.client.render.font.Fonts.getFontRenderer().render(g, value, x, y, color);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Component text = Component.literal(value).withStyle(style -> style.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("catlean", "ya_muzik"))));
-        g.centeredText(Minecraft.getInstance().font, text, Math.round(x), Math.round(y), color.getRGB());
+        // Match the client's centered SF rendering path and fallback behavior.
+        su.catlean.client.render.font.Fonts.getFontRenderer().render2(g, value, x, y, color);
     }
-
     private void drawBrandLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
         drawLabel(g, value, x, y, color);
     }
