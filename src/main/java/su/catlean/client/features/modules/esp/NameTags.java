@@ -318,11 +318,10 @@ public final class NameTags extends Module {
                      texturedQuadRenderer.render(render2DEvent.getContext().pose(), var76 - 2, (float)(var83.y - 13.0F), var75 + 4, 12.0F, var78 ? 0.5F : 1.0F);
                   }
 
-                  if (!prefix.isEmpty()) {
-                     String prefixColor = isLocalPlayer ? ChatFormatting.GOLD.toString() : ChatFormatting.RED.toString();
-                     FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), prefixColor + prefix.trim(), var76, (float)var83.y - 13.0F, new Color(-1), false, 0, 96, null);
-                  }
-                  FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), var74, var76 + prefixWidth, (float)var83.y - 13.0F, new Color(-1), false, 0, 96, null);
+                  String displayName = prefix.isEmpty()
+                     ? var74
+                     : (isLocalPlayer ? ChatFormatting.GOLD.toString() : ChatFormatting.RED.toString()) + prefix.trim() + " §r" + var74;
+                  FontRenderer.defaultImpl(Fonts.getFontRenderer6(), var70.pose(), displayName, var76, (float)var83.y - 13.0F, new Color(-1), false, 0, 96, null);
                   if (this.getHealth() != NameTags.Health.Number) {
                      var70.pose().pushMatrix();
                      this.render(
