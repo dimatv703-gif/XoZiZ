@@ -36,3 +36,5 @@ git push origin main
 The GitHub Actions build workflow runs automatically after the root Gradle project is imported.
 
 Source import automation is configured in GitHub Actions. Upload the authorized source ZIP to the repository root to trigger import and build.
+
+Cloud import retry: ZIP directory entries are now normalized across Windows and Unix formats.
