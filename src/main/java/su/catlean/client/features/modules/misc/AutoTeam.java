@@ -19,6 +19,7 @@ public final class AutoTeam extends Module {
    public static final AutoTeam INSTANCE = new AutoTeam();
    private int targetTeamColor;
    private int pendingTeamColor;
+   private int selectedTeamColor;
    private int lastMenuId = -1;
    private int retryTicks;
 
@@ -41,11 +42,28 @@ public final class AutoTeam extends Module {
       if (detectedColor != 0 && detectedColor != this.targetTeamColor) {
          this.targetTeamColor = detectedColor;
          this.pendingTeamColor = 0;
+         this.selectedTeamColor = 0;
          this.lastMenuId = -1;
          this.retryTicks = 0;
       }
 
       if (this.targetTeamColor == 0) {
+         return;
+      }
+
+      if (this.pendingTeamColor != 0
+         && this.isWoolColor(MinecraftHolder.getLocalPlayer().getInventory().getItem(0), this.pendingTeamColor)) {
+         this.selectedTeamColor = this.pendingTeamColor;
+         this.pendingTeamColor = 0;
+         this.lastMenuId = -1;
+         this.retryTicks = 0;
+         if (MinecraftHolder.getLocalPlayer().containerMenu instanceof ChestMenu) {
+            MinecraftHolder.getLocalPlayer().closeContainer();
+         }
+         return;
+      }
+
+      if (this.selectedTeamColor == this.targetTeamColor) {
          return;
       }
 
@@ -70,6 +88,7 @@ public final class AutoTeam extends Module {
 
       if (this.pendingTeamColor != 0) {
          if (this.isWoolColor(MinecraftHolder.getLocalPlayer().getInventory().getItem(0), this.pendingTeamColor)) {
+            this.selectedTeamColor = this.pendingTeamColor;
             this.pendingTeamColor = 0;
             this.lastMenuId = -1;
             this.retryTicks = 0;
@@ -148,6 +167,7 @@ public final class AutoTeam extends Module {
    private void reset() {
       this.targetTeamColor = 0;
       this.pendingTeamColor = 0;
+      this.selectedTeamColor = 0;
       this.lastMenuId = -1;
       this.retryTicks = 0;
    }
