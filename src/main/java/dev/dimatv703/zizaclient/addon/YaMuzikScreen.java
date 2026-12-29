@@ -7,6 +7,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.services.ThemeManager;
@@ -216,12 +217,12 @@ public final class YaMuzikScreen extends Screen {
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
         // Standalone Screen text must be collected by Minecraft's GUI renderer.
         // FontAtlas submits GPU work during extraction and is not reliable for this Screen.
-        Component text = Component.literal(value).withStyle(style -> style.withFont(Identifier.fromNamespaceAndPath("catlean", "ya_muzik")));
+        Component text = Component.literal(value).withStyle(style -> style.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("catlean", "ya_muzik"))));
         g.text(Minecraft.getInstance().font, text, Math.round(x), Math.round(y), color.getRGB(), false);
     }
 
     private void drawCenteredLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        Component text = Component.literal(value).withStyle(style -> style.withFont(Identifier.fromNamespaceAndPath("catlean", "ya_muzik")));
+        Component text = Component.literal(value).withStyle(style -> style.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("catlean", "ya_muzik"))));
         g.centeredText(Minecraft.getInstance().font, text, Math.round(x), Math.round(y), color.getRGB());
     }
 
