@@ -66,7 +66,7 @@ jar {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    toolchain.languageVersion = JavaLanguageVersion.of(27)
 }
 
 tasks.withType(JavaExec).configureEach {
@@ -78,7 +78,7 @@ tasks.register('printCompileClasspath') {
 }
 
 kotlin {
-    jvmToolchain(25)
+    jvmToolchain(27)
 }
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
