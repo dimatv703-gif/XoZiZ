@@ -1,14 +1,33 @@
 package dev.dimatv703.zizaclient.addon;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.KeyMapping;
-import su.catlean.client.services.ModuleManager;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import org.lwjgl.glfw.GLFW;
+import su.catlean.api.setting.settings.BindSetting;
+import su.catlean.api.setting.values.Bind;
 
-/** YaMuzik is opened through its native module keybind, configurable in ClickGUI. */
-public final class YaMuzikClient implements net.fabricmc.api.ClientModInitializer {
-    @Override public void onInitializeClient() {
-        // Intentionally no fixed Y key mapping. AddonModuleAdapter exposes the
-        // standard zizaClient bind setting when YaMuzik is right-clicked in ClickGUI.
+/** Opens YaMuzik using its dedicated module-setting bind, not a hard-coded key. */
+public final class YaMuzikClient implements ClientModInitializer {
+    private boolean wasDown;
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            BindSetting setting = YaMuzikModule.getOpenMenuBind();
+            if (setting == null || client.player == null || client.level == null) {
+                wasDown = false;
+                return;
+            }
+
+            Bind bind = (Bind) setting.getObject2();
+            int key = bind.getValue();
+            boolean down = key > 0
+                    && GLFW.glfwGetKey(client.getWindow().handle(), key) == GLFW.GLFW_PRESS;
+
+            if (down && !wasDown && client.gui.screen() == null) {
+                client.gui.setScreen(new YaMuzikScreen(null));
+            }
+            wasDown = down;
+        });
     }
 }
