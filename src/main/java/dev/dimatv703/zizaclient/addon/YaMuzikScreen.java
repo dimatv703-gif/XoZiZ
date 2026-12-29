@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
-import su.catlean.utils.render.Render2D;
 
 import java.awt.Color;
 import java.awt.Desktop;
@@ -24,10 +23,10 @@ public final class YaMuzikScreen extends Screen {
     private final Screen parent;
     private static final List<YandexMusicClient.Track> tracks = new ArrayList<>();
     private static String status = YandexMusicClient.isAuthorized()
-            ? "Аккаунт Яндекс Музыки подключён" : "Подключи аккаунт, чтобы открыть медиатеку";
+            ? "Yandex Music account connected" : "Connect your account to access your library";
     private static int currentTrack = -1;
     private static int listOffset = 0;
-    private static String activeTab = "Лайкнутые";
+    private static String activeTab = "Liked";
     private static boolean likesLoading = false;
     private static String savedSearchQuery = "";
     private String searchQuery = savedSearchQuery;
@@ -42,7 +41,7 @@ public final class YaMuzikScreen extends Screen {
     @Override
     protected void init() {
         visibleRows = Math.max(3, Math.min(6, (height - 300) / 34));
-        if (activeTab.equals("Лайкнутые") && tracks.isEmpty() && !likesLoading) loadLikes();
+        if (activeTab.equals("Liked") && tracks.isEmpty() && !likesLoading) loadLikes();
     }
 
     private int panelLeft() { return Math.max(12, (width - 620) / 2); }
@@ -51,9 +50,9 @@ public final class YaMuzikScreen extends Screen {
     private int panelHeight() { return Math.min(410, height - 24); }
 
     private void login() {
-        status = "Запрашиваю код авторизации...";
+        status = "Requesting authorization code...";
         YandexMusicClient.beginDeviceLogin(code -> Minecraft.getInstance().execute(() -> {
-            status = "Код: " + code.userCode() + " · " + code.verificationUrl();
+            status = "Code: " + code.userCode() + " · " + code.verificationUrl();
             try { if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI.create(code.verificationUrl())); }
             catch (Exception ignored) { }
         }), result -> Minecraft.getInstance().execute(() -> status = result));
@@ -63,23 +62,23 @@ public final class YaMuzikScreen extends Screen {
         String query = searchQuery.trim();
         savedSearchQuery = query;
         searchFocused = false;
-        if (query.isEmpty()) { status = "Введи название трека или исполнителя"; return; }
-        activeTab = "Поиск";
+        if (query.isEmpty()) { status = "Enter a track or artist name"; return; }
+        activeTab = "Search";
         runLoad(() -> YandexMusicClient.search(query));
     }
 
     private void loadLikes() {
-        activeTab = "Лайкнутые";
+        activeTab = "Liked";
         if (!likesLoading) {
             likesLoading = true;
-            status = "Загружаю твою медиатеку...";
+            status = "Loading your library...";
             runLoad(YandexMusicClient::likedTracks);
         }
     }
 
     private void loadWave() {
-        activeTab = "Моя волна";
-        status = "Подключаюсь к Моей волне...";
+        activeTab = "My Wave";
+        status = "Connecting to My Wave...";
         runLoad(YandexMusicClient::myWave);
     }
 
@@ -91,15 +90,15 @@ public final class YaMuzikScreen extends Screen {
             likesLoading = false;
             if (error != null) {
                 Throwable cause = error.getCause() == null ? error : error.getCause();
-                status = "Не удалось загрузить: " + cause.getMessage();
+                status = "Could not load: " + cause.getMessage();
             } else {
                 tracks.clear();
                 tracks.addAll(loaded);
                 currentTrack = findCurrentTrack();
                 listOffset = 0;
-                status = loaded.isEmpty() ? "Список пуст — проверь аккаунт или подписку"
-                        : "Загружено треков: " + tracks.size();
-                if (activeTab.equals("Моя волна") && !loaded.isEmpty()) play(0);
+                status = loaded.isEmpty() ? "Your library is empty. Check your account or subscription."
+                        : "Loaded tracks: " + tracks.size();
+                if (activeTab.equals("My Wave") && !loaded.isEmpty()) play(0);
             }
         }));
     }
@@ -118,19 +117,19 @@ public final class YaMuzikScreen extends Screen {
         if (index < listOffset || index >= listOffset + visibleRows)
             listOffset = (index / visibleRows) * visibleRows;
         YandexMusicClient.Track track = tracks.get(index);
-        if (activeTab.equals("Моя волна")) YandexMusicClient.markWaveTrackPlayed(track);
-        status = "Загружаю: " + track.title();
+        if (activeTab.equals("My Wave")) YandexMusicClient.markWaveTrackPlayed(track);
+        status = "Loading: " + track.title();
         CompletableFuture.supplyAsync(() -> {
             try { return YandexMusicClient.streamUrl(track); }
             catch (Exception e) { throw new RuntimeException(e); }
         }).whenComplete((url, error) -> Minecraft.getInstance().execute(() -> {
             if (error != null) {
                 Throwable cause = error.getCause() == null ? error : error.getCause();
-                status = "Ошибка аудио: " + cause.getMessage();
+                status = "Audio error: " + cause.getMessage();
             } else {
                 YaMuzikState.setCurrent(track);
                 YaMuzikAudio.play(url,
-                        () -> Minecraft.getInstance().execute(() -> status = "Сейчас играет: " + track.title()),
+                        () -> Minecraft.getInstance().execute(() -> status = "Now playing: " + track.title()),
                         () -> Minecraft.getInstance().execute(this::next),
                         message -> Minecraft.getInstance().execute(() -> status = message));
             }
@@ -141,7 +140,7 @@ public final class YaMuzikScreen extends Screen {
         if (tracks.isEmpty()) return;
         int nextIndex = currentTrack < 0 ? 0 : currentTrack + 1;
         if (nextIndex < tracks.size()) { play(nextIndex); return; }
-        if (activeTab.equals("Моя волна")) { loadMoreWave(); return; }
+        if (activeTab.equals("My Wave")) { loadMoreWave(); return; }
         play(0);
     }
 
@@ -151,20 +150,20 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void loadMoreWave() {
-        status = "Подбираю следующую партию...";
+        status = "Finding the next mix...";
         CompletableFuture.supplyAsync(() -> {
             try { return YandexMusicClient.nextWaveBatch(); }
             catch (Exception e) { throw new RuntimeException(e); }
         }).whenComplete((loaded, error) -> Minecraft.getInstance().execute(() -> {
             if (error != null) {
                 Throwable cause = error.getCause() == null ? error : error.getCause();
-                status = "Ошибка Моей волны: " + cause.getMessage();
+                status = "My Wave error: " + cause.getMessage();
             } else if (loaded == null || loaded.isEmpty()) {
-                status = "Новых рекомендаций пока нет";
+                status = "No new recommendations yet";
             } else {
                 int firstNew = tracks.size();
                 tracks.addAll(loaded);
-                status = "Новая подборка: " + loaded.size() + " треков";
+                status = "New mix: " + loaded.size() + " tracks";
                 play(firstNew);
             }
         }));
@@ -172,7 +171,7 @@ public final class YaMuzikScreen extends Screen {
 
     private void togglePause() {
         YaMuzikAudio.togglePause();
-        status = YaMuzikAudio.isPaused() ? "Пауза" : "Воспроизведение";
+        status = YaMuzikAudio.isPaused() ? "Paused" : "Playing";
     }
 
     private void fillRounded(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int argb) {
@@ -224,8 +223,6 @@ public final class YaMuzikScreen extends Screen {
         Color outline = ThemeManager.INSTANCE.getColor6();
         Color text = ThemeManager.INSTANCE.getColor7();
         Color muted = ThemeManager.INSTANCE.getColor8();
-        // The native ClickGUI sets this scale before batching glyphs; without it the atlas receives a zero scale and text vanishes.
-        Fonts.getFontRenderer3().setAmount2(50.0f);
 
         // Reuse the client's blurred glass panels, theme palette, custom font atlas and rounded shader.
         drawPanel(g, x - 5, y - 5, w + 10, h + 10, 18.0f,
@@ -240,25 +237,25 @@ public final class YaMuzikScreen extends Screen {
         drawLabel(g, "YA.MUZIK", x + 30, y + 53, text);
         drawLabel(g, "YOUR PERSONAL MUSIC SPACE", x + 30, y + 72, muted);
 
-        drawButton(g, x + 22, y + 104, 156, 31, "⌕   ПОИСК",
-                activeTab.equals("Поиск"), mouseX, mouseY);
-        drawButton(g, x + 22, y + 143, 156, 31, "✦   МОЯ ВОЛНА",
-                activeTab.equals("Моя волна"), mouseX, mouseY);
-        drawButton(g, x + 22, y + 182, 156, 31, "♥   ЛАЙКНУТЫЕ",
-                activeTab.equals("Лайкнутые"), mouseX, mouseY);
+        drawButton(g, x + 22, y + 104, 156, 31, "SEARCH",
+                activeTab.equals("Search"), mouseX, mouseY);
+        drawButton(g, x + 22, y + 143, 156, 31, "MY WAVE",
+                activeTab.equals("My Wave"), mouseX, mouseY);
+        drawButton(g, x + 22, y + 182, 156, 31, "LIKED",
+                activeTab.equals("Liked"), mouseX, mouseY);
 
-        drawLabel(g, "МУЗЫКА", x + 216, y + 31, muted);
+        drawLabel(g, "MUSIC", x + 216, y + 31, muted);
         drawLabel(g, activeTab.toUpperCase(), x + 216, y + 52, text);
-        drawButton(g, x + w - 154, y + 24, 132, 30, "АККАУНТ",
+        drawButton(g, x + w - 154, y + 24, 132, 30, "ACCOUNT",
                 false, mouseX, mouseY);
 
         int searchY = y + 80;
         drawPanel(g, x + 198, searchY, w - 210, 36, 12.0f,
                 ThemeManager.INSTANCE.getColor5(), searchFocused ? ThemeManager.INSTANCE.getColor2() : outline);
-        String shownQuery = searchQuery.isEmpty() ? "Поиск треков и исполнителей..." : searchQuery;
+        String shownQuery = searchQuery.isEmpty() ? "Search tracks and artists..." : searchQuery;
         drawLabel(g, shownQuery, x + 214, searchY + 18,
                 searchQuery.isEmpty() ? muted : text);
-        drawButton(g, x + w - 102, searchY + 2, 82, 32, "НАЙТИ",
+        drawButton(g, x + w - 102, searchY + 2, 82, 32, "SEARCH",
                 false, mouseX, mouseY);
 
         int listTop = y + 132;
@@ -266,7 +263,7 @@ public final class YaMuzikScreen extends Screen {
         int listBottom = y + h - 118;
         drawPanel(g, x + 198, listTop, w - 210, listBottom - listTop, 15.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
-        drawLabel(g, tracks.size() + " ТРЕКОВ", x + 218, listTop + 17, muted);
+        drawLabel(g, tracks.size() + " TRACKS", x + 218, listTop + 17, muted);
         int rows = Math.min(visibleRows, Math.max(0, (listBottom - listTop - 34) / rowHeight));
         for (int row = 0; row < rows && listOffset + row < tracks.size(); row++) {
             int index = listOffset + row;
@@ -289,7 +286,7 @@ public final class YaMuzikScreen extends Screen {
         drawPanel(g, x + 198, bottom, w - 210, 88, 15.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
         YandexMusicClient.Track playing = YaMuzikState.getCurrent();
-        String now = playing == null ? "Ничего не воспроизводится"
+        String now = playing == null ? "Nothing is playing"
                 : playing.artists() + " — " + playing.title();
         if (now.length() > 58) now = now.substring(0, 55) + "...";
         drawLabel(g, now, x + 218, bottom + 19, text);
@@ -297,9 +294,8 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + w / 2 - 54, bottom + 36, 108, 30,
                 YaMuzikAudio.isPaused() ? "▶  PLAY" : "Ⅱ  PAUSE", false, mouseX, mouseY);
         drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
-        drawButton(g, x + w - 102, bottom + 36, 82, 30, "ЗАКРЫТЬ", false, mouseX, mouseY);
+        drawButton(g, x + w - 102, bottom + 36, 82, 30, "CLOSE", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
-        Render2D.INSTANCE.render(g);
         Fonts.getFontRenderer3().update();
     }
 
@@ -312,7 +308,7 @@ public final class YaMuzikScreen extends Screen {
         int bottom = y + h - 102;
         int listTop = y + 132, listBottom = y + h - 118;
         if (inside(mx, my, x + w - 154, y + 18, 132, 30)) { login(); return true; }
-        if (inside(mx, my, x + 22, tabY, 156, 31)) { activeTab = "Поиск"; status = "Введи запрос и нажми «Найти»"; return true; }
+        if (inside(mx, my, x + 22, tabY, 156, 31)) { activeTab = "Search"; status = "Enter a query and press Search"; return true; }
         if (inside(mx, my, x + 22, tabY + 39, 156, 31)) { loadWave(); return true; }
         if (inside(mx, my, x + 22, tabY + 78, 156, 31)) { loadLikes(); return true; }
         if (inside(mx, my, x + 198, searchY, w - 210, 36)) { searchFocused = true; return true; }
