@@ -6,5 +6,7 @@ public interface AddonWidgetContext {
 
    void drawSingleLinePlain(String text);
 
+   void drawSingleLinePlainFit(String text);
+
    void setBounds(float value, float value2);
 }
