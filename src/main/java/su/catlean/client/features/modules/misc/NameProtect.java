@@ -25,7 +25,7 @@ public final class NameProtect extends Module {
    @NotNull
    public static final NameProtect INSTANCE = new NameProtect();
    @NotNull
-   private static final StringSetting name = SettingFactory.defaultImpl(INSTANCE, "name", "catlean.su", null, null, 12, null);
+   private static final StringSetting name = SettingFactory.defaultImpl(INSTANCE, "name", "BOG", null, null, 12, null);
    @NotNull
    private static final EnumSetting replace = SettingFactory.defaultImpl(INSTANCE, "replace", NameProtect.Replace.FRIENDS, null, null, 12, null);
 
