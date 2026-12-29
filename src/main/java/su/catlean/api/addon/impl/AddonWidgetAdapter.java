@@ -26,6 +26,10 @@ public final class AddonWidgetAdapter extends Widget {
       this.shaderProgramWrapper.update2();
    }
 
+   public void renderPlain(GuiGraphicsExtractor context, String text) {
+      this.renderPlainText(context, text);
+   }
+
    @Override
    public void update() {
       this.shaderProgramWrapper.update();
