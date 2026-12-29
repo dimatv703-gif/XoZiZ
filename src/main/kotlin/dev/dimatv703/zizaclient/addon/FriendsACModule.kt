@@ -7,7 +7,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
-import su.zizaclient.api.addon.feature.AddonModule
+import su.catlean.api.addon.feature.AddonModule
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
