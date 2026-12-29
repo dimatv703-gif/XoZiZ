@@ -34,15 +34,9 @@ public final class LoadingPanel extends JPanel {
       super.paintComponent(g);
       Graphics2D graphics2D = (Graphics2D)g;
       graphics2D.setColor(Color.GREEN);
-      graphics2D.setFont(new Font("Monospaced", 1, 12));
-      graphics2D.drawString("  /$$$$$$              /$$     /$$                                    ", 10, 20);
-      graphics2D.drawString(" /$$__  $$            | $$    | $$                                    \n", 10, 30);
-      graphics2D.drawString("| $$  \\__/  /$$$$$$  /$$$$$$  | $$        /$$$$$$   /$$$$$$  /$$$$$$$ \n", 10, 40);
-      graphics2D.drawString("| $$       |____  $$|_  $$_/  | $$       /$$__  $$ |____  $$| $$__  $$\n", 10, 50);
-      graphics2D.drawString("| $$        /$$$$$$$  | $$    | $$      | $$$$$$$$  /$$$$$$$| $$  \\ $$\n", 10, 60);
-      graphics2D.drawString("| $$    $$ /$$__  $$  | $$ /$$| $$      | $$_____/ /$$__  $$| $$  | $$\n", 10, 70);
-      graphics2D.drawString("|  $$$$$$/|  $$$$$$$  |  $$$$/| $$$$$$$$|  $$$$$$$|  $$$$$$$| $$  | $$\n", 10, 80);
-      graphics2D.drawString(" \\______/  \\_______/   \\___/  |________/ \\_______/ \\_______/|__/  |__/\n", 10, 90);
+      graphics2D.setFont(new Font("Monospaced", Font.BOLD, 22));
+      graphics2D.drawString("zizaClient", 10, 55);
+      graphics2D.setFont(new Font("Monospaced", Font.PLAIN, 12));
       short shortValue = 250;
       byte byteValue = 110;
       graphics2D.drawString("v" + modContainer.getMetadata().getVersion(), 10, 110);
