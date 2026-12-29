@@ -52,7 +52,7 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void updateLayout() {
-        uiScale = Math.min(0.78f, Math.min((width - 32.0f) / 620.0f, (height - 32.0f) / 410.0f));
+        uiScale = Math.min(1.0f, Math.min((width - 32.0f) / 620.0f, (height - 32.0f) / 410.0f));
         uiScale = Math.max(0.35f, uiScale);
         uiLeft = (width - 620.0f * uiScale) / 2.0f;
         uiTop = (height - 410.0f * uiScale) / 2.0f;
@@ -354,18 +354,25 @@ public final class YaMuzikScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(uiLeft, uiTop);
         g.pose().scale(uiScale);
-        for (TextCommand command : pendingText) {
-            if (command.centered) {
-                command.font.render(g.pose(), command.text, command.x, command.y, command.color);
-            } else {
-                // This overload sends glyph meshes directly to mainRenderTarget.
-                command.font.render2(g.pose(), command.text, command.x, command.y, command.color, false, 0);
+        try {
+            List<FontRenderer> usedFonts = new ArrayList<>();
+            for (TextCommand command : pendingText) {
+                if (command.centered) {
+                    command.font.render(g.pose(), command.text, command.x, command.y, command.color);
+                } else {
+                    command.font.render2(g.pose(), command.text, command.x, command.y, command.color, false, 0);
+                }
+                if (!usedFonts.contains(command.font)) usedFonts.add(command.font);
             }
-        }
-        g.pose().popMatrix();
 
-        pendingText.clear();
-        renderContext = null;
+            // FontRenderer batches glyph meshes. Flush them now, after CatLean has
+            // finished drawing the panels, rather than one frame later.
+            for (FontRenderer font : usedFonts) font.update();
+        } finally {
+            g.pose().popMatrix();
+            pendingText.clear();
+            renderContext = null;
+        }
     }
 
     private static final class TextCommand {
