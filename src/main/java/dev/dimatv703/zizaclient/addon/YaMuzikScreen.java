@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
+import su.catlean.utils.render.Render2D;
 
 import java.awt.Color;
 import java.awt.Desktop;
@@ -201,9 +202,9 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Use the raw pose-stack overload: the GuiGraphicsExtractor overload
-        // centers text around x/y, while this screen supplies top-left positions.
-        Fonts.getFontRenderer3().render2(g.pose(), value, x, y, color, false, 0);
+        // Match the native ClickGUI text path: submit through GuiGraphicsExtractor,
+        // then flush Render2D and the font atlas after all labels have been queued.
+        Fonts.getFontRenderer3().render(g, value, x, y, color);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
@@ -298,6 +299,7 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
         drawButton(g, x + w - 102, bottom + 36, 82, 30, "CLOSE", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
+        Render2D.INSTANCE.render(g);
         Fonts.getFontRenderer3().update();
     }
 
