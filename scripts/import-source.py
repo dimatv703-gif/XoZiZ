@@ -26,6 +26,7 @@ def main() -> None:
                 raise SystemExit(f"Unsafe archive path: {info.filename}")
             mode = info.external_attr >> 16
             if stat.S_ISLNK(mode): raise SystemExit(f"Symlink not allowed: {info.filename}")
+            is_directory = info.is_dir() or stat.S_ISDIR(mode)
             parts = rel.parts
             if parts[0] in (".DS_Store", "__MACOSX"): continue
             roots.add(parts[0])
@@ -36,7 +37,12 @@ def main() -> None:
             raise SystemExit(f"ZIP does not look like a Gradle project; top-level entries: {sorted(roots)[:12]}")
         extracted = Path(td)
         for info, parts in normalized:
-            if info.is_dir(): continue
+            mode = info.external_attr >> 16
+            if info.is_dir() or stat.S_ISDIR(mode):
+                directory_parts = parts[1:] if wrapped else parts
+                if directory_parts:
+                    extracted.joinpath(*directory_parts).mkdir(parents=True, exist_ok=True)
+                continue
             if wrapped: parts = parts[1:]
             if not parts: continue
             if parts[0] in SKIP_DIRS or parts[0] == '__MACOSX': continue
