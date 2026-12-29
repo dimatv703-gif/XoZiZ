@@ -19,6 +19,15 @@ public final class AddonModuleAdapter extends Module {
    public AddonModuleAdapter(AddonModule addon, SubCategory category) {
       super(addon.getId(), category, addon.getAliases());
       this.addon = addon;
+      // Dedicated player-opening bind, separate from the module enable bind.
+      if ("yamuzik".equals(addon.getId())) {
+         su.catlean.api.setting.settings.BindSetting menuBind =
+            su.catlean.api.setting.SettingFactory.computeBindSetting(
+               this, "open-menu", new su.catlean.api.setting.values.Bind(-1, false, false),
+               null, () -> true
+            );
+         dev.dimatv703.zizaclient.addon.YaMuzikModule.INSTANCE.setOpenMenuBind(menuBind);
+      }
       this.shaderProgramWrapper = new ShaderProgramWrapper(this, this.addon.getSettings());
    }
 
