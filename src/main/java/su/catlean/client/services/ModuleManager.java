@@ -120,6 +120,7 @@ import su.catlean.client.features.modules.misc.SourceFiller;
 import su.catlean.client.features.modules.misc.Spammer;
 import su.catlean.client.features.modules.misc.TapeMouse;
 import su.catlean.client.features.modules.misc.TeamCommunication;
+import su.catlean.client.features.modules.misc.TeamCheck;
 import su.catlean.client.features.modules.misc.Test;
 import su.catlean.client.features.modules.misc.Translator;
 import su.catlean.client.features.modules.player.ActionRecorder;
@@ -332,6 +333,7 @@ public final class ModuleManager implements Service {
          Trap.INSTANCE,
          SelfTrap.INSTANCE,
          TeamCommunication.INSTANCE,
+         TeamCheck.INSTANCE,
          Notifier.INSTANCE,
          DiscordRpc.INSTANCE,
          Spammer.INSTANCE,
