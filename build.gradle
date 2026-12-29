@@ -19,8 +19,7 @@ def filteredBundledLibsFile = file("$buildDir/filtered-libs/catlean-bundled-libs
 def filteredBundledLibsTask = tasks.register('filteredBundledLibs', Zip) {
     archiveFileName = 'catlean-bundled-libs-filtered.jar'
     destinationDirectory = layout.buildDirectory.dir('filtered-libs')
-    dependsOn filteredBundledLibsTask
-    from(zipTree(filteredBundledLibsFile)) {
+    from(zipTree('libs/catlean-bundled-libs.jar')) {
         exclude 'kotlin/**', 'kotlinx/**', 'META-INF/*.kotlin_module', 'META-INF/kotlin*'
     }
 }
@@ -62,8 +61,8 @@ tasks.withType(JavaCompile).configureEach {
 
 jar {
     archiveBaseName = 'zizaClient'
-    // the original ships its libraries unrelocated inside the mod jar
-    from(zipTree('libs/catlean-bundled-libs.jar')) {
+    dependsOn filteredBundledLibsTask
+    from(zipTree(filteredBundledLibsFile)) {
         exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA', 'module-info.class'
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
