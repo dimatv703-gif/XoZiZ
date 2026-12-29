@@ -285,17 +285,17 @@ public final class YaMuzikScreen extends Screen {
         if (click.button() != 0) return super.mouseClicked(click, doubleClick);
         int mx = (int) click.x(), my = (int) click.y();
         int x = panelLeft(), y = panelTop(), w = panelWidth(), h = panelHeight();
-        int tabY = y + 84, searchY = y + 124;
-        int bottom = y + h - 92;
-        int listTop = y + 170, listBottom = y + h - 116;
+        int tabY = y + 104, searchY = y + 80;
+        int bottom = y + h - 102;
+        int listTop = y + 132, listBottom = y + h - 118;
         if (inside(mx, my, x + w - 154, y + 18, 132, 30)) { login(); return true; }
-        if (inside(mx, my, x + 20, tabY, 118, 28)) { activeTab = "Поиск"; status = "Введи запрос и нажми «Найти»"; return true; }
-        if (inside(mx, my, x + 146, tabY, 118, 28)) { loadWave(); return true; }
-        if (inside(mx, my, x + 272, tabY, 118, 28)) { loadLikes(); return true; }
-        if (inside(mx, my, x + 20, searchY, w - 132, 32)) { searchFocused = true; return true; }
-        if (inside(mx, my, x + w - 102, searchY, 82, 32)) { search(); return true; }
-        if (inside(mx, my, x + 26, listTop, w - 52, listBottom - listTop)) {
-            int row = (my - listTop - 5) / 34;
+        if (inside(mx, my, x + 22, tabY, 156, 31)) { activeTab = "Поиск"; status = "Введи запрос и нажми «Найти»"; return true; }
+        if (inside(mx, my, x + 22, tabY + 39, 156, 31)) { loadWave(); return true; }
+        if (inside(mx, my, x + 22, tabY + 78, 156, 31)) { loadLikes(); return true; }
+        if (inside(mx, my, x + 198, searchY, w - 210, 36)) { searchFocused = true; return true; }
+        if (inside(mx, my, x + w - 102, searchY + 2, 82, 32)) { search(); return true; }
+        if (inside(mx, my, x + 206, listTop + 28, w - 226, listBottom - listTop - 28)) {
+            int row = (my - listTop - 28) / 38;
             if (row >= 0 && row < visibleRows) play(listOffset + row);
             return true;
         }
