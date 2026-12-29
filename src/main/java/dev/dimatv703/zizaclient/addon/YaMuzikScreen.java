@@ -8,6 +8,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import su.catlean.client.render.font.FontRenderer;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
 
@@ -32,6 +33,8 @@ public final class YaMuzikScreen extends Screen {
     private String searchQuery = savedSearchQuery;
     private boolean searchFocused = false;
     private int visibleRows = 5;
+    private int renderMouseX;
+    private int renderMouseY;
 
     public YaMuzikScreen(Screen parent) {
         super(Component.literal("zizaClient YaMuzik"));
@@ -201,8 +204,9 @@ public final class YaMuzikScreen extends Screen {
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
-        // Queue glyphs directly, like the native ClickGUI's FontRenderer.defaultImpl path.
-        Fonts.getFontRenderer3().render2(g.pose(), value, x, y, color, false, 0);
+        // Match CategoryWindow: queue glyphs for the client's font-atlas batch flush.
+        FontRenderer.defaultImpl(Fonts.getFontRenderer3(), g.pose(), value, x, y,
+                color, false, 0, 96, null);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
@@ -219,6 +223,16 @@ public final class YaMuzikScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        // Screen extraction and actual drawing are separate phases in this Minecraft version.
+        // Keep only input state here; custom font meshes must be submitted from render().
+        renderMouseX = mouseX;
+        renderMouseY = mouseY;
+    }
+
+    @Override
+    public void render(GuiGraphicsExtractor g) {
+        int mouseX = renderMouseX;
+        int mouseY = renderMouseY;
         int x = panelLeft(), y = panelTop(), w = panelWidth(), h = panelHeight();
         Color surface = ThemeManager.INSTANCE.getColor4();
         Color outline = ThemeManager.INSTANCE.getColor6();
