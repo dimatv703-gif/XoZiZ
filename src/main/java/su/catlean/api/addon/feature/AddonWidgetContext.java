@@ -8,5 +8,7 @@ public interface AddonWidgetContext {
 
    void drawSingleLinePlainFit(String text);
 
+   void drawSingleLineWithLeadingIcon(String icon, String text);
+
    void setBounds(float value, float value2);
 }
