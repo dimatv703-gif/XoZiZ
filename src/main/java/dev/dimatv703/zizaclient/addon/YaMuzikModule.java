@@ -1,6 +1,6 @@
 package dev.dimatv703.zizaclient.addon;
 
-import su.zizaclient.api.addon.feature.AddonModule;
+import su.catlean.api.addon.feature.AddonModule;
 import java.util.List;
 
 public final class YaMuzikModule extends AddonModule {
