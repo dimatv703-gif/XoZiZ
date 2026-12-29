@@ -5,7 +5,7 @@ import java.util.Map;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import org.jetbrains.annotations.NotNull;
@@ -90,23 +90,25 @@ public final class TeamCheck extends Module {
    }
 
    private int getHeldWoolColor(ItemStack stack) {
-      if (stack.is(Items.WHITE_WOOL)) return 0;
-      if (stack.is(Items.RED_WOOL)) return 0xFF5555;
-      if (stack.is(Items.ORANGE_WOOL)) return 0xFFAA00;
-      if (stack.is(Items.YELLOW_WOOL)) return 0xFFFF55;
-      if (stack.is(Items.LIME_WOOL)) return 0x55FF55;
-      if (stack.is(Items.GREEN_WOOL)) return 0x00AA00;
-      if (stack.is(Items.LIGHT_BLUE_WOOL)) return 0x55FFFF;
-      if (stack.is(Items.CYAN_WOOL)) return 0x00AAAA;
-      if (stack.is(Items.BLUE_WOOL)) return 0x5555FF;
-      if (stack.is(Items.PURPLE_WOOL)) return 0xAA00AA;
-      if (stack.is(Items.MAGENTA_WOOL)) return 0xFF55FF;
-      if (stack.is(Items.PINK_WOOL)) return 0xFF55FF;
-      if (stack.is(Items.BROWN_WOOL)) return 0xAA5500;
-      if (stack.is(Items.BLACK_WOOL)) return 0x000000;
-      if (stack.is(Items.GRAY_WOOL)) return 0x555555;
-      if (stack.is(Items.LIGHT_GRAY_WOOL)) return 0xAAAAAA;
-      return 0;
+      String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+      return switch (item) {
+         case "white_wool" -> 0;
+         case "red_wool" -> 0xFF5555;
+         case "orange_wool" -> 0xFFAA00;
+         case "yellow_wool" -> 0xFFFF55;
+         case "lime_wool" -> 0x55FF55;
+         case "green_wool" -> 0x00AA00;
+         case "light_blue_wool" -> 0x55FFFF;
+         case "cyan_wool" -> 0x00AAAA;
+         case "blue_wool" -> 0x5555FF;
+         case "purple_wool" -> 0xAA00AA;
+         case "magenta_wool", "pink_wool" -> 0xFF55FF;
+         case "brown_wool" -> 0xAA5500;
+         case "black_wool" -> 0x000000;
+         case "gray_wool" -> 0x555555;
+         case "light_gray_wool" -> 0xAAAAAA;
+         default -> 0;
+      };
    }
 
    private void notifyTeam(String name, int rgb) {
