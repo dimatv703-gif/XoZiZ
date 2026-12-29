@@ -9,9 +9,9 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
-import su.zizaclient.api.addon.feature.AddonModule
-import su.zizaclient.api.event.events.player.PlayerUpdateEvent
-import su.zizaclient.gofra.Flow
+import su.catlean.api.addon.feature.AddonModule
+import su.catlean.api.event.events.player.PlayerUpdateEvent
+import su.catlean.gofra.Flow
 
 object SpiderGModule : AddonModule("spider-g", "misc", listOf("spiderg", "spider")) {
     private var motionY by setting("MotionY", 0.30f, 0.05f..1.0f)
