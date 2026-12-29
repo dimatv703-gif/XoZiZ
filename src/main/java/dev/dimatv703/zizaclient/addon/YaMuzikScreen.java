@@ -243,7 +243,10 @@ public final class YaMuzikScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        // Render through CatLean's auxiliary GUI renderer, matching the native ClickGUI.
+        // Match CatLean's PanelScreen: submit the complete UI from the screen's
+        // own extraction pass, using the exact GuiGraphicsExtractor that the
+        // native ClickGUI components receive.
+        renderOverlay(g, mouseX, mouseY, delta);
     }
 
     public void renderOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
