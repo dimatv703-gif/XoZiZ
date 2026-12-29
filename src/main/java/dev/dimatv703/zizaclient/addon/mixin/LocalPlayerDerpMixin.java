@@ -2,9 +2,6 @@ package su.catlean.mixins.addon;
 
 import dev.dimatv703.zizaclient.addon.DerpModule;
 import dev.dimatv703.zizaclient.addon.AuraZModule;
-
-import dev.dimatv703.zizaclient.addon.DerpModule;
-import dev.dimatv703.zizaclient.addon.AuraZModule;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
