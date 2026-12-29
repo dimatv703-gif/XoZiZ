@@ -35,13 +35,20 @@ def main() -> None:
         wrapped = roots == {"zizaClient"}
         if not wrapped and not any((len(parts) == 1 and parts[0] == 'build.gradle') or (len(parts) > 1 and parts[0] == 'build.gradle') for _, parts in normalized):
             raise SystemExit(f"ZIP does not look like a Gradle project; top-level entries: {sorted(roots)[:12]}")
+        # Windows ZIPs may mark directory entries without a trailing slash or Unix mode bits.
+        # Infer directories from every path that is a parent of another archive entry.
+        file_parts = [parts[1:] if wrapped else parts for info, parts in normalized if not info.is_dir()]
+        inferred_dirs = set()
+        for parts in file_parts:
+            for i in range(1, len(parts)):
+                inferred_dirs.add(parts[:i])
         extracted = Path(td)
         for info, parts in normalized:
             mode = info.external_attr >> 16
-            if info.is_dir() or stat.S_ISDIR(mode):
-                directory_parts = parts[1:] if wrapped else parts
-                if directory_parts:
-                    extracted.joinpath(*directory_parts).mkdir(parents=True, exist_ok=True)
+            output_parts = parts[1:] if wrapped else parts
+            if info.is_dir() or stat.S_ISDIR(mode) or info.filename.endswith(("/", "\\")) or output_parts in inferred_dirs:
+                if output_parts:
+                    extracted.joinpath(*output_parts).mkdir(parents=True, exist_ok=True)
                 continue
             if wrapped: parts = parts[1:]
             if not parts: continue
