@@ -40,3 +40,5 @@ Source import automation is configured in GitHub Actions. Upload the authorized 
 Cloud import retry: ZIP directory entries are now normalized across Windows and Unix formats.
 
 Import workflow updated to infer Windows ZIP directories from child paths.
+
+CI now uses Gradle 9.8.2, which supports running on Java 27.
