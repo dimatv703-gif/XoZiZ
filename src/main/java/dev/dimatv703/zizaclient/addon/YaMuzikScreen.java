@@ -33,8 +33,6 @@ public final class YaMuzikScreen extends Screen {
     private String searchQuery = savedSearchQuery;
     private boolean searchFocused = false;
     private int visibleRows = 5;
-    private int renderMouseX;
-    private int renderMouseY;
 
     public YaMuzikScreen(Screen parent) {
         super(Component.literal("zizaClient YaMuzik"));
@@ -223,16 +221,7 @@ public final class YaMuzikScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        // Screen extraction and actual drawing are separate phases in this Minecraft version.
-        // Keep only input state here; custom font meshes must be submitted from render().
-        renderMouseX = mouseX;
-        renderMouseY = mouseY;
-    }
-
-    @Override
-    public void render(GuiGraphicsExtractor g) {
-        int mouseX = renderMouseX;
-        int mouseY = renderMouseY;
+        // This is the actual drawing hook used by this Minecraft/ClickGUI version.
         int x = panelLeft(), y = panelTop(), w = panelWidth(), h = panelHeight();
         Color surface = ThemeManager.INSTANCE.getColor4();
         Color outline = ThemeManager.INSTANCE.getColor6();
