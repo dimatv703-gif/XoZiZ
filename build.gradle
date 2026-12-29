@@ -8,7 +8,7 @@
  */
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
-    id 'org.jetbrains.kotlin.jvm' version '2.2.20'
+    id 'org.jetbrains.kotlin.jvm' version '2.4.0'
 }
 
 version = project.version
@@ -74,4 +74,8 @@ tasks.withType(JavaExec).configureEach {
 
 tasks.register('printCompileClasspath') {
     doLast { file("$buildDir/compile-classpath.txt").text = sourceSets.main.compileClasspath.asPath }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
 }
