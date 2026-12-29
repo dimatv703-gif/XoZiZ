@@ -8,6 +8,7 @@ import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
 import su.catlean.api.addon.feature.AddonModule
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import su.catlean.client.services.FriendManager
 
 object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "partyfriends")) {
@@ -80,7 +81,8 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
             }
             when (args[1].lowercase(Locale.ROOT)) {
                 "add" -> {
-                    val added = FriendManager.INSTANCE.testText(name)
+                    val alreadyExists = FriendManager.INSTANCE.getFriends().any { it.equals(name, ignoreCase = true) }
+                    val added = !alreadyExists && FriendManager.INSTANCE.testText(name)
                     player.sendSystemMessage(Component.literal(if (added) "§a[FriendsAC] $name добавлен в список." else "§e[FriendsAC] $name уже есть в списке."))
                 }
                 "rem", "remove" -> {
