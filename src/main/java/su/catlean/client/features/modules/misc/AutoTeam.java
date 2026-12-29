@@ -1,6 +1,7 @@
 package su.catlean.client.features.modules.misc;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
@@ -11,12 +12,15 @@ import su.catlean.client.features.modules.SubCategories;
 import su.catlean.gofra.Flow;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.inventory.ContainerUtil;
+import su.catlean.client.services.InventoryManager;
 
 public final class AutoTeam extends Module {
    @NotNull
    public static final AutoTeam INSTANCE = new AutoTeam();
+   private int targetTeamColor;
+   private int pendingTeamColor;
    private int lastMenuId = -1;
-   private int lastTeamColor;
+   private int retryTicks;
 
    private AutoTeam() {
       super("auto-team", SubCategories.getSubCategory11(), null, 4, null);
@@ -29,29 +33,104 @@ public final class AutoTeam extends Module {
          return;
       }
 
-      if (!(MinecraftHolder.getLocalPlayer().containerMenu instanceof ChestMenu menu)
-         || MinecraftHolder.getMinecraft().gui.screen() == null) {
-         this.reset();
+      if (this.retryTicks > 0) {
+         this.retryTicks--;
+      }
+
+      int detectedColor = TeamCheck.INSTANCE.getDetectedTeamColor();
+      if (detectedColor != 0 && detectedColor != this.targetTeamColor) {
+         this.targetTeamColor = detectedColor;
+         this.pendingTeamColor = 0;
+         this.lastMenuId = -1;
+         this.retryTicks = 0;
+      }
+
+      if (this.targetTeamColor == 0) {
          return;
       }
 
-      int teamColor = TeamCheck.INSTANCE.getDetectedTeamColor();
-      if (teamColor == 0) {
+      if (MinecraftHolder.getLocalPlayer().containerMenu instanceof ChestMenu menu
+         && MinecraftHolder.getMinecraft().gui.screen() != null) {
+         if (this.retryTicks > 0) {
+            return;
+         }
+
+         int woolSlot = this.findWoolSlot(menu, this.targetTeamColor);
+         if (woolSlot < 0) {
+            this.retryTicks = 5;
+            return;
+         }
+
+         if (this.lastMenuId == menu.containerId && this.pendingTeamColor == this.targetTeamColor) {
+            return;
+         }
+
+         this.lastMenuId = menu.containerId;
+         this.pendingTeamColor = this.targetTeamColor;
+         this.retryTicks = 12;
+         ContainerUtil.defaultImpl(woolSlot, 0, ContainerInput.PICKUP, false, 8, null);
          return;
       }
 
-      int woolSlot = this.findWoolSlot(menu, teamColor);
-      if (woolSlot < 0 || (this.lastMenuId == menu.containerId && this.lastTeamColor == teamColor)) {
+      if (this.pendingTeamColor != 0) {
+         if (this.isWoolColor(MinecraftHolder.getLocalPlayer().getInventory().getItem(0), this.pendingTeamColor)) {
+            this.pendingTeamColor = 0;
+            this.lastMenuId = -1;
+            this.retryTicks = 0;
+            return;
+         }
+
+         if (this.retryTicks > 0) {
+            return;
+         }
+
+         this.pendingTeamColor = 0;
+         this.lastMenuId = -1;
+      }
+
+      if (this.retryTicks > 0) {
          return;
       }
 
-      this.lastMenuId = menu.containerId;
-      this.lastTeamColor = teamColor;
-      ContainerUtil.defaultImpl(woolSlot, 0, ContainerInput.PICKUP, false, 8, null);
+      ItemStack firstSlot = MinecraftHolder.getLocalPlayer().getInventory().getItem(0);
+      if (!this.isAnyWool(firstSlot)) {
+         this.retryTicks = 20;
+         return;
+      }
+
+      // The team selector is opened by right-clicking the wool in inventory slot 0.
+      InventoryManager.INSTANCE.applyGetInventory2(0);
+      ContainerUtil.defaultImpl(InteractionHand.MAIN_HAND, 0.0F, 0.0F, 6, null);
+      this.retryTicks = 20;
    }
 
    private int findWoolSlot(ChestMenu menu, int rgb) {
-      String wool = switch (rgb) {
+      String wool = this.woolPath(rgb);
+      if (wool == null) {
+         return -1;
+      }
+
+      for (int slot = 0; slot < menu.getContainer().getContainerSize(); slot++) {
+         ItemStack stack = menu.getSlot(slot).getItem();
+         if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals(wool)) {
+            return slot;
+         }
+      }
+      return -1;
+   }
+
+   private boolean isAnyWool(ItemStack stack) {
+      return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("_wool");
+   }
+
+   private boolean isWoolColor(ItemStack stack, int rgb) {
+      String expected = this.woolPath(rgb);
+      return expected != null && !stack.isEmpty()
+         && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals(expected);
+   }
+
+   private String woolPath(int rgb) {
+      return switch (rgb) {
          case 0xFF5555, 0xAA0000 -> "red_wool";
          case 0xFFAA00 -> "orange_wool";
          case 0xFFFF55 -> "yellow_wool";
@@ -68,23 +147,13 @@ public final class AutoTeam extends Module {
          case 0xAAAAAA -> "light_gray_wool";
          default -> null;
       };
-      if (wool == null) {
-         return -1;
-      }
-
-      for (int slot = 0; slot < menu.getContainer().getContainerSize(); slot++) {
-         ItemStack stack = menu.getSlot(slot).getItem();
-         if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals(wool)) {
-            return slot;
-         }
-      }
-      return -1;
    }
 
-
    private void reset() {
+      this.targetTeamColor = 0;
+      this.pendingTeamColor = 0;
       this.lastMenuId = -1;
-      this.lastTeamColor = 0;
+      this.retryTicks = 0;
    }
 
    @Override
