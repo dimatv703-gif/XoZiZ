@@ -44,10 +44,10 @@ public final class YaMuzikScreen extends Screen {
         if (activeTab.equals("Лайкнутые") && tracks.isEmpty() && !likesLoading) loadLikes();
     }
 
-    private int panelLeft() { return Math.max(12, (width - 660) / 2); }
-    private int panelTop() { return Math.max(12, (height - 440) / 2); }
-    private int panelWidth() { return Math.min(660, width - 24); }
-    private int panelHeight() { return Math.min(440, height - 24); }
+    private int panelLeft() { return Math.max(12, (width - 620) / 2); }
+    private int panelTop() { return Math.max(12, (height - 410) / 2); }
+    private int panelWidth() { return Math.min(620, width - 24); }
+    private int panelHeight() { return Math.min(410, height - 24); }
 
     private void login() {
         status = "Запрашиваю код авторизации...";
@@ -194,10 +194,10 @@ public final class YaMuzikScreen extends Screen {
         int left = Math.round(x), top = Math.round(y);
         int width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
         int r = Math.max(3, Math.round(radius));
-        fillRounded(g, left, top, width, height, r, toned(outline, 235).getRGB());
+        fillRounded(g, left, top, width, height, r, toned(outline, 145).getRGB());
         int inset = Math.max(1, Math.min(2, r / 4));
         fillRounded(g, left + inset, top + inset, width - inset * 2, height - inset * 2,
-                Math.max(2, r - inset), toned(fill, 225).getRGB());
+                Math.max(2, r - inset), toned(fill, 64).getRGB());
     }
 
     private void drawLabel(GuiGraphicsExtractor g, String value, float x, float y, Color color) {
@@ -207,13 +207,13 @@ public final class YaMuzikScreen extends Screen {
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
                             String label, boolean active, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-        Color fill = active ? ThemeManager.INSTANCE.getColor2()
-                : hover ? ThemeManager.INSTANCE.getColor5() : ThemeManager.INSTANCE.getColor4();
+        Color fill = active ? toned(ThemeManager.INSTANCE.getColor2(), 125)
+                : hover ? toned(ThemeManager.INSTANCE.getColor5(), 88) : toned(ThemeManager.INSTANCE.getColor4(), 58);
         Color outline = active ? ThemeManager.INSTANCE.getColor2().brighter()
                 : ThemeManager.INSTANCE.getColor6();
         drawPanel(g, x, y, w, h, 11.0f, fill, outline);
         drawLabel(g, label, x + w / 2.0f, y + h / 2.0f,
-                active ? ThemeManager.INSTANCE.getColor7() : ThemeManager.INSTANCE.getColor8());
+                active ? Color.WHITE : ThemeManager.INSTANCE.getColor7());
     }
 
     @Override
@@ -296,6 +296,7 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
         drawButton(g, x + w - 102, bottom + 36, 82, 30, "ЗАКРЫТЬ", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
+        Fonts.getFontRenderer3().update();
     }
 
     @Override
