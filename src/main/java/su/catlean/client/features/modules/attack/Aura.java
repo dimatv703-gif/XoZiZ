@@ -15,6 +15,7 @@ import kotlin.ranges.RangesKt;
 import kotlin.reflect.KProperty;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot;
@@ -239,9 +240,17 @@ public final class Aura extends Module {
    public final void updateProtocolFromBossBar(String bossBarText) {
       if (!(Boolean)autoSettings.computeObject(this, null) || bossBarText == null) return;
       String text = bossBarText.toLowerCase(java.util.Locale.ROOT).replace(" ", "");
-      if (!text.contains("pvp")) return;
-      if (text.contains("1.8")) detectedOldDelay = true;
-      else if (text.contains("1.12")) detectedOldDelay = false;
+      Boolean newOldDelay = null;
+      if (text.contains("pvp") && text.contains("1.8")) newOldDelay = true;
+      else if (text.contains("pvp") && text.contains("1.12")) newOldDelay = false;
+      if (newOldDelay == null || newOldDelay.equals(detectedOldDelay)) return;
+
+      detectedOldDelay = newOldDelay;
+      if (MinecraftHolder.getMinecraft().player != null) {
+         MinecraftHolder.getLocalPlayer().sendSystemMessage(
+            Component.literal("lovegirl | Автоматический режим переключен на " + (newOldDelay ? "1.8" : "1.12"))
+         );
+      }
    }
 
    public final int getMinCps() {
