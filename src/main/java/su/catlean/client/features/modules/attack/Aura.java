@@ -174,7 +174,7 @@ public final class Aura extends Module {
    private static final BooleanSetting projectiles = SettingFactory.defaultImpl(INSTANCE, "projectiles", true, INSTANCE.getTargets(), null, 8, null);
    @NotNull
    private static final BooleanSetting ignoreInvisibleEntities = SettingFactory.defaultImpl(
-      INSTANCE, "ignore-invisible-entities", false, INSTANCE.getTargets(), null, 8, null
+      INSTANCE, "ignore-invisible-entities", true, INSTANCE.getTargets(), null, 8, null
    );
    @NotNull
    private static final BooleanSetting ignoreNamed = SettingFactory.defaultImpl(INSTANCE, "ignore-named", false, INSTANCE.getTargets(), null, 8, null);
