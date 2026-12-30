@@ -207,7 +207,7 @@ public final class AuraTargetSelector {
                return true;
             }
 
-            if (((Player)entity).isInvisible() && Aura.INSTANCE.getIgnoreInvisible()) {
+            if (((Player)entity).isInvisible()) {
                return true;
             }
 
