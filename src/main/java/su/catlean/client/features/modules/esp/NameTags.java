@@ -507,7 +507,7 @@ public final class NameTags extends Module {
          var51 = var51 + this.computeText(this.fetchConnection2(player)) + " ";
       }
       String var52 = switch (NameTags.WhenMappings.values[this.getNameMode().ordinal()]) {
-         case 1 -> RotationHelpers.computeText(player.getDisplayName());
+         case 1 -> RotationHelpers.computeText(net.minecraft.network.chat.Component.literal(player.getGameProfile().name()));
          case 2 -> player.getDisplayName().getString();
          case 3 -> player.getGameProfile().name();
          default -> throw new NoWhenBranchMatchedException();
