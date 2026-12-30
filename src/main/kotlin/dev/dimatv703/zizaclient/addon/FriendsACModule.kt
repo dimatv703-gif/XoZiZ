@@ -211,6 +211,8 @@ object FriendsACModule : AddonModule("friends-ac", "misc", listOf("friendsac", "
             ?: emptyList()
     }
 
-    private fun isFriend(name: String): Boolean =
+    fun isAutoAcceptFriend(name: String): Boolean =
         synchronized(friendLock) { autoAcceptFriends.containsKey(name.lowercase(Locale.ROOT)) }
+
+    private fun isFriend(name: String): Boolean = isAutoAcceptFriend(name)
 }
