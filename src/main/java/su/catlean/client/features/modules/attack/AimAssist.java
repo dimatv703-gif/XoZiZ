@@ -1,7 +1,6 @@
 package su.catlean.client.features.modules.attack;
 
 import kotlin.ranges.IntRange;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import su.catlean.api.data.Rotation;
@@ -10,7 +9,6 @@ import su.catlean.api.setting.SettingFactory;
 import su.catlean.api.setting.settings.IntSetting;
 import su.catlean.client.features.modules.Module;
 import su.catlean.client.features.modules.SubCategories;
-import su.catlean.client.services.RotationManager;
 import su.catlean.gofra.Flow;
 import su.catlean.utils.MinecraftHolder;
 
@@ -35,21 +33,15 @@ public final class AimAssist extends Module {
       if (MinecraftHolder.getLocalPlayer() == null || MinecraftHolder.getMinecraft().level == null) return;
 
       Rotation desired = Rotation.vectorUtil.computeRotation(target.getBoundingBox().getCenter());
-      float currentYaw = MinecraftHolder.getLocalPlayer().getYRot();
-      float currentPitch = MinecraftHolder.getLocalPlayer().getXRot();
+      var player = MinecraftHolder.getLocalPlayer();
       int smooth = ((Number)smoothness.computeObject(this, null)).intValue();
       float factor = 1.0F / Math.max(1, smooth);
 
-      float yaw = currentYaw + Mth.wrapDegrees(desired.getAmount() - currentYaw) * factor;
-      float pitch = currentPitch + (desired.getAmount2() - currentPitch) * factor;
-      pitch = Mth.clamp(pitch, -90.0F, 90.0F);
+      float yaw = player.getYRot() + (desired.getAmount() - player.getYRot()) * factor;
+      float pitch = player.getXRot() + (desired.getAmount2() - player.getXRot()) * factor;
+      player.setYRot(yaw);
+      player.setXRot(Math.max(-90.0F, Math.min(90.0F, pitch)));
+      player.setYHeadRot(yaw);
 
-      RotationManager.defaultImpl(
-         RotationManager.INSTANCE,
-         new Rotation(yaw, pitch, false, null, 12, null),
-         160,
-         0,
-         null
-      );
    }
 }
