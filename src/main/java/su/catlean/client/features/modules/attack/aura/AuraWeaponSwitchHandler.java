@@ -28,6 +28,7 @@ public final class AuraWeaponSwitchHandler implements AuraHandler {
       } else {
          return switchMode == Aura.AutoWeapon.NONE
             ? ItemTypeUtil.testItemStack(mainHandItem)
+               || mainHandItem.getItem() == net.minecraft.world.item.Items.WOODEN_AXE
                || mainHandItem.getItem() instanceof AxeItem
                || mainHandItem.getItem() instanceof TridentItem
                || mainHandItem.getItem() instanceof MaceItem
