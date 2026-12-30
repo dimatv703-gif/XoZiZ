@@ -29,7 +29,7 @@ public final class AimAssist extends Module {
       if (!Aura.INSTANCE.getEnabled()) return;
 
       Entity target = Aura.INSTANCE.getEntity();
-      if (!(target instanceof LivingEntity) || !((LivingEntity)target).isAlive()) return;
+      if (!(target instanceof LivingEntity) || !((LivingEntity)target).isAlive() || ((LivingEntity)target).isInvisible()) return;
       if (MinecraftHolder.getLocalPlayer() == null || MinecraftHolder.getMinecraft().level == null) return;
 
       Rotation desired = Rotation.vectorUtil.computeRotation(target.getBoundingBox().getCenter());
