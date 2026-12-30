@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import su.catlean.api.event.events.player.PlayerUpdateEvent;
 import su.catlean.client.features.modules.Module;
 import su.catlean.client.features.modules.SubCategories;
-import su.catlean.client.services.FriendManager;
+import dev.dimatv703.zizaclient.addon.FriendsACModule;
 import su.catlean.gofra.Flow;
 import su.catlean.utils.MinecraftHolder;
 
@@ -35,7 +35,7 @@ public final class TeamCheck extends Module {
 
       for (PlayerInfo info : MinecraftHolder.getClientPacketListener().getListedOnlinePlayers()) {
          String name = info.getProfile().name();
-         if (!FriendManager.INSTANCE.checkContains(name)) {
+         if (!FriendsACModule.INSTANCE.isAutoAcceptFriend(name)) {
             continue;
          }
 
@@ -66,7 +66,7 @@ public final class TeamCheck extends Module {
       }
 
       for (PlayerInfo info : MinecraftHolder.getClientPacketListener().getListedOnlinePlayers()) {
-         if (!FriendManager.INSTANCE.checkContains(info.getProfile().name())) {
+         if (!FriendsACModule.INSTANCE.isAutoAcceptFriend(info.getProfile().name())) {
             continue;
          }
 
