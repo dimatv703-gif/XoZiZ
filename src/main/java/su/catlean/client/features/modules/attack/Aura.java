@@ -616,7 +616,7 @@ public final class Aura extends Module {
             && !Intrinsics.areEqual(((Player)entity).getMainHandItem().getItem(), Items.SHIELD)) {
             return false;
          } else {
-            SearchInvResult inventory2 = InventoryManager.INSTANCE.fetchInventory2(arg -> arg.getItem() instanceof AxeItem);
+            SearchInvResult inventory2 = InventoryManager.INSTANCE.fetchInventory2(arg -> arg.getItem() == Items.WOODEN_AXE || arg.getItem() instanceof AxeItem);
             if (!inventory2.isFlag()) {
                return false;
             } else {
