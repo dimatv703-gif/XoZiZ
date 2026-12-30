@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import su.catlean.api.event.events.render.BossBarRenderEvent;
+import su.catlean.client.features.modules.attack.Aura;
 
 @Mixin({BossHealthOverlay.class})
 public class BossHealthOverlayMixin {
@@ -30,6 +31,9 @@ public class BossHealthOverlayMixin {
       cancellable = true
    )
    private void renderHook(GuiGraphicsExtractor guiGraphicsExtractor, CallbackInfo callbackInfo) {
+      for (LerpingBossEvent event : this.events.values()) {
+         Aura.INSTANCE.updateProtocolFromBossBar(event.getName().getString());
+      }
       if (!this.events.isEmpty() && BossBarRenderEvent.INSTANCE.call()) {
          callbackInfo.cancel();
       }
