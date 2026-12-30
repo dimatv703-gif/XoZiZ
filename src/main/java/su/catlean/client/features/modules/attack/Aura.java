@@ -113,6 +113,10 @@ public final class Aura extends Module {
    @NotNull
    private static final BooleanSetting oldDelay = SettingFactory.defaultImpl(INSTANCE, "old-delay", false, null, null, 12, null);
    @NotNull
+   private static final BooleanSetting autoSettings = SettingFactory.defaultImpl(INSTANCE, "auto-settings", true, null, null, 12, null);
+   @Nullable
+   private static volatile Boolean detectedOldDelay;
+   @NotNull
    private static final IntSetting minCps = SettingFactory.defaultImpl(INSTANCE, "min-cps", 9, new IntRange(1, 20), null, () -> INSTANCE.getOldDelay(), 8, null);
    @NotNull
    private static final IntSetting maxCps = SettingFactory.defaultImpl(
@@ -227,7 +231,17 @@ public final class Aura extends Module {
    }
 
    public final boolean getOldDelay() {
-      return (Boolean)oldDelay.computeObject(this, $$delegatedProperties[7]);
+      return (Boolean)autoSettings.computeObject(this, null) && detectedOldDelay != null
+         ? detectedOldDelay
+         : (Boolean)oldDelay.computeObject(this, $delegatedProperties[7]);
+   }
+
+   public final void updateProtocolFromBossBar(String bossBarText) {
+      if (!(Boolean)autoSettings.computeObject(this, null) || bossBarText == null) return;
+      String text = bossBarText.toLowerCase(java.util.Locale.ROOT).replace(" ", "");
+      if (!text.contains("pvp")) return;
+      if (text.contains("1.8")) detectedOldDelay = true;
+      else if (text.contains("1.12")) detectedOldDelay = false;
    }
 
    public final int getMinCps() {
