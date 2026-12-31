@@ -9,6 +9,9 @@ import kotlin.ranges.IntRange;
 import kotlin.reflect.KProperty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.api.data.Rotation;
@@ -45,7 +48,7 @@ public final class BowAimbot extends Module {
    private static final BooleanSetting ignoreCreative = SettingFactory.defaultImpl(INSTANCE, "ignore-creative", true, null, null, 12, null);
 
    private BowAimbot() {
-      super("bow-aimbot", SubCategories.getSubCategory2(), null, 4, null);
+      super("aim-bow", SubCategories.getSubCategory2(), null, 4, null);
    }
 
    private final BowAimbot.Predict getPredict() {
@@ -76,19 +79,52 @@ public final class BowAimbot extends Module {
 
    @Flow
    private final void onPlayerUpdate(PlayerUpdateEvent playerUpdateEvent) {
-      Player player = PlayerTargetUtil.INSTANCE.computePlayer(256.0F, AutoCrystal.TargetSort.FOV, this.getIgnoreNaked(), this.getIgnoreCreative());
-      if (player != null) {
-         Player player2 = player;
+      var localPlayer = su.catlean.utils.MinecraftHolder.getLocalPlayer();
+      if (localPlayer == null || su.catlean.utils.MinecraftHolder.getMinecraft().level == null) return;
+      if (!(localPlayer.getMainHandItem().getItem() instanceof BowItem)
+         && !(localPlayer.getOffhandItem().getItem() instanceof BowItem)) return;
+      if (!localPlayer.isUsingItem() || !(localPlayer.getUseItem().getItem() instanceof BowItem)) return;
 
-         Vec3 vec3 = switch (BowAimbot.WhenMappings.values[this.getPredict().ordinal()]) {
-            case 1 -> PlayerPredictionService.INSTANCE.fetchBoundingBox(player2, this.getPredictTicks());
-            case 2 -> PlayerPredictionService.INSTANCE.fetchBoundingBox(player2, this.getPredictTicks());
-            case 3 -> this.computeVec3((Entity)player2);
-            default -> throw new NoWhenBranchMatchedException();
-         };
-         vec3 = vec3.add(0.0, 0.9, 0.0);
-         RotationManager.defaultImpl(RotationManager.INSTANCE, Rotation.vectorUtil.computeRotation(vec3), 0, 2, null);
+      boolean hasArrow = localPlayer.getAbilities().instabuild;
+      for (int i = 0; i < localPlayer.getInventory().getContainerSize() && !hasArrow; i++) {
+         hasArrow = localPlayer.getInventory().getItem(i).getItem() instanceof ArrowItem;
       }
+      if (!hasArrow) return;
+
+      Player target = PlayerTargetUtil.INSTANCE.computePlayer(256.0F, AutoCrystal.TargetSort.FOV, this.getIgnoreNaked(), this.getIgnoreCreative());
+      if (target == null || !target.isAlive() || target.isInvisible()) return;
+
+      Vec3 targetPosition = switch (BowAimbot.WhenMappings.values[this.getPredict().ordinal()]) {
+         case 1, 2 -> PlayerPredictionService.INSTANCE.fetchBoundingBox(target, this.getPredictTicks());
+         case 3 -> this.computeVec3((Entity)target);
+         default -> throw new NoWhenBranchMatchedException();
+      };
+
+      double dx = targetPosition.x - localPlayer.getX();
+      double dz = targetPosition.z - localPlayer.getZ();
+      double dy = targetPosition.y + target.getBbHeight() * 0.5 - localPlayer.getEyeY();
+      double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
+
+      Rotation direct = Rotation.vectorUtil.computeRotation(new Vec3(targetPosition.x, targetPosition.y + target.getBbHeight() * 0.5, targetPosition.z));
+      float charge = BowItem.getPowerForTime(localPlayer.getTicksUsingItem());
+      float velocitySquared = charge * charge;
+      float gravity = 0.006F;
+      double discriminant = velocitySquared * (double) velocitySquared
+         - gravity * (gravity * horizontalDistance * horizontalDistance + 2.0 * dy * velocitySquared);
+      float pitch = direct.getAmount2();
+      if (horizontalDistance > 0.001 && discriminant >= 0.0 && velocitySquared > 0.0F) {
+         pitch = (float)-Math.toDegrees(Math.atan(
+            (velocitySquared - Math.sqrt(discriminant)) / (gravity * horizontalDistance)
+         ));
+      }
+
+      RotationManager.defaultImpl(
+         RotationManager.INSTANCE,
+         new Rotation(direct.getAmount(), pitch, false, null, 12, null),
+         0,
+         2,
+         null
+      );
    }
 
    static {
