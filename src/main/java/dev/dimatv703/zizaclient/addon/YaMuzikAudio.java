@@ -20,26 +20,43 @@ public final class YaMuzikAudio {
     private static volatile Thread worker;
     private static volatile float volume = 0.8f;
     private static volatile boolean paused = false;
+    private static volatile long positionMs = 0L;
+    private static volatile long durationMs = 0L;
+    private static volatile String currentUrl;
+    private static volatile Runnable currentStarted, currentFinished;
+    private static volatile java.util.function.Consumer<String> currentError;
 
     private YaMuzikAudio() {}
 
     public static synchronized void play(String url, Runnable started, Runnable finished,
                                           java.util.function.Consumer<String> error) {
+        play(url, 0L, started, finished, error, 0L);
+    }
+
+    public static synchronized void play(String url, long duration, Runnable started, Runnable finished,
+                                         java.util.function.Consumer<String> error, long startAtMs) {
         stop();
+        currentUrl = url;
+        durationMs = Math.max(0L, duration);
+        currentStarted = started;
+        currentFinished = finished;
+        currentError = error;
+        positionMs = Math.max(0L, startAtMs);
         long generation = GENERATION.incrementAndGet();
         STOP.set(false);
         paused = false;
-        worker = new Thread(() -> runPlayback(url, generation, started, finished, error),
+        worker = new Thread(() -> runPlayback(url, generation, started, finished, error, positionMs),
                 "zizaClient-YaMuzik-Audio");
         worker.setDaemon(true);
         worker.start();
     }
 
     private static void runPlayback(String url, long generation, Runnable started, Runnable finished,
-                                    java.util.function.Consumer<String> error) {
+                                    java.util.function.Consumer<String> error, long startAtMs) {
         SourceDataLine output = null;
         boolean announced = false;
         long resumeAt = 0L;
+        long decodedMs = 0L;
         int reconnects = 0;
         String lastFailure = null;
         try {
@@ -91,13 +108,26 @@ public final class YaMuzikAudio {
                             }
                             short[] pcmSamples = samples.getBuffer();
                             int count = samples.getBufferLength();
-                            byte[] pcmBytes = new byte[count * 2];
+                            long frameStartMs = decodedMs;
+                            long frameDurationMs = Math.max(1L, (long) count * 1000L / (sampleRate * channels));
+                            decodedMs += frameDurationMs;
+                            int skip = 0;
+                            if (frameStartMs < startAtMs) {
+                                skip = (int) Math.min(count, Math.max(0L,
+                                        (startAtMs - frameStartMs) * sampleRate * channels / 1000L));
+                            }
+                            if (skip >= count) {
+                                positionMs = decodedMs;
+                                continue;
+                            }
+                            byte[] pcmBytes = new byte[(count - skip) * 2];
                             float gain = volume;
-                            for (int i = 0; i < count; i++) {
+                            for (int i = skip; i < count; i++) {
                                 int sample = Math.max(Short.MIN_VALUE,
                                         Math.min(Short.MAX_VALUE, (int) (pcmSamples[i] * gain)));
-                                pcmBytes[i * 2] = (byte) sample;
-                                pcmBytes[i * 2 + 1] = (byte) (sample >> 8);
+                                int outIndex = (i - skip) * 2;
+                                pcmBytes[outIndex] = (byte) sample;
+                                pcmBytes[outIndex + 1] = (byte) (sample >> 8);
                             }
                             int offset = 0;
                             while (offset < pcmBytes.length && generation == GENERATION.get() && !STOP.get()) {
@@ -109,6 +139,7 @@ public final class YaMuzikAudio {
                                 if (!output.isRunning()) output.start();
                                 offset += output.write(pcmBytes, offset, pcmBytes.length - offset);
                             }
+                            positionMs = decodedMs;
                             if (!announced && generation == GENERATION.get() && !STOP.get()) {
                                 announced = true;
                                 started.run();
@@ -264,6 +295,15 @@ public final class YaMuzikAudio {
 
     public static boolean isPaused() { return paused; }
     public static float getVolume() { return volume; }
+    public static long getPositionMs() { return positionMs; }
+    public static long getDurationMs() { return durationMs; }
+
+    public static synchronized void seekTo(long targetMs) {
+        String url = currentUrl;
+        if (url == null || durationMs <= 0 || STOP.get()) return;
+        play(url, durationMs, currentStarted, currentFinished, currentError,
+                Math.max(0L, Math.min(durationMs, targetMs)));
+    }
 
     public static void setVolume(float value) {
         volume = Math.max(0f, Math.min(1f, value));
