@@ -362,11 +362,11 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, x + 20, bottom + 34, 30, 24, "−", false, mouseX, mouseY);
         drawLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", x + 58, bottom + 47, muted);
         drawButton(g, x + 108, bottom + 34, 30, 24, "+", false, mouseX, mouseY);
-        drawButton(g, x + w / 2 - 100, bottom + 36, 36, 30, "‹", false, mouseX, mouseY);
-        drawButton(g, x + w / 2 - 54, bottom + 36, 108, 30,
+        drawButton(g, x + w / 2 - 100, bottom + 54, 36, 30, "‹", false, mouseX, mouseY);
+        drawButton(g, x + w / 2 - 54, bottom + 54, 108, 30,
                 YaMuzikAudio.isPaused() ? "▶  PLAY" : "Ⅱ  PAUSE", false, mouseX, mouseY);
-        drawButton(g, x + w / 2 + 64, bottom + 36, 36, 30, "›", false, mouseX, mouseY);
-        drawButton(g, x + w - 102, bottom + 36, 82, 30, "CLOSE", false, mouseX, mouseY);
+        drawButton(g, x + w / 2 + 64, bottom + 54, 36, 30, "›", false, mouseX, mouseY);
+        drawButton(g, x + w - 102, bottom + 54, 82, 30, "CLOSE", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
 
         g.pose().popMatrix();
@@ -440,10 +440,10 @@ public final class YaMuzikScreen extends Screen {
             if (row >= 0 && row < visibleRows) play(listOffset + row);
             return true;
         }
-        if (inside(mx, my, x + w / 2 - 108, bottom + 34, 42, 30)) { previous(); return true; }
-        if (inside(mx, my, x + w / 2 - 58, bottom + 34, 116, 30)) { togglePause(); return true; }
-        if (inside(mx, my, x + w / 2 + 66, bottom + 34, 42, 30)) { next(); return true; }
-        if (inside(mx, my, x + w - 100, bottom + 34, 80, 30)) { onClose(); return true; }
+        if (inside(mx, my, x + w / 2 - 108, bottom + 54, 42, 30)) { previous(); return true; }
+        if (inside(mx, my, x + w / 2 - 58, bottom + 54, 116, 30)) { togglePause(); return true; }
+        if (inside(mx, my, x + w / 2 + 66, bottom + 54, 42, 30)) { next(); return true; }
+        if (inside(mx, my, x + w - 100, bottom + 54, 80, 30)) { onClose(); return true; }
         if (inside(mx, my, x + 20, bottom + 34, 30, 24)) {
             YaMuzikAudio.setVolume(YaMuzikAudio.getVolume() - 0.1f); return true;
         }
