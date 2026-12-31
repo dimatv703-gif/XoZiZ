@@ -7,6 +7,8 @@ import kotlin.jvm.internal.Intrinsics;
 import kotlin.jvm.internal.PropertyReference1Impl;
 import kotlin.reflect.KProperty;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
@@ -138,13 +140,28 @@ public final class AutoTool extends Module {
                return -1;
             }
 
+            // Prefer the tool class intended for this block before comparing raw mining speed.
+            // In particular, planks and other axe-mineable blocks must select an axe over a faster pickaxe.
+            boolean axeBlock = blockState.is(BlockTags.MINEABLE_WITH_AXE);
+            boolean pickaxeBlock = blockState.is(BlockTags.MINEABLE_WITH_PICKAXE);
+            boolean shovelBlock = blockState.is(BlockTags.MINEABLE_WITH_SHOVEL);
+            boolean hoeBlock = blockState.is(BlockTags.MINEABLE_WITH_HOE);
+            boolean correctTool = (axeBlock && item.is(ItemTags.AXES))
+               || (pickaxeBlock && item.is(ItemTags.PICKAXES))
+               || (shovelBlock && item.is(ItemTags.SHOVELS))
+               || (hoeBlock && item.is(ItemTags.HOES));
+            float toolBonus = correctTool ? 10000.0F : 0.0F;
+            if ((axeBlock || pickaxeBlock || shovelBlock || hoeBlock) && !correctTool) {
+               continue;
+            }
+
             if (!(blockState.getBlock() instanceof EnderChestBlock) || !this.getEchestSilk()) {
-               if (itemEnchantmentLevel + destroySpeed > value3) {
-                  value3 = itemEnchantmentLevel + destroySpeed;
+               if (toolBonus + itemEnchantmentLevel + destroySpeed > value3) {
+                  value3 = toolBonus + itemEnchantmentLevel + destroySpeed;
                   value2 = i;
                }
-            } else if (EnchantmentUtil.checkContains(item, Enchantments.SILK_TOUCH) && itemEnchantmentLevel + destroySpeed > value3) {
-               value3 = itemEnchantmentLevel + destroySpeed;
+            } else if (EnchantmentUtil.checkContains(item, Enchantments.SILK_TOUCH) && toolBonus + itemEnchantmentLevel + destroySpeed > value3) {
+               value3 = toolBonus + itemEnchantmentLevel + destroySpeed;
                value2 = i;
             }
          }
