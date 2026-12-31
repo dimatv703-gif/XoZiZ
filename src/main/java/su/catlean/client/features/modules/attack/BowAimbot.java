@@ -13,6 +13,11 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.api.data.Rotation;
 import su.catlean.api.event.events.network.ReceivePacket;
@@ -79,8 +84,9 @@ public final class BowAimbot extends Module {
 
    @Flow
    private final void onPlayerUpdate(PlayerUpdateEvent playerUpdateEvent) {
+      var mc = su.catlean.utils.MinecraftHolder.getMinecraft();
       var localPlayer = su.catlean.utils.MinecraftHolder.getLocalPlayer();
-      if (localPlayer == null || su.catlean.utils.MinecraftHolder.getMinecraft().level == null) return;
+      if (localPlayer == null || mc.level == null) return;
       if (!(localPlayer.getMainHandItem().getItem() instanceof BowItem)
          && !(localPlayer.getOffhandItem().getItem() instanceof BowItem)) return;
       if (!localPlayer.isUsingItem() || !(localPlayer.getUseItem().getItem() instanceof BowItem)) return;
@@ -94,33 +100,93 @@ public final class BowAimbot extends Module {
       Player target = PlayerTargetUtil.INSTANCE.computePlayer(256.0F, AutoCrystal.TargetSort.FOV, this.getIgnoreNaked(), this.getIgnoreCreative());
       if (target == null || !target.isAlive() || target.isInvisible()) return;
 
-      Vec3 targetPosition = switch (BowAimbot.WhenMappings.values[this.getPredict().ordinal()]) {
-         case 1, 2 -> PlayerPredictionService.INSTANCE.fetchBoundingBox(target, this.getPredictTicks());
-         case 3 -> this.computeVec3((Entity)target);
-         default -> throw new NoWhenBranchMatchedException();
-      };
-
-      double dx = targetPosition.x - localPlayer.getX();
-      double dz = targetPosition.z - localPlayer.getZ();
-      double dy = targetPosition.y + target.getBbHeight() * 0.5 - localPlayer.getEyeY();
-      double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
-
-      Rotation direct = Rotation.vectorUtil.computeRotation(new Vec3(targetPosition.x, targetPosition.y + target.getBbHeight() * 0.5, targetPosition.z));
       float charge = BowItem.getPowerForTime(localPlayer.getTicksUsingItem());
-      float velocitySquared = charge * charge;
-      float gravity = 0.006F;
-      double discriminant = velocitySquared * (double) velocitySquared
-         - gravity * (gravity * horizontalDistance * horizontalDistance + 2.0 * dy * velocitySquared);
-      float pitch = direct.getAmount2();
-      if (horizontalDistance > 0.001 && discriminant >= 0.0 && velocitySquared > 0.0F) {
-         pitch = (float)-Math.toDegrees(Math.atan(
-            (velocitySquared - Math.sqrt(discriminant)) / (gravity * horizontalDistance)
+      if (charge < 0.1F) return;
+      double arrowSpeed = charge * 3.0;
+      Vec3 eye = localPlayer.getEyePosition();
+
+      // Test several hitbox points and prefer one with an unobstructed ray.
+      AABB box = target.getBoundingBox();
+      double midX = (box.minX + box.maxX) * 0.5;
+      double midZ = (box.minZ + box.maxZ) * 0.5;
+      Vec3[] points = new Vec3[] {
+         new Vec3(midX, box.minY + box.getYsize() * 0.72, midZ),
+         new Vec3(midX, box.minY + box.getYsize() * 0.52, midZ),
+         new Vec3(midX, box.minY + box.getYsize() * 0.88, midZ),
+         new Vec3(box.minX + 0.08, box.minY + box.getYsize() * 0.62, midZ),
+         new Vec3(box.maxX - 0.08, box.minY + box.getYsize() * 0.62, midZ),
+         new Vec3(midX, box.minY + box.getYsize() * 0.35, midZ)
+      };
+      Vec3 visiblePoint = null;
+      double bestDistance = Double.MAX_VALUE;
+      for (Vec3 point : points) {
+         BlockHitResult hit = mc.level.clip(new ClipContext(
+            eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, localPlayer
          ));
+         if (hit.getType() == HitResult.Type.MISS) {
+            double distance = eye.distanceToSqr(point);
+            if (distance < bestDistance) {
+               bestDistance = distance;
+               visiblePoint = point;
+            }
+         }
       }
+      // If every sampled point is behind a block, do not aim into the wall.
+      if (visiblePoint == null) return;
+
+      Vec3 velocity = target.getDeltaMovement();
+      Vec3 predicted = visiblePoint;
+      float pitch = 0.0F;
+      float yaw = 0.0F;
+
+      // Iterate flight time and target lead together; motion is measured in blocks per tick.
+      for (int iteration = 0; iteration < 4; iteration++) {
+         double dx = predicted.x - eye.x;
+         double dz = predicted.z - eye.z;
+         double horizontal = Math.sqrt(dx * dx + dz * dz);
+         double dy = predicted.y - eye.y;
+         double speed2 = arrowSpeed * arrowSpeed;
+         double gravity = 0.05;
+         double discriminant = speed2 * speed2
+            - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speed2);
+
+         if (horizontal < 0.001 || discriminant < 0.0) {
+            Rotation direct = Rotation.vectorUtil.computeRotation(predicted);
+            yaw = direct.getAmount();
+            pitch = direct.getAmount2();
+         } else {
+            double tan = (speed2 - Math.sqrt(discriminant)) / (gravity * horizontal);
+            double angle = Math.atan(tan);
+            pitch = (float)-Math.toDegrees(angle);
+            yaw = (float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F;
+         }
+
+         double cosPitch = Math.cos(Math.toRadians(pitch));
+         double flightTicks = horizontal / Math.max(0.1, arrowSpeed * cosPitch);
+         predicted = visiblePoint.add(velocity.x * flightTicks, velocity.y * flightTicks, velocity.z * flightTicks);
+      }
+
+      // Recompute yaw/pitch for the final lead point, with gravity compensation.
+      double dx = predicted.x - eye.x;
+      double dz = predicted.z - eye.z;
+      double horizontal = Math.sqrt(dx * dx + dz * dz);
+      double dy = predicted.y - eye.y;
+      double speed2 = arrowSpeed * arrowSpeed;
+      double gravity = 0.05;
+      double discriminant = speed2 * speed2
+         - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speed2);
+      if (horizontal > 0.001 && discriminant >= 0.0) {
+         pitch = (float)-Math.toDegrees(Math.atan(
+            (speed2 - Math.sqrt(discriminant)) / (gravity * horizontal)
+         ));
+      } else {
+         pitch = Rotation.vectorUtil.computeRotation(predicted).getAmount2();
+      }
+      yaw = Mth.wrapDegrees((float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
 
       RotationManager.defaultImpl(
          RotationManager.INSTANCE,
-         new Rotation(direct.getAmount(), pitch, false, null, 12, null),
+         new Rotation(yaw, pitch, false, null, 12, null),
          0,
          2,
          null
