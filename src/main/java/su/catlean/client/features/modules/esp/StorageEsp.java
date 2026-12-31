@@ -273,7 +273,7 @@ public final class StorageEsp extends Module {
             BlockState state = level.getBlockState(pos);
             if (state.is(BlockTags.BEDS)) {
                AABB bedBox = state.getShape(level, pos).bounds().move(pos);
-               if (!bedBox.isEmpty()) {
+               if (bedBox.getXsize() > 0.0 && bedBox.getYsize() > 0.0 && bedBox.getZsize() > 0.0) {
                   Render3D.defaultImpl(Render3D.INSTANCE, bedBox, bedColor, null, 4, null);
                }
             }
