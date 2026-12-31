@@ -105,33 +105,39 @@ public final class BowAimbot extends Module {
       double arrowSpeed = charge * 3.0;
       Vec3 eye = localPlayer.getEyePosition();
 
-      // Test several hitbox points and prefer one with an unobstructed ray.
+      // Dense visibility scan over the head and upper hitbox. This catches tiny
+      // exposed portions when most of the player is covered by blocks.
       AABB box = target.getBoundingBox();
-      double midX = (box.minX + box.maxX) * 0.5;
-      double midZ = (box.minZ + box.maxZ) * 0.5;
-      Vec3[] points = new Vec3[] {
-         new Vec3(midX, box.minY + box.getYsize() * 0.72, midZ),
-         new Vec3(midX, box.minY + box.getYsize() * 0.52, midZ),
-         new Vec3(midX, box.minY + box.getYsize() * 0.88, midZ),
-         new Vec3(box.minX + 0.08, box.minY + box.getYsize() * 0.62, midZ),
-         new Vec3(box.maxX - 0.08, box.minY + box.getYsize() * 0.62, midZ),
-         new Vec3(midX, box.minY + box.getYsize() * 0.35, midZ)
-      };
       Vec3 visiblePoint = null;
       double bestDistance = Double.MAX_VALUE;
-      for (Vec3 point : points) {
-         BlockHitResult hit = mc.level.clip(new ClipContext(
-            eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, localPlayer
-         ));
-         if (hit.getType() == HitResult.Type.MISS) {
-            double distance = eye.distanceToSqr(point);
-            if (distance < bestDistance) {
-               bestDistance = distance;
-               visiblePoint = point;
+      double width = box.getXsize();
+      double depth = box.getZsize();
+      double height = box.getYsize();
+      for (int yi = 0; yi <= 8; yi++) {
+         // Prioritize the head/top area, but allow the upper torso if exposed.
+         double yFraction = 0.76 + yi * 0.03;
+         double y = box.minY + height * yFraction;
+         for (int xi = 0; xi <= 8; xi++) {
+            double x = box.minX + width * (0.06 + xi * 0.11);
+            for (int zi = 0; zi <= 8; zi++) {
+               double z = box.minZ + depth * (0.06 + zi * 0.11);
+               Vec3 point = new Vec3(x, y, z);
+               BlockHitResult hit = mc.level.clip(new ClipContext(
+                  eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, localPlayer
+               ));
+               if (hit.getType() == HitResult.Type.MISS) {
+                  double distance = eye.distanceToSqr(point);
+                  // Slightly favor higher points when distances are comparable.
+                  double score = distance - yFraction * 0.0001;
+                  if (score < bestDistance) {
+                     bestDistance = score;
+                     visiblePoint = point;
+                  }
+               }
             }
          }
       }
-      // If every sampled point is behind a block, do not aim into the wall.
+      // Never aim at a point hidden behind a block.
       if (visiblePoint == null) return;
 
       Vec3 velocity = target.getDeltaMovement();
