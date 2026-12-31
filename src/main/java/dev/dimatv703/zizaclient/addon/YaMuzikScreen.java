@@ -142,10 +142,10 @@ public final class YaMuzikScreen extends Screen {
                 status = "Audio error: " + cause.getMessage();
             } else {
                 YaMuzikState.setCurrent(track);
-                YaMuzikAudio.play(url,
+                YaMuzikAudio.play(url, track.durationMs(),
                         () -> Minecraft.getInstance().execute(() -> status = "Now playing: " + track.title()),
                         () -> Minecraft.getInstance().execute(this::next),
-                        message -> Minecraft.getInstance().execute(() -> status = message));
+                        message -> Minecraft.getInstance().execute(() -> status = message), 0L);
             }
         }));
     }
@@ -351,7 +351,14 @@ public final class YaMuzikScreen extends Screen {
         String now = playing == null ? "Nothing is playing"
                 : playing.artists() + " — " + playing.title();
         if (now.length() > 58) now = now.substring(0, 55) + "...";
-        drawLabel(g, now, x + 218, bottom + 19, text);
+        drawLabel(g, now, x + 218, bottom + 16, text);
+        long duration = playing == null ? 0L : playing.durationMs();
+        long position = Math.min(duration, YaMuzikAudio.getPositionMs());
+        int seekX = x + 218, seekY = bottom + 27, seekW = w - 252;
+        g.fill(seekX, seekY, seekX + seekW, seekY + 3, toned(ThemeManager.INSTANCE.getColor8(), 130).getRGB());
+        if (duration > 0) g.fill(seekX, seekY, seekX + (int)(seekW * (position / (double)duration)), seekY + 3,
+                ThemeManager.INSTANCE.getColor2().getRGB());
+        drawLabel(g, formatTime(position) + " / " + formatTime(duration), seekX, bottom + 39, muted);
         drawButton(g, x + 20, bottom + 34, 30, 24, "−", false, mouseX, mouseY);
         drawLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", x + 58, bottom + 47, muted);
         drawButton(g, x + 108, bottom + 34, 30, 24, "+", false, mouseX, mouseY);
@@ -443,7 +450,21 @@ public final class YaMuzikScreen extends Screen {
         if (inside(mx, my, x + 108, bottom + 34, 30, 24)) {
             YaMuzikAudio.setVolume(YaMuzikAudio.getVolume() + 0.1f); return true;
         }
+        if (inside(mx, my, x + 218, bottom + 24, w - 252, 12)) {
+            YandexMusicClient.Track playing = YaMuzikState.getCurrent();
+            if (playing != null && playing.durationMs() > 0) {
+                double fraction = Math.max(0.0, Math.min(1.0,
+                        (mx - (x + 218)) / (double)(w - 252)));
+                YaMuzikAudio.seekTo((long)(playing.durationMs() * fraction));
+            }
+            return true;
+        }
         return super.mouseClicked(click, doubleClick);
+    }
+
+    private static String formatTime(long millis) {
+        long seconds = Math.max(0L, millis / 1000L);
+        return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L);
     }
 
     private static boolean inside(int mx, int my, int x, int y, int w, int h) {
