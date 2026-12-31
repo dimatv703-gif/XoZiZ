@@ -24,6 +24,7 @@ import su.catlean.client.features.modules.attack.AntiPhase;
 import su.catlean.client.features.modules.attack.AttributeSwap;
 import su.catlean.client.features.modules.attack.Aura;
 import su.catlean.client.features.modules.attack.AimAssist;
+import su.catlean.client.features.modules.attack.BowAimbot;
 import su.catlean.client.features.modules.attack.AutoBasePlace;
 import su.catlean.client.features.modules.attack.AutoCrystal;
 import su.catlean.client.features.modules.attack.AutoDripstope;
@@ -301,6 +302,7 @@ public final class ModuleManager implements Service {
          WaterSpeed.INSTANCE,
          Aura.INSTANCE,
          AimAssist.INSTANCE,
+         BowAimbot.INSTANCE,
          AutoCrystal.INSTANCE,
          Absorption.INSTANCE,
          SourceFiller.INSTANCE,
