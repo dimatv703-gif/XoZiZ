@@ -2,6 +2,8 @@
 package su.catlean.client.features.modules.esp;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 import kotlin.enums.EnumEntries;
 import kotlin.enums.EnumEntriesKt;
 import kotlin.jvm.internal.Intrinsics;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
 import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -136,6 +139,9 @@ public final class StorageEsp extends Module {
    );
    @NotNull
    private static final BooleanSetting beds = SettingFactory.defaultImpl(INSTANCE, "beds", true, null, null, 12, null);
+   private static long lastBedScan;
+   private static BlockPos lastBedCenter;
+   private static final List<BedHighlight> bedHighlights = new ArrayList<>();
 
    private StorageEsp() {
       super("storage-esp", SubCategories.getSubCategory7(), null, 4, null);
@@ -266,17 +272,26 @@ public final class StorageEsp extends Module {
    private final void onRender3D(Render3DEvent render3DEvent) {
       if (this.getBeds()) {
          var level = MinecraftHolder.getClientLevel();
-         var player = MinecraftHolder.getLocalPlayer();
-         BlockPos center = player.blockPosition();
-         Color bedColor = new Color(255, 90, 150, 100);
-         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-32, -8, -32), center.offset(32, 8, 32))) {
-            BlockState state = level.getBlockState(pos);
-            if (state.is(BlockTags.BEDS)) {
-               AABB bedBox = state.getShape(level, pos).bounds().move(pos);
-               if (bedBox.getXsize() > 0.0 && bedBox.getYsize() > 0.0 && bedBox.getZsize() > 0.0) {
-                  Render3D.defaultImpl(Render3D.INSTANCE, bedBox, bedColor, null, 4, null);
+         BlockPos center = MinecraftHolder.getLocalPlayer().blockPosition();
+         long now = System.currentTimeMillis();
+         if (lastBedCenter == null || now - lastBedScan >= 1000L || lastBedCenter.distManhattan(center) >= 8) {
+            bedHighlights.clear();
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-96, -8, -96), center.offset(96, 8, 96))) {
+               BlockState state = level.getBlockState(pos);
+               if (state.getBlock() instanceof BedBlock bedBlock) {
+                  AABB bedBox = state.getShape(level, pos).bounds().move(pos);
+                  if (bedBox.getXsize() > 0.0 && bedBox.getYsize() > 0.0 && bedBox.getZsize() > 0.0) {
+                     int rgb = bedBlock.getColor().getTextureDiffuseColor();
+                     Color bedColor = new Color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, 180);
+                     bedHighlights.add(new BedHighlight(bedBox, bedColor));
+                  }
                }
             }
+            lastBedCenter = center.immutable();
+            lastBedScan = now;
+         }
+         for (BedHighlight bed : bedHighlights) {
+            Render3D.defaultImpl(Render3D.INSTANCE, bed.box, bed.color, null, 4, null);
          }
       }
 
@@ -362,6 +377,16 @@ public final class StorageEsp extends Module {
          return ((ItemFrame)entity).getItem().isEmpty() ? this.getEmptyFrame() : this.getItemFrame();
       } else {
          return Color.WHITE;
+      }
+   }
+
+   private static final class BedHighlight {
+      private final AABB box;
+      private final Color color;
+
+      private BedHighlight(AABB box, Color color) {
+         this.box = box;
+         this.color = color;
       }
    }
 
