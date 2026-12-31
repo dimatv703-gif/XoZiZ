@@ -165,9 +165,6 @@ public final class BowAimbot extends Module {
       // Solve the actual Minecraft arrow trajectory (drag + gravity) instead
       // of the drag-free parabola. Drag makes the old solution aim too low,
       // especially when the target is significantly above the shooter.
-      Vec3 predicted = visiblePoint;
-      float yaw = 0.0F;
-      float pitch = 0.0F;
 
       for (int iteration = 0; iteration < 4; iteration++) {
          double dx = predicted.x - eye.x;
