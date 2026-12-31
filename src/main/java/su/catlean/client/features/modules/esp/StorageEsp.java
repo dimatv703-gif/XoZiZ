@@ -8,6 +8,8 @@ import kotlin.jvm.internal.Intrinsics;
 import kotlin.jvm.internal.PropertyReference1Impl;
 import kotlin.reflect.KProperty;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
@@ -245,7 +247,11 @@ public final class StorageEsp extends Module {
    }
 
    private final boolean getFrames() {
-      return (Boolean)frames.computeObject(this, $$delegatedProperties[26]);
+      return (Boolean)frames.computeObject(this, $delegatedProperties[26]);
+   }
+
+   private final boolean getBeds() {
+      return (Boolean)beds.computeObject(this, $delegatedProperties[29]);
    }
 
    private final Color getEmptyFrame() {
@@ -258,6 +264,22 @@ public final class StorageEsp extends Module {
 
    @Flow
    private final void onRender3D(Render3DEvent render3DEvent) {
+      if (this.getBeds()) {
+         var level = MinecraftHolder.getClientLevel();
+         var player = MinecraftHolder.getLocalPlayer();
+         BlockPos center = player.blockPosition();
+         Color bedColor = new Color(255, 90, 150, 100);
+         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-32, -8, -32), center.offset(32, 8, 32))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(BlockTags.BEDS)) {
+               AABB bedBox = state.getShape(level, pos).bounds().move(pos);
+               if (!bedBox.isEmpty()) {
+                  Render3D.defaultImpl(Render3D.INSTANCE, bedBox, bedColor, null, 4, null);
+               }
+            }
+         }
+      }
+
       for (BlockEntity item : (Iterable<BlockEntity>)ServerInfoService.INSTANCE.getItems()) {
          Color color = this.computeColor(item);
          if (!Intrinsics.areEqual(color, Color.white)) {
