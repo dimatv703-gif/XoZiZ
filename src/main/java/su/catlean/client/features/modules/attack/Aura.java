@@ -234,7 +234,7 @@ public final class Aura extends Module {
    public final boolean getOldDelay() {
       return (Boolean)autoSettings.computeObject(this, null) && detectedOldDelay != null
          ? detectedOldDelay
-         : (Boolean)oldDelay.computeObject(this, $delegatedProperties[7]);
+         : (Boolean)oldDelay.computeObject(this, $$delegatedProperties[7]);
    }
 
    public final void updateProtocolFromBossBar(String bossBarText) {
