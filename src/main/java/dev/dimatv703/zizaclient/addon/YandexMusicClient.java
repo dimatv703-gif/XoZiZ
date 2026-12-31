@@ -26,6 +26,7 @@ public final class YandexMusicClient {
     private static volatile String waveSessionId;
     private static volatile String waveBatchId;
     private static final java.util.concurrent.CopyOnWriteArrayList<String> waveQueue = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final Set<String> waveSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private YandexMusicClient() {}
 
@@ -129,8 +130,9 @@ public final class YandexMusicClient {
         waveSessionId = str(session, "radioSessionId");
         waveBatchId = str(session, "batchId");
         waveQueue.clear();
+        waveSeen.clear();
         if (waveSessionId.isBlank()) throw new IOException("Яндекс не создал сессию «Моя волна».");
-        return parseWaveSequence(session.getAsJsonArray("sequence"));
+        return uniqueWaveTracks(parseWaveSequence(session.getAsJsonArray("sequence")));
     }
 
     public static List<Track> nextWaveBatch() throws Exception {
@@ -141,12 +143,22 @@ public final class YandexMusicClient {
         body.add("queue", queue);
         JsonObject batch = postApiJson("/rotor/session/" + enc(waveSessionId) + "/tracks", body);
         if (batch.has("batchId")) waveBatchId = str(batch, "batchId");
-        return parseWaveSequence(batch.getAsJsonArray("sequence"));
+        return uniqueWaveTracks(parseWaveSequence(batch.getAsJsonArray("sequence")));
     }
 
     public static void markWaveTrackPlayed(Track track) {
         if (track == null || track.trackId() == null || track.trackId().isBlank()) return;
         if (!waveQueue.contains(track.trackId())) waveQueue.add(track.trackId());
+        waveSeen.add(track.trackId());
+    }
+
+    private static List<Track> uniqueWaveTracks(List<Track> candidates) {
+        List<Track> unique = new ArrayList<>();
+        for (Track track : candidates) {
+            if (track != null && track.trackId() != null && !track.trackId().isBlank()
+                    && waveSeen.add(track.trackId())) unique.add(track);
+        }
+        return unique;
     }
 
     private static List<Track> parseWaveSequence(JsonArray sequence) {
