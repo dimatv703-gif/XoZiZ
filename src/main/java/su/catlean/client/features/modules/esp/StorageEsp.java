@@ -247,11 +247,11 @@ public final class StorageEsp extends Module {
    }
 
    private final boolean getFrames() {
-      return (Boolean)frames.computeObject(this, $delegatedProperties[26]);
+      return (Boolean)frames.computeObject(this, $$delegatedProperties[26]);
    }
 
    private final boolean getBeds() {
-      return (Boolean)beds.computeObject(this, $delegatedProperties[29]);
+      return (Boolean)beds.computeObject(this, $$delegatedProperties[29]);
    }
 
    private final Color getEmptyFrame() {
