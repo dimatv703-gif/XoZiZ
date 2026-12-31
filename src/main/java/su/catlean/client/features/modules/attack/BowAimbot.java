@@ -105,42 +105,59 @@ public final class BowAimbot extends Module {
       double arrowSpeed = charge * 3.0;
       Vec3 eye = localPlayer.getEyePosition();
 
-      // Dense visibility scan over the head and upper hitbox. This catches tiny
-      // exposed portions when most of the player is covered by blocks.
+      // Prefer the center of the head for stable shots. Only fall back to
+      // the dense scan when blocks hide that point (e.g. a player peeking).
       AABB box = target.getBoundingBox();
-      Vec3 visiblePoint = null;
-      double bestDistance = Double.MAX_VALUE;
       double width = box.getXsize();
       double depth = box.getZsize();
       double height = box.getYsize();
-      for (int yi = 0; yi <= 8; yi++) {
-         // Prioritize the head/top area, but allow the upper torso if exposed.
-         double yFraction = 0.76 + yi * 0.03;
-         double y = box.minY + height * yFraction;
-         for (int xi = 0; xi <= 8; xi++) {
-            double x = box.minX + width * (0.06 + xi * 0.11);
-            for (int zi = 0; zi <= 8; zi++) {
-               double z = box.minZ + depth * (0.06 + zi * 0.11);
-               Vec3 point = new Vec3(x, y, z);
-               BlockHitResult hit = mc.level.clip(new ClipContext(
-                  eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, localPlayer
-               ));
-               if (hit.getType() == HitResult.Type.MISS) {
-                  double distance = eye.distanceToSqr(point);
-                  // Slightly favor higher points when distances are comparable.
-                  double score = distance - yFraction * 0.0001;
-                  if (score < bestDistance) {
-                     bestDistance = score;
-                     visiblePoint = point;
+      double centerX = (box.minX + box.maxX) * 0.5;
+      double centerZ = (box.minZ + box.maxZ) * 0.5;
+      Vec3 headCenter = new Vec3(centerX, box.minY + height * 0.90, centerZ);
+      Vec3 visiblePoint = null;
+      BlockHitResult centerHit = mc.level.clip(new ClipContext(
+         eye, headCenter, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, localPlayer
+      ));
+      if (centerHit.getType() == HitResult.Type.MISS) {
+         visiblePoint = headCenter;
+      } else {
+         double bestScore = Double.MAX_VALUE;
+         for (int yi = 0; yi <= 6; yi++) {
+            double yFraction = 0.82 + yi * 0.025;
+            double y = box.minY + height * yFraction;
+            for (int xi = 0; xi <= 8; xi++) {
+               double x = box.minX + width * (0.06 + xi * 0.11);
+               for (int zi = 0; zi <= 8; zi++) {
+                  double z = box.minZ + depth * (0.06 + zi * 0.11);
+                  Vec3 point = new Vec3(x, y, z);
+                  BlockHitResult hit = mc.level.clip(new ClipContext(
+                     eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, localPlayer
+                  ));
+                  if (hit.getType() == HitResult.Type.MISS) {
+                     // Prefer points near the head center, not whichever edge
+                     // happens to be closest to the camera.
+                     double dx = (x - centerX) / Math.max(0.001, width);
+                     double dz = (z - centerZ) / Math.max(0.001, depth);
+                     double dy = yFraction - 0.90;
+                     double score = dx * dx + dz * dz + dy * dy * 2.0;
+                     if (score < bestScore) {
+                        bestScore = score;
+                        visiblePoint = point;
+                     }
                   }
                }
             }
          }
       }
-      // Never aim at a point hidden behind a block.
+      // Never aim through a block if no part of the head is visible.
       if (visiblePoint == null) return;
 
       Vec3 velocity = target.getDeltaMovement();
+      // Ignore tiny residual physics motion; it otherwise creates visible
+      // sideways/downward lead even when the target is standing still.
+      if (velocity.horizontalDistanceSqr() < 0.0004 && Math.abs(velocity.y) < 0.02) {
+         velocity = Vec3.ZERO;
+      }
       Vec3 predicted = visiblePoint;
       float pitch = 0.0F;
       float yaw = 0.0F;
