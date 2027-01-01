@@ -84,9 +84,11 @@ public final class SvgTexture {
          this.applyCeil(this.value * this.value3, this.value2 * this.value3);
       }
 
-      if (this.value != (int)((float)Math.ceil(amount3)) || this.value2 != (int)((float)Math.ceil(amount4))) {
-         this.value = (int)((float)Math.ceil(amount3));
-         this.value2 = (int)((float)Math.ceil(amount4));
+      int pixelWidth = (int)Math.ceil(amount3 * guiScale);
+      int pixelHeight = (int)Math.ceil(amount4 * guiScale);
+      if (this.value != pixelWidth || this.value2 != pixelHeight) {
+         this.value = pixelWidth;
+         this.value2 = pixelHeight;
          this.applyCeil(this.value, this.value2);
       }
 
