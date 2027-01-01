@@ -7,8 +7,10 @@ import org.joml.Matrix3x2f;
 import su.catlean.api.event.events.client.InputEvent;
 import su.catlean.client.features.ui.hud.Widget;
 import su.catlean.client.render.RemoteTextureCache;
+import su.catlean.client.render.BoxPass;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
+import su.catlean.client.services.WidgetManager;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Render2D;
 import dev.dimatv703.zizaclient.addon.YaMuzikAudio;
@@ -78,7 +80,16 @@ public final class MuzikLVWidget extends Widget {
         float barX = x + 48.0F;
         float barY = y + 31.0F;
         float barWidth = 117.0F;
-        BoxPassSupport.drawTrackProgress(context, barX, barY, barWidth, progress);
+        Color trackColor = ThemeManager.INSTANCE.getColor11();
+        Color progressColor = ThemeManager.INSTANCE.getColor2();
+        BoxPass.render(barX, barY, barWidth, 3.0F, 1.5F,
+                trackColor, trackColor, trackColor, trackColor,
+                context.pose(), 1.0F, ThemeManager.INSTANCE.getColor12());
+        if (progress > 0.0F) {
+            BoxPass.render(barX, barY, barWidth * progress, 3.0F, 1.5F,
+                    progressColor, progressColor, progressColor, progressColor,
+                    context.pose(), 0.0F, progressColor);
+        }
         this.render(context, formatTime(position), barX, y + 37.0F, ThemeManager.INSTANCE.getColor8());
         String total = formatTime(duration);
         this.render(context, total, barX + barWidth - Fonts.getFontRenderer().computeAmount(total),
@@ -94,8 +105,10 @@ public final class MuzikLVWidget extends Widget {
     public void onInput$Action(int key, InputEvent.Action action) {
         if (key == 0 && action == InputEvent.Action.Press
                 && YaMuzikState.getCurrent() != null
-                && WidgetManagerMouse.inside(getAmount3() + 148.0F, getAmount4() + 2.0F,
-                        getAmount3() + 171.0F, getAmount4() + 20.0F)) {
+                && WidgetManager.INSTANCE.getAmount() >= getAmount3() + 148.0F
+                        && WidgetManager.INSTANCE.getAmount() <= getAmount3() + 171.0F
+                        && WidgetManager.INSTANCE.getAmount2() >= getAmount4() + 2.0F
+                        && WidgetManager.INSTANCE.getAmount2() <= getAmount4() + 20.0F) {
             YaMuzikAudio.togglePause();
             return;
         }
