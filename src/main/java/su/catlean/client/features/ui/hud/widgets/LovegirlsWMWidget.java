@@ -15,8 +15,8 @@ import su.catlean.utils.render.Render2D;
 /** Slim, single-line LOVEGIRLS watermark. */
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
-   private static final float HEIGHT = 15.0F;
-   private static final float ICON_SIZE = 10.5F;
+   private static final float HEIGHT = 13.5F;
+   private static final float ICON_SIZE = 9.0F;
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
@@ -40,11 +40,11 @@ public final class LovegirlsWMWidget extends Widget {
       float width = 30.0F + fpsWidth + gap + pingWidth + gap + tpsWidth;
 
       Widget.defaultImpl(this, context.pose(), x, y, width, HEIGHT, 0.0F, false, 96, null);
-      // Flower, head and text share one compact horizontal center line.
+      // Keep the flower and statistics centered on the same thin horizontal strip.
       Widget.defaultImpl(this, this.getSvgTexture2(), context.pose(),
          x + 16.0F, y + 2.25F, ICON_SIZE, ICON_SIZE, 0.0F, 64, null);
 
-      float textY = y + 4.0F;
+      float textY = y + 2.5F;
       this.render(context, fps, statsX, textY, ThemeManager.INSTANCE.getColor7());
       float pingX = statsX + fpsWidth + gap;
       this.render(context, ping, pingX, textY, ThemeManager.INSTANCE.getColor7());
@@ -68,7 +68,7 @@ public final class LovegirlsWMWidget extends Widget {
          x + 3.0F, y + 2.25F, ICON_SIZE, ICON_SIZE, Color.WHITE,
          null, null, null, 0.125F, 0.125F, 0.25F, 0.25F, false, 17280, null);
       Render2D.defaultImpl(Render2D.INSTANCE, (Matrix3x2f)context.pose(), skin,
-         x + 2.5F, y + 1.75F, 11.5F, 11.5F, Color.WHITE,
+         x + 3.0F, y + 2.25F, ICON_SIZE, ICON_SIZE, Color.WHITE,
          null, null, null, 0.625F, 0.125F, 0.75F, 0.25F, false, 17280, null);
    }
 }
