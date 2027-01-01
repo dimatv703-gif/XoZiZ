@@ -15,12 +15,12 @@ import su.catlean.utils.render.Render2D;
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
 
-   // Use a compact but readable HUD size: larger than the original 28px strip,
-   // while keeping the complete artwork comfortably away from half-screen width.
-   private static final float IMAGE_WIDTH = 96.0F;
-   private static final float IMAGE_HEIGHT = 48.0F;
-   private static final float SOURCE_WIDTH = 444.0F;
-   private static final float SOURCE_HEIGHT = 222.0F;
+   // Keep the full artwork large enough for both live values to fit inside their
+   // printed rows, while remaining a compact HUD element.
+   private static final float IMAGE_WIDTH = 220.0F;
+   private static final float IMAGE_HEIGHT = 98.0F;
+   private static final float SOURCE_WIDTH = 1728.0F;
+   private static final float SOURCE_HEIGHT = 768.0F;
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
@@ -51,13 +51,13 @@ public final class LovegirlsWMWidget extends Widget {
          false, 0, null
       );
 
-      // Coordinates are based on the supplied 444x222 artwork:
-      // value fields start at x≈190; text baselines align to the two rows.
+      // Coordinates follow the empty value columns in the original 1728x768 art.
+      // Both values now sit within their own dark rounded rows.
       float scaleX = IMAGE_WIDTH / SOURCE_WIDTH;
       float scaleY = IMAGE_HEIGHT / SOURCE_HEIGHT;
-      float valueX = x + 190.0F * scaleX;
-      float nickY = y + 140.0F * scaleY;
-      float ipY = y + 168.0F * scaleY;
+      float valueX = x + 745.0F * scaleX;
+      float nickY = y + 552.0F * scaleY;
+      float ipY = y + 662.0F * scaleY;
 
       // Match the pixel-style client-title font used by the original watermark.
       Color text = ThemeManager.INSTANCE.getColor7();
