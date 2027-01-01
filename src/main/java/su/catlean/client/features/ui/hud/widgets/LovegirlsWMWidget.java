@@ -14,16 +14,17 @@ import su.catlean.client.services.ThemeManager;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Render2D;
 
-/** Horizontal player watermark with live statistics and a themed neon outline. */
+/** Compact horizontal player watermark with a pink butterfly and live statistics. */
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
 
-   private static final float WIDTH = 218.0F;
    private static final float HEIGHT = 26.0F;
    private static final Color BUTTERFLY_PINK = new Color(255, 112, 194);
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
+      this.getSvgTexture2().setValue(18);
+      this.getSvgTexture2().setValue2(18);
    }
 
    @Override
@@ -31,13 +32,27 @@ public final class LovegirlsWMWidget extends Widget {
       float x = getAmount3();
       float y = getAmount4();
       Color accent = ThemeManager.INSTANCE.computeColor(0);
-      Color background = ThemeManager.INSTANCE.getColor5();
       Color text = ThemeManager.INSTANCE.getColor7();
 
+      String fps = ChestOpenTracker.INSTANCE.getValue() + " FPS";
+      String ping = ServerInfoService.defaultImpl(ServerInfoService.INSTANCE, null, 1, null) + " ms";
+      String tps = ServerInfoService.INSTANCE.getAmount2() + " TPS";
+
+      float statsX = x + 53.0F;
+      float fpsWidth = Fonts.getFontRenderer4().computeAmount(fps);
+      float pingWidth = Fonts.getFontRenderer4().computeAmount(ping);
+      float tpsWidth = Fonts.getFontRenderer4().computeAmount(tps);
+      float gap = 10.0F;
+      float width = 53.0F + fpsWidth + gap + pingWidth + gap + tpsWidth + 7.0F;
+
+      // Use the same translucent gradient plate as the standard HUD widgets.
+      Widget.defaultImpl(this, context.pose(), x, y, width, HEIGHT, 0.0F, false, 96, null);
+      // A single outline pass keeps the render path simple and avoids layered shader passes.
       BoxPass.render(
-         x, y, WIDTH, HEIGHT, 7.0F,
-         background, background, background, background,
-         context.pose(), 1.5F, accent
+         x, y, width, HEIGHT, 6.0F,
+         ThemeManager.INSTANCE.getColor5(), ThemeManager.INSTANCE.getColor5(),
+         ThemeManager.INSTANCE.getColor5(), ThemeManager.INSTANCE.getColor5(),
+         context.pose(), 2.0F, accent
       );
 
       if (MinecraftHolder.getLocalPlayer() != null) {
@@ -60,18 +75,17 @@ public final class LovegirlsWMWidget extends Widget {
 
       SvgTexture.defaultImpl(
          this.getSvgTexture2(), (Matrix3x2f)context.pose(),
-         x + 30.0F, y + 5.0F, 0.0F, 0.0F,
+         x + 29.0F, y + 4.0F, 0.0F, 0.0F,
          BUTTERFLY_PINK, null, 0.0F, 216, null
       );
 
-      String fps = ChestOpenTracker.INSTANCE.getValue() + " FPS";
-      String ping = ServerInfoService.defaultImpl(ServerInfoService.INSTANCE, null, 1, null) + " ms";
-      String tps = ServerInfoService.INSTANCE.getAmount2() + " TPS";
+      float textY = y + 9.0F;
+      Fonts.getFontRenderer4().render(context, fps, statsX, textY, text);
+      float pingX = statsX + fpsWidth + gap;
+      Fonts.getFontRenderer4().render(context, ping, pingX, textY, text);
+      float tpsX = pingX + pingWidth + gap;
+      Fonts.getFontRenderer4().render(context, tps, tpsX, textY, text);
 
-      Fonts.getFontRenderer4().render(context, fps, x + 56.0F, y + 9.0F, text);
-      Fonts.getFontRenderer4().render(context, ping, x + 112.0F, y + 9.0F, text);
-      Fonts.getFontRenderer4().render(context, tps, x + 166.0F, y + 9.0F, text);
-
-      updateAmount(WIDTH, HEIGHT);
+      updateAmount(width, HEIGHT);
    }
 }
