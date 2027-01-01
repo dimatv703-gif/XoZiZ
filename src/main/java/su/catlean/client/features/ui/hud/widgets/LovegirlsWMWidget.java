@@ -55,8 +55,8 @@ public final class LovegirlsWMWidget extends Widget {
       float scaleY = IMAGE_HEIGHT / SOURCE_HEIGHT;
       float valueX = x + 755.0F * scaleX;
       // FontRenderer6 uses top-left coordinates.
-      float nickY = y + 465.0F * scaleY;
-      float ipY = y + 577.0F * scaleY;
+      float nickY = y + 445.0F * scaleY;
+      float ipY = y + 557.0F * scaleY;
 
       // Match the pixel-style client-title font used by the original watermark.
       Color text = ThemeManager.INSTANCE.getColor7();
