@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.api.addon.feature.AddonWidget;
 import su.catlean.client.features.ui.hud.Widget;
-import su.catlean.client.render.BoxPass;
 import su.catlean.client.render.ShaderProgramWrapper;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
@@ -48,8 +47,12 @@ public final class AddonWidgetAdapter extends Widget {
       for (int i = 0; i < heights.length; i++) {
          float barHeight = heights[i];
          float barX = x + 3.0F + i * 4.0F;
-         BoxPass.render(barX, y + 6.5F - barHeight * 0.5F, 2.0F, barHeight, 1.0F,
-            bars, bars, bars, bars, context.pose(), 0.0F, bars);
+         int left = (int) Math.floor(barX);
+         int top = (int) Math.floor(y + 6.5F - barHeight * 0.5F);
+         int right = (int) Math.ceil(barX + 2.5F);
+         int bottom = (int) Math.ceil(y + 6.5F + barHeight * 0.5F);
+         // Use the GUI's native filled-rectangle path; BoxPass is not reliable in this HUD pass.
+         context.fill(left, top, right, bottom, bars.getRGB());
       }
       this.render(context, text, x + 22.0F, y + 1.0F, ThemeManager.INSTANCE.getColor7());
       this.updateAmount(width, 13.0F);
