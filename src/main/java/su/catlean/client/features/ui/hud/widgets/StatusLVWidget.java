@@ -72,7 +72,7 @@ public final class StatusLVWidget extends Widget {
             this.render(context, values[i], cursor + 7.0F, y + 13.0F, ThemeManager.INSTANCE.getColor7());
             cursor += widths[i] + 24.0F;
             if (i < 2) {
-                Widget.defaultImpl(this, context.pose(), cursor - 8.0F, y + 6.0F, 0.0F, 13.0F, null);
+                this.render(context.pose(), cursor - 8.0F, y + 6.0F, 0.0F);
             }
         }
         updateAmount(width, height);
