@@ -33,28 +33,28 @@ public final class AddonWidgetAdapter extends Widget {
       float x = this.getAmount3();
       float y = this.getAmount4();
       float textWidth = Fonts.getFontRenderer().computeAmount(text);
-      float width = 25.0F + textWidth;
+      float width = 27.0F + textWidth;
       Widget.defaultImpl(this, context.pose(), x, y, width, 13.0F, 0.0F, false, 96, null);
 
-      Color bars = ThemeManager.INSTANCE.computeColor(0);
+      Color bars = ThemeManager.INSTANCE.getColor7();
       int normalizedFrame = Math.floorMod(frame, 4);
       float[] heights = switch (normalizedFrame) {
-         case 0 -> new float[]{3.0F, 7.0F, 4.0F, 10.0F};
-         case 1 -> new float[]{7.0F, 3.0F, 10.0F, 4.0F};
-         case 2 -> new float[]{10.0F, 4.0F, 3.0F, 7.0F};
-         default -> new float[]{4.0F, 10.0F, 7.0F, 3.0F};
+         case 0 -> new float[]{4.0F, 8.0F, 5.0F, 11.0F};
+         case 1 -> new float[]{8.0F, 4.0F, 11.0F, 5.0F};
+         case 2 -> new float[]{11.0F, 5.0F, 4.0F, 8.0F};
+         default -> new float[]{5.0F, 11.0F, 8.0F, 4.0F};
       };
       for (int i = 0; i < heights.length; i++) {
          float barHeight = heights[i];
-         float barX = x + 3.0F + i * 4.0F;
+         float barX = x + 3.0F + i * 4.5F;
          int left = (int) Math.floor(barX);
          int top = (int) Math.floor(y + 6.5F - barHeight * 0.5F);
-         int right = (int) Math.ceil(barX + 2.5F);
+         int right = (int) Math.ceil(barX + 3.0F);
          int bottom = (int) Math.ceil(y + 6.5F + barHeight * 0.5F);
          // Use the GUI's native filled-rectangle path; BoxPass is not reliable in this HUD pass.
          context.fill(left, top, right, bottom, bars.getRGB());
       }
-      this.render(context, text, x + 22.0F, y + 1.0F, ThemeManager.INSTANCE.getColor7());
+      this.render(context, text, x + 24.0F, y + 1.0F, ThemeManager.INSTANCE.getColor7());
       this.updateAmount(width, 13.0F);
    }
 
