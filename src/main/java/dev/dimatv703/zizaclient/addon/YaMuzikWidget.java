@@ -4,6 +4,13 @@ import su.catlean.api.addon.feature.AddonWidget;
 import su.catlean.api.addon.feature.AddonWidgetContext;
 
 public final class YaMuzikWidget extends AddonWidget {
+    private static final String[] PLAYING_BARS = {
+            "▂▅▃▇",
+            "▅▂▇▃",
+            "▇▃▂▅",
+            "▃▇▅▂"
+    };
+
     public YaMuzikWidget() {
         super("yamuzik");
     }
@@ -19,10 +26,13 @@ public final class YaMuzikWidget extends AddonWidget {
         String artistAndTitle = track.artists().isBlank()
                 ? track.title()
                 : track.artists() + " — " + track.title();
-        String playbackIcon = YaMuzikAudio.isPlaying() && !YaMuzikAudio.isPaused()
-                ? "♫ "
-                : "";
-        context.drawSingleLinePlainFit(playbackIcon + artistAndTitle);
+
+        if (YaMuzikAudio.isPlaying() && !YaMuzikAudio.isPaused()) {
+            int frame = (int) ((System.currentTimeMillis() / 160L) % PLAYING_BARS.length);
+            context.drawSingleLineWithLeadingIcon(PLAYING_BARS[frame], artistAndTitle);
+        } else {
+            context.drawSingleLinePlainFit(artistAndTitle);
+        }
     }
 
     @Override
