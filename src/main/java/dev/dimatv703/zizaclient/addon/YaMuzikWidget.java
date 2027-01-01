@@ -4,11 +4,12 @@ import su.catlean.api.addon.feature.AddonWidget;
 import su.catlean.api.addon.feature.AddonWidgetContext;
 
 public final class YaMuzikWidget extends AddonWidget {
+    // Spaces keep all four columns visibly separated in the HUD font.
     private static final String[] PLAYING_BARS = {
-            "▂▅▃▇",
-            "▅▂▇▃",
-            "▇▃▂▅",
-            "▃▇▅▂"
+            "▂ ▅ ▃ ▇",
+            "▅ ▂ ▇ ▃",
+            "▇ ▃ ▂ ▅",
+            "▃ ▇ ▅ ▂"
     };
 
     public YaMuzikWidget() {
