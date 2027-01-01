@@ -5,17 +5,21 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ServerData;
 import org.joml.Matrix3x2f;
 import su.catlean.client.features.ui.hud.Widget;
+import su.catlean.client.render.font.Fonts;
+import su.catlean.client.services.ThemeManager;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Identifiers;
 import su.catlean.utils.render.Render2D;
-import su.catlean.client.render.font.Fonts;
-import su.catlean.client.services.ThemeManager;
 
 /** The supplied LOVEGIRLS artwork with live player/server text layered on top. */
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
-   private static final float IMAGE_WIDTH = 240.0F;
-   private static final float IMAGE_HEIGHT = 120.0F;
+
+   // Match the original watermark's 28px HUD height while preserving artwork ratio.
+   private static final float IMAGE_WIDTH = 56.0F;
+   private static final float IMAGE_HEIGHT = 28.0F;
+   private static final float SOURCE_WIDTH = 444.0F;
+   private static final float SOURCE_HEIGHT = 222.0F;
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
@@ -36,8 +40,6 @@ public final class LovegirlsWMWidget extends Widget {
       float x = getAmount3();
       float y = getAmount4();
 
-      // Draw the exact supplied transparent artwork as one texture. White tint
-      // preserves its original pixels and transparency.
       Render2D.defaultImpl(
          Render2D.INSTANCE,
          (Matrix3x2f)context.pose(),
@@ -48,21 +50,18 @@ public final class LovegirlsWMWidget extends Widget {
          false, 0, null
       );
 
-      // Values are aligned to the empty value areas in the two printed labels.
-      // Positions scale with the image so they stay aligned at every GUI scale.
-      float scale = IMAGE_WIDTH / 1774.0F;
-      float valueX = x + 745.0F * scale;
-      float nickY = y + 553.0F * scale;
-      float ipY = y + 662.0F * scale;
+      // Coordinates are based on the supplied 444x222 artwork:
+      // value fields start at x≈190; text baselines align to the two rows.
+      float scaleX = IMAGE_WIDTH / SOURCE_WIDTH;
+      float scaleY = IMAGE_HEIGHT / SOURCE_HEIGHT;
+      float valueX = x + 190.0F * scaleX;
+      float nickY = y + 140.0F * scaleY;
+      float ipY = y + 168.0F * scaleY;
 
-      // A subtle theme-aware text shadow keeps white values legible on the
-      // dark printed panels without drawing another plate over the artwork.
+      // Match the pixel-style client-title font used by the original watermark.
       Color text = ThemeManager.INSTANCE.getColor7();
-      Color shadow = new Color(0, 0, 0, 210);
-      Fonts.getFontRenderer().render(context, nick, valueX + 0.7F, nickY + 0.7F, shadow);
-      Fonts.getFontRenderer().render(context, nick, valueX, nickY, text);
-      Fonts.getFontRenderer().render(context, ip, valueX + 0.7F, ipY + 0.7F, shadow);
-      Fonts.getFontRenderer().render(context, ip, valueX, ipY, text);
+      Fonts.getFontRenderer6().render(context, nick, valueX, nickY, text);
+      Fonts.getFontRenderer6().render(context, ip, valueX, ipY, text);
 
       updateAmount(IMAGE_WIDTH, IMAGE_HEIGHT);
    }
