@@ -17,8 +17,8 @@ public final class LovegirlsWMWidget extends Widget {
 
    // Keep the full artwork large enough for both live values to fit inside their
    // printed rows, while remaining a compact HUD element.
-   private static final float IMAGE_WIDTH = 220.0F;
-   private static final float IMAGE_HEIGHT = 98.0F;
+   private static final float IMAGE_WIDTH = 180.0F;
+   private static final float IMAGE_HEIGHT = 80.0F;
    private static final float SOURCE_WIDTH = 1728.0F;
    private static final float SOURCE_HEIGHT = 768.0F;
 
@@ -55,9 +55,11 @@ public final class LovegirlsWMWidget extends Widget {
       // Both values now sit within their own dark rounded rows.
       float scaleX = IMAGE_WIDTH / SOURCE_WIDTH;
       float scaleY = IMAGE_HEIGHT / SOURCE_HEIGHT;
-      float valueX = x + 745.0F * scaleX;
-      float nickY = y + 552.0F * scaleY;
-      float ipY = y + 662.0F * scaleY;
+      float valueX = x + 755.0F * scaleX;
+      // FontRenderer6 draws from the supplied top edge, not the text baseline.
+      // Offset each string to the vertical center of its printed field.
+      float nickY = y + 530.0F * scaleY;
+      float ipY = y + 642.0F * scaleY;
 
       // Match the pixel-style client-title font used by the original watermark.
       Color text = ThemeManager.INSTANCE.getColor7();
