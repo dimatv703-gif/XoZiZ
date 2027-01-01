@@ -4,17 +4,7 @@ import su.catlean.api.addon.feature.AddonWidget;
 import su.catlean.api.addon.feature.AddonWidgetContext;
 
 public final class YaMuzikWidget extends AddonWidget {
-    // Spaces keep all four columns visibly separated in the HUD font.
-    private static final String[] PLAYING_BARS = {
-            "▂ ▅ ▃ ▇",
-            "▅ ▂ ▇ ▃",
-            "▇ ▃ ▂ ▅",
-            "▃ ▇ ▅ ▂"
-    };
-
-    public YaMuzikWidget() {
-        super("yamuzik");
-    }
+    public YaMuzikWidget() { super("yamuzik"); }
 
     @Override
     public void render(AddonWidgetContext context) {
@@ -29,15 +19,12 @@ public final class YaMuzikWidget extends AddonWidget {
                 : track.artists() + " — " + track.title();
 
         if (YaMuzikAudio.isPlaying() && !YaMuzikAudio.isPaused()) {
-            int frame = (int) ((System.currentTimeMillis() / 160L) % PLAYING_BARS.length);
-            context.drawSingleLineWithLeadingIcon(PLAYING_BARS[frame], artistAndTitle);
+            int frame = (int) ((System.currentTimeMillis() / 160L) % 4L);
+            context.drawSingleLineWithEqualizer(artistAndTitle, frame);
         } else {
             context.drawSingleLinePlainFit(artistAndTitle);
         }
     }
 
-    @Override
-    public void update() {
-        // The widget reads the current track and playback state directly.
-    }
+    @Override public void update() { }
 }
