@@ -162,94 +162,50 @@ public final class BowAimbot extends Module {
       float pitch = 0.0F;
       float yaw = 0.0F;
 
-      // Solve the actual Minecraft arrow trajectory (drag + gravity) instead
-      // of the drag-free parabola. Drag makes the old solution aim too low,
-      // especially when the target is significantly above the shooter.
-
+      // Iterate flight time and target lead together; motion is measured in blocks per tick.
       for (int iteration = 0; iteration < 4; iteration++) {
          double dx = predicted.x - eye.x;
          double dz = predicted.z - eye.z;
          double horizontal = Math.sqrt(dx * dx + dz * dz);
          double dy = predicted.y - eye.y;
-         yaw = Mth.wrapDegrees((float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
+         double speed2 = arrowSpeed * arrowSpeed;
+         double gravity = 0.05;
+         double discriminant = speed2 * speed2
+            - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speed2);
 
-         double bestError = Double.MAX_VALUE;
-         double bestElevation = 0.0;
-         double bestFlightTicks = 0.0;
-         for (int angleStep = -300; angleStep <= 800; angleStep++) {
-            double elevation = angleStep * 0.1;
-            double radians = Math.toRadians(elevation);
-            double vx = arrowSpeed * Math.cos(radians);
-            double vy = arrowSpeed * Math.sin(radians);
-            double travelled = 0.0;
-            double projectileY = 0.0;
-            double previousTravelled = 0.0;
-            double previousY = 0.0;
-            for (int tick = 1; tick <= 200; tick++) {
-               previousTravelled = travelled;
-               previousY = projectileY;
-               travelled += vx;
-               projectileY += vy;
-               vx *= 0.99;
-               vy = vy * 0.99 - 0.05;
-               if (travelled >= horizontal) {
-                  double fraction = (horizontal - previousTravelled) / Math.max(1.0E-6, travelled - previousTravelled);
-                  double impactY = previousY + (projectileY - previousY) * fraction;
-                  double error = Math.abs(impactY - dy);
-                  if (error < bestError) {
-                     bestError = error;
-                     bestElevation = elevation;
-                     bestFlightTicks = tick - 1 + fraction;
-                  }
-                  break;
-               }
-            }
+         if (horizontal < 0.001 || discriminant < 0.0) {
+            Rotation direct = Rotation.vectorUtil.computeRotation(predicted);
+            yaw = direct.getAmount();
+            pitch = direct.getAmount2();
+         } else {
+            double tan = (speed2 - Math.sqrt(discriminant)) / (gravity * horizontal);
+            double angle = Math.atan(tan);
+            pitch = (float)-Math.toDegrees(angle);
+            yaw = (float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F;
          }
-         pitch = (float)-bestElevation;
-         predicted = visiblePoint.add(
-            velocity.x * bestFlightTicks,
-            velocity.y * bestFlightTicks,
-            velocity.z * bestFlightTicks
-         );
+
+         double cosPitch = Math.cos(Math.toRadians(pitch));
+         double flightTicks = horizontal / Math.max(0.1, arrowSpeed * cosPitch);
+         predicted = visiblePoint.add(velocity.x * flightTicks, velocity.y * flightTicks, velocity.z * flightTicks);
       }
 
-      // Re-solve once for the final predicted target position.
+      // Recompute yaw/pitch for the final lead point, with gravity compensation.
       double dx = predicted.x - eye.x;
       double dz = predicted.z - eye.z;
       double horizontal = Math.sqrt(dx * dx + dz * dz);
       double dy = predicted.y - eye.y;
-      yaw = Mth.wrapDegrees((float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
-      double bestError = Double.MAX_VALUE;
-      double bestElevation = 0.0;
-      for (int angleStep = -300; angleStep <= 800; angleStep++) {
-         double elevation = angleStep * 0.1;
-         double radians = Math.toRadians(elevation);
-         double vx = arrowSpeed * Math.cos(radians);
-         double vy = arrowSpeed * Math.sin(radians);
-         double travelled = 0.0;
-         double projectileY = 0.0;
-         double previousTravelled = 0.0;
-         double previousY = 0.0;
-         for (int tick = 1; tick <= 200; tick++) {
-            previousTravelled = travelled;
-            previousY = projectileY;
-            travelled += vx;
-            projectileY += vy;
-            vx *= 0.99;
-            vy = vy * 0.99 - 0.05;
-            if (travelled >= horizontal) {
-               double fraction = (horizontal - previousTravelled) / Math.max(1.0E-6, travelled - previousTravelled);
-               double impactY = previousY + (projectileY - previousY) * fraction;
-               double error = Math.abs(impactY - dy);
-               if (error < bestError) {
-                  bestError = error;
-                  bestElevation = elevation;
-               }
-               break;
-            }
-         }
+      double speed2 = arrowSpeed * arrowSpeed;
+      double gravity = 0.05;
+      double discriminant = speed2 * speed2
+         - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speed2);
+      if (horizontal > 0.001 && discriminant >= 0.0) {
+         pitch = (float)-Math.toDegrees(Math.atan(
+            (speed2 - Math.sqrt(discriminant)) / (gravity * horizontal)
+         ));
+      } else {
+         pitch = Rotation.vectorUtil.computeRotation(predicted).getAmount2();
       }
-      pitch = (float)-bestElevation;
+      yaw = Mth.wrapDegrees((float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
 
       RotationManager.defaultImpl(
          RotationManager.INSTANCE,
