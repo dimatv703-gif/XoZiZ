@@ -4,7 +4,6 @@ import java.awt.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix3x2f;
 import su.catlean.client.features.ui.hud.Widget;
-import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Identifiers;
 import su.catlean.utils.render.Render2D;
 
@@ -14,7 +13,6 @@ public final class LovegirlsWMWidget extends Widget {
 
    private static final float IMAGE_WIDTH = 188.0F;
    private static final float IMAGE_HEIGHT = 80.0F;
-   private static boolean filteringApplied;
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
@@ -26,10 +24,6 @@ public final class LovegirlsWMWidget extends Widget {
       float y = getAmount4();
 
       var texture = Identifiers.computeIdentifier("catlean", "textures/gui/lovegirls-watermark.png");
-      if (!filteringApplied) {
-         MinecraftHolder.getMinecraft().getTextureManager().getTexture(texture).setFilter(true, false);
-         filteringApplied = true;
-      }
 
       Render2D.defaultImpl(
          Render2D.INSTANCE,
