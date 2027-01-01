@@ -152,64 +152,15 @@ public final class BowAimbot extends Module {
       // Never aim through a block if no part of the head is visible.
       if (visiblePoint == null) return;
 
-      Vec3 velocity = target.getDeltaMovement();
-      // Ignore tiny residual physics motion; it otherwise creates visible
-      // sideways/downward lead even when the target is standing still.
-      if (velocity.horizontalDistanceSqr() < 0.0004 && Math.abs(velocity.y) < 0.02) {
-         velocity = Vec3.ZERO;
-      }
-      Vec3 predicted = visiblePoint;
-      float pitch = 0.0F;
-      float yaw = 0.0F;
-
-      // Iterate flight time and target lead together; motion is measured in blocks per tick.
-      for (int iteration = 0; iteration < 4; iteration++) {
-         double dx = predicted.x - eye.x;
-         double dz = predicted.z - eye.z;
-         double horizontal = Math.sqrt(dx * dx + dz * dz);
-         double dy = predicted.y - eye.y;
-         double speed2 = arrowSpeed * arrowSpeed;
-         double gravity = 0.05;
-         double discriminant = speed2 * speed2
-            - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speed2);
-
-         if (horizontal < 0.001 || discriminant < 0.0) {
-            Rotation direct = Rotation.vectorUtil.computeRotation(predicted);
-            yaw = direct.getAmount();
-            pitch = direct.getAmount2();
-         } else {
-            double tan = (speed2 - Math.sqrt(discriminant)) / (gravity * horizontal);
-            double angle = Math.atan(tan);
-            pitch = (float)-Math.toDegrees(angle);
-            yaw = (float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F;
-         }
-
-         double cosPitch = Math.cos(Math.toRadians(pitch));
-         double flightTicks = horizontal / Math.max(0.1, arrowSpeed * cosPitch);
-         predicted = visiblePoint.add(velocity.x * flightTicks, velocity.y * flightTicks, velocity.z * flightTicks);
-      }
-
-      // Recompute yaw/pitch for the final lead point, with gravity compensation.
-      double dx = predicted.x - eye.x;
-      double dz = predicted.z - eye.z;
-      double horizontal = Math.sqrt(dx * dx + dz * dz);
-      double dy = predicted.y - eye.y;
-      double speed2 = arrowSpeed * arrowSpeed;
-      double gravity = 0.05;
-      double discriminant = speed2 * speed2
-         - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speed2);
-      if (horizontal > 0.001 && discriminant >= 0.0) {
-         pitch = (float)-Math.toDegrees(Math.atan(
-            (speed2 - Math.sqrt(discriminant)) / (gravity * horizontal)
-         ));
-      } else {
-         pitch = Rotation.vectorUtil.computeRotation(predicted).getAmount2();
-      }
-      yaw = Mth.wrapDegrees((float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
+      // Use the client's canonical rotation calculation. It accounts for
+      // the camera/player rotation offsets used by this client's RotationManager.
+      // Keep bow aiming direct and stable first; ballistic compensation was
+      // producing large yaw/pitch errors, including at point-blank range.
+      Rotation aimRotation = Rotation.vectorUtil.computeRotation(visiblePoint);
 
       RotationManager.defaultImpl(
          RotationManager.INSTANCE,
-         new Rotation(yaw, pitch, false, null, 12, null),
+         aimRotation,
          0,
          2,
          null
