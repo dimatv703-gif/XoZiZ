@@ -1,4 +1,3 @@
-// deobf by pusia
 package su.catlean.api.addon.impl;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,28 +12,10 @@ public final class AddonWidgetContextImpl implements AddonWidgetContext {
       this.guiGraphicsExtractor = guiGraphicsExtractor;
    }
 
-   @Override
-   public void drawSingleLine(String text) {
-      this.addonWidgetAdapter.render(this.guiGraphicsExtractor, text);
-   }
-
-   @Override
-   public void drawSingleLinePlain(String text) {
-      this.addonWidgetAdapter.renderPlain(this.guiGraphicsExtractor, text);
-   }
-
-   @Override
-   public void drawSingleLinePlainFit(String text) {
-      this.addonWidgetAdapter.renderPlainFit(this.guiGraphicsExtractor, text);
-   }
-
-   @Override
-   public void drawSingleLineWithLeadingIcon(String icon, String text) {
-      this.addonWidgetAdapter.renderWithLeadingIcon(this.guiGraphicsExtractor, icon, text);
-   }
-
-   @Override
-   public void setBounds(float amount, float amount2) {
-      AddonWidgetAdapter.updateAddonWidgetAdapter(this.addonWidgetAdapter, amount, amount2);
-   }
+   @Override public void drawSingleLine(String text) { this.addonWidgetAdapter.render(this.guiGraphicsExtractor, text); }
+   @Override public void drawSingleLinePlain(String text) { this.addonWidgetAdapter.renderPlain(this.guiGraphicsExtractor, text); }
+   @Override public void drawSingleLinePlainFit(String text) { this.addonWidgetAdapter.renderPlainFit(this.guiGraphicsExtractor, text); }
+   @Override public void drawSingleLineWithLeadingIcon(String icon, String text) { this.addonWidgetAdapter.renderWithLeadingIcon(this.guiGraphicsExtractor, icon, text); }
+   @Override public void drawSingleLineWithEqualizer(String text, int frame) { this.addonWidgetAdapter.renderWithEqualizer(this.guiGraphicsExtractor, text, frame); }
+   @Override public void setBounds(float width, float height) { AddonWidgetAdapter.updateAddonWidgetAdapter(this.addonWidgetAdapter, width, height); }
 }
