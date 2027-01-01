@@ -51,6 +51,7 @@ import su.catlean.client.features.ui.hud.widgets.StaffWidget;
 import su.catlean.client.features.ui.hud.widgets.TargetInfoWidget;
 import su.catlean.client.features.ui.hud.widgets.TpsWidget;
 import su.catlean.client.features.ui.hud.widgets.WatermarkWidget;
+import su.catlean.client.features.ui.hud.widgets.LovegirlsWMWidget;
 import su.catlean.client.render.Pipelines;
 import su.catlean.client.render.SvgTexture;
 import su.catlean.client.render.TexturedQuadRenderer;
@@ -294,6 +295,7 @@ public final class WidgetManager implements Service {
          TargetInfoWidget.INSTANCE,
          TpsWidget.INSTANCE,
          WatermarkWidget.INSTANCE,
+         LovegirlsWMWidget.INSTANCE,
          NotificationsWidget.INSTANCE,
          SpeedWidget.INSTANCE,
          InventoryWidget.INSTANCE,
