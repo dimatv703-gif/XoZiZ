@@ -157,9 +157,23 @@ public final class MediaPlayerWidget extends Widget {
          float value11 = amount43;
          float value12 = amount33;
          String text2 = title;
-         fontRenderer6.render(context, text2, value12, value11, color7);
+         fontRenderer6.render(context, mediaInfo.getArtist(), value12, value11, color7);
          Fonts.getFontRenderer4()
-            .render(context, mediaInfo.getArtist(), this.getAmount3() + 42.0F, this.getAmount4() + 13.0F, ThemeManager.INSTANCE.getColor7());
+            .render(context, mediaInfo.getTitle(), this.getAmount3() + 42.0F, this.getAmount4() + 13.0F, ThemeManager.INSTANCE.getColor7());
+
+         if (mediaInfo.getPlaying()) {
+            Color musicColor = ThemeManager.INSTANCE.computeColor(24);
+            for (int i = 0; i < 3; i++) {
+               float wave = (float)Math.sin(MinecraftHolder.getLocalPlayer().tickCount * 0.55F + i * 1.35F);
+               float barHeight = 4.0F + (wave + 1.0F) * 3.5F;
+               float barX = this.getAmount3() + 106.0F + i * 4.0F;
+               BoxPass.render(
+                  barX, this.getAmount4() + 13.0F - barHeight * 0.5F, 2.0F, barHeight, 1.0F,
+                  musicColor, musicColor, musicColor, musicColor,
+                  context.pose(), 0.0F, musicColor
+               );
+            }
+         }
          Render2D.INSTANCE.render(context);
          Fonts.getFontRenderer4()
             .render(
