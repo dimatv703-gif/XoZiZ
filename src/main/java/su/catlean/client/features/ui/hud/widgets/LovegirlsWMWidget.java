@@ -63,7 +63,7 @@ public final class LovegirlsWMWidget extends Widget {
       // Scale only the text slightly; the artwork remains at its original size.
       context.pose().pushMatrix();
       context.pose().translate(valueX, nickY);
-      context.pose().scale(0.95F, 0.95F);
+      context.pose().scale(0.92F, 0.92F);
       Fonts.getFontRenderer6().render(context, nick, 0.0F, 0.0F, text);
       context.pose().popMatrix();
 
