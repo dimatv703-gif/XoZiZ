@@ -10,7 +10,7 @@ import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
 import su.catlean.utils.MinecraftHolder;
 
-/** Anime / pixel-art LOVEGIRLS watermark, fully integrated into the HUD. */
+/** Compact LOVEGIRLS watermark, sized to match the original HUD watermark. */
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
    private static final SvgTexture AVATAR = new SvgTexture("lovegirls-avatar", 96, 96);
@@ -22,109 +22,73 @@ public final class LovegirlsWMWidget extends Widget {
    @Override
    public void render(GuiGraphicsExtractor context) {
       if (MinecraftHolder.getLocalPlayer() == null) {
-         updateAmount(350.0F, 108.0F);
+         updateAmount(180.0F, 28.0F);
          return;
       }
 
-      String playerName = MinecraftHolder.getLocalPlayer().getGameProfile().name();
+      String nick = MinecraftHolder.getLocalPlayer().getGameProfile().name();
       ServerData server = MinecraftHolder.getClientPacketListener() == null
          ? null : MinecraftHolder.getClientPacketListener().getServerData();
-      String serverAddress = server != null && server.ip != null ? server.ip : "singleplayer";
-      if (serverAddress.length() > 30) serverAddress = serverAddress.substring(0, 27) + "...";
-      if (playerName.length() > 18) playerName = playerName.substring(0, 15) + "...";
+      String ip = server != null && server.ip != null ? server.ip : "singleplayer";
+      if (nick.length() > 16) nick = nick.substring(0, 13) + "...";
+      if (ip.length() > 24) ip = ip.substring(0, 21) + "...";
 
       float x = getAmount3();
       float y = getAmount4();
-      float width = Math.max(330.0F, Math.max(
-         112.0F + Fonts.getFontRenderer().computeAmount(serverAddress),
-         112.0F + Fonts.getFontRenderer().computeAmount(playerName)
-      ));
-      width = Math.min(width, 390.0F);
-      float height = 108.0F;
+      float avatarSize = 28.0F;
+      float titleWidth = Fonts.getFontRenderer().computeAmount("LOVEGIRLS BETA");
+      float infoWidth = Fonts.getFontRenderer().computeAmount(nick + "  " + ip);
+      float width = Math.max(avatarSize + 12.0F + titleWidth + 8.0F,
+         avatarSize + 12.0F + infoWidth + 8.0F);
+      width = Math.max(180.0F, Math.min(290.0F, width));
 
-      Color primary = ThemeManager.INSTANCE.getColor2();
-      Color secondary = ThemeManager.INSTANCE.getColor3();
       Color accent = ThemeManager.INSTANCE.computeColor(0);
+      Color secondary = ThemeManager.INSTANCE.getColor3();
       Color text = ThemeManager.INSTANCE.getColor7();
       Color muted = ThemeManager.INSTANCE.getColor8();
-      Color base = ThemeManager.INSTANCE.getColor5();
-      Color edge = ThemeManager.INSTANCE.getColor6();
+      Color panel = ThemeManager.INSTANCE.getColor5();
+      Color outline = ThemeManager.INSTANCE.getColor6();
 
-      // Layered, opaque plates: intentionally no global-screen blur texture.
-      fill(context, x + 3, y + 4, width, height, withAlpha(accent, 95));
-      fill(context, x, y, width, height, withAlpha(edge, 255));
-      fill(context, x + 2, y + 2, width - 4, height - 4, withAlpha(base, 248));
-      fill(context, x + 7, y + 7, 91, 94, withAlpha(secondary, 210));
-      fill(context, x + 9, y + 9, 87, 90, withAlpha(base, 255));
+      // A single compact plate, no full-screen blur and no oversized avatar frame.
+      fill(context, x + 1, y + 1, width, 27, withAlpha(accent, 115));
+      fill(context, x, y, width, 27, withAlpha(outline, 255));
+      fill(context, x + 1, y + 1, width - 2, 25, withAlpha(panel, 255));
 
-      // Anime pixel portrait, recolored by the active theme at render time.
-      AVATAR.applyCeil((Matrix3x2f)context.pose(), x + 8, y + 8, 88, 88, primary, secondary, 1.0F);
+      // Small anime portrait, deliberately the same 28px footprint as the old skin icon.
+      AVATAR.applyCeil((Matrix3x2f)context.pose(), x, y, avatarSize, avatarSize, secondary, accent, 1.0F);
 
-      float textX = x + 108;
-      fill(context, textX - 4, y + 9, width - 121, 31, withAlpha(edge, 235));
-      fill(context, textX - 2, y + 11, width - 125, 27, withAlpha(base, 255));
+      float tx = x + 34.0F;
+      this.render(context, "LOVEGIRLS", tx, y + 2.0F, text);
+      float betaX = tx + Fonts.getFontRenderer().computeAmount("LOVEGIRLS") + 5.0F;
+      this.render(context, "BETA", betaX, y + 2.0F, accent);
 
-      Fonts.getFontRenderer6().render(context, "LOVEGIRLS", textX + 5, y + 14, text);
-      float betaX = textX + 5 + Fonts.getFontRenderer6().computeAmount("LOVEGIRLS") + 7;
-      Fonts.getFontRenderer().render(context, "BETA", betaX, y + 17, accent);
-      Fonts.getFontRenderer6().render(context, "MINECRAFT CLIENT", textX + 8, y + 34, secondary);
+      // Compact info line; labels and values are kept on one baseline for readability.
+      this.render(context, nick, tx, y + 15.0F, text);
+      float separatorX = tx + Fonts.getFontRenderer().computeAmount(nick) + 5.0F;
+      this.render(context, "•", separatorX, y + 15.0F, secondary);
+      this.render(context, ip, separatorX + 8.0F, y + 15.0F, muted);
 
-      // Pixel hearts and sparkles around the header.
-      drawHeart(context, x + width - 28, y + 10, 3, accent);
-      drawHeart(context, x + 93, y + 2, 2, secondary);
-      drawStar(context, x + width - 16, y + 48, 3, primary);
-      drawStar(context, x + 96, y + 84, 2, accent);
+      // Tiny pixel hearts replace the oversized floating decorations from the mockup.
+      drawHeart(context, x + width - 11.0F, y + 3.0F, 1.5F, accent);
+      drawHeart(context, x + 30.0F, y - 2.0F, 1.0F, secondary);
 
-      float infoY = y + 49;
-      fill(context, textX - 4, infoY, width - 121, 49, withAlpha(edge, 235));
-      fill(context, textX - 2, infoY + 2, width - 125, 45, withAlpha(base, 255));
-
-      // Small pixel glyphs act as labels, avoiding dependence on font icons.
-      drawPerson(context, textX + 7, infoY + 10, secondary);
-      Fonts.getFontRenderer().render(context, "NICK:", textX + 25, infoY + 10, muted);
-      Fonts.getFontRenderer().render(context, playerName, textX + 72, infoY + 10, text);
-      fill(context, textX + 7, infoY + 23, width - 137, 1, withAlpha(edge, 220));
-      drawServer(context, textX + 7, infoY + 30, accent);
-      Fonts.getFontRenderer().render(context, "SERVER:", textX + 25, infoY + 30, muted);
-      Fonts.getFontRenderer().render(context, serverAddress, textX + 72, infoY + 30, text);
-
-      updateAmount(width + 3, height + 4);
+      updateAmount(width + 1.0F, 28.0F);
    }
 
-   private static void fill(GuiGraphicsExtractor context, float x, float y, float width, float height, Color color) {
-      context.fill((int)x, (int)y, (int)(x + width), (int)(y + height), color.getRGB());
+   private static void fill(GuiGraphicsExtractor g, float x, float y, float w, float h, Color c) {
+      g.fill((int)x, (int)y, (int)(x + w), (int)(y + h), c.getRGB());
    }
 
-   private static Color withAlpha(Color color, int alpha) {
-      return new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
+   private static Color withAlpha(Color c, int alpha) {
+      return new Color(c.getRed(), c.getGreen(), c.getBlue(), alpha);
    }
 
-   private static void drawHeart(GuiGraphicsExtractor g, float x, float y, int s, Color c) {
+   private static void drawHeart(GuiGraphicsExtractor g, float x, float y, float s, Color c) {
       fill(g, x + s, y, s * 2, s, c);
       fill(g, x + s * 4, y, s * 2, s, c);
       fill(g, x, y + s, s * 7, s, c);
       fill(g, x + s, y + s * 2, s * 5, s, c);
       fill(g, x + s * 2, y + s * 3, s * 3, s, c);
       fill(g, x + s * 3, y + s * 4, s, s, c);
-   }
-
-   private static void drawStar(GuiGraphicsExtractor g, float x, float y, int s, Color c) {
-      fill(g, x + s, y, s, s * 3, c);
-      fill(g, x, y + s, s * 3, s, c);
-      fill(g, x + s, y + s, s, s, c);
-   }
-
-   private static void drawPerson(GuiGraphicsExtractor g, float x, float y, Color c) {
-      fill(g, x + 3, y, 5, 5, c);
-      fill(g, x + 1, y + 6, 9, 7, c);
-   }
-
-   private static void drawServer(GuiGraphicsExtractor g, float x, float y, Color c) {
-      fill(g, x, y, 11, 3, c);
-      fill(g, x, y + 5, 11, 3, c);
-      fill(g, x, y + 10, 11, 3, c);
-      fill(g, x + 2, y + 1, 2, 1, withAlpha(ThemeManager.INSTANCE.getColor5(), 255));
-      fill(g, x + 2, y + 6, 2, 1, withAlpha(ThemeManager.INSTANCE.getColor5(), 255));
-      fill(g, x + 2, y + 11, 2, 1, withAlpha(ThemeManager.INSTANCE.getColor5(), 255));
    }
 }
