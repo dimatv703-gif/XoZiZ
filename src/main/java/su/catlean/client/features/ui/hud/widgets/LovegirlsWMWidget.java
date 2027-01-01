@@ -47,9 +47,21 @@ public final class LovegirlsWMWidget extends Widget {
       Color text = ThemeManager.INSTANCE.getColor7();
       Color muted = ThemeManager.INSTANCE.getColor8();
 
-      // Native HUD plate renderer: theme blur and outline are inherited from
-      // the active client theme and update automatically when it changes.
-      Widget.defaultImpl(this, context.pose(), x, y, width, height, 0.0F, false, 96, null);
+      // Draw a translucent theme panel directly. Do not use the shared
+      // TexturedQuadPass here: it samples the global blur texture and can
+      // obscure the game/HUD behind this small widget.
+      Color panel = ThemeManager.INSTANCE.getColor5();
+      Color outline = ThemeManager.INSTANCE.getColor6();
+      context.fill((int)x, (int)y, (int)(x + width), (int)(y + height),
+         new Color(panel.getRed(), panel.getGreen(), panel.getBlue(), 150).getRGB());
+      context.fill((int)x, (int)y, (int)(x + width), (int)y + 1,
+         new Color(outline.getRed(), outline.getGreen(), outline.getBlue(), 210).getRGB());
+      context.fill((int)x, (int)(y + height - 1), (int)(x + width), (int)(y + height),
+         new Color(outline.getRed(), outline.getGreen(), outline.getBlue(), 210).getRGB());
+      context.fill((int)x, (int)y, (int)x + 1, (int)(y + height),
+         new Color(outline.getRed(), outline.getGreen(), outline.getBlue(), 210).getRGB());
+      context.fill((int)(x + width - 1), (int)y, (int)(x + width), (int)(y + height),
+         new Color(outline.getRed(), outline.getGreen(), outline.getBlue(), 210).getRGB());
 
       float titleX = x + 9.0F;
       Fonts.getFontRenderer6().render(context, "LOVEGIRLS", titleX, y + 5.0F, text);
