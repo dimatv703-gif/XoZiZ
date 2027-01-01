@@ -16,7 +16,7 @@ public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
 
    // Preserve the original artwork size; only adjust the text overlay positions.
-   private static final float IMAGE_WIDTH = 180.0F;
+   private static final float IMAGE_WIDTH = 188.0F;
    private static final float IMAGE_HEIGHT = 80.0F;
    private static final float SOURCE_WIDTH = 1728.0F;
    private static final float SOURCE_HEIGHT = 768.0F;
