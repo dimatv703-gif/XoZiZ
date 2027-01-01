@@ -2,7 +2,7 @@ name: Import and build zizaClient
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/lovegirls-hud-system]
   workflow_dispatch:
 
 permissions:
