@@ -12,15 +12,16 @@ import su.catlean.client.services.ThemeManager;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Render2D;
 
-/** Compact horizontal LOVEGIRLS watermark. */
+/** Slim, single-line LOVEGIRLS watermark. */
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
-   private static final float HEIGHT = 19.0F;
+   private static final float HEIGHT = 15.0F;
+   private static final float ICON_SIZE = 10.5F;
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
-      this.getSvgTexture2().setValue(14);
-      this.getSvgTexture2().setValue2(14);
+      this.getSvgTexture2().setValue(11);
+      this.getSvgTexture2().setValue2(11);
    }
 
    @Override
@@ -34,15 +35,16 @@ public final class LovegirlsWMWidget extends Widget {
       float fpsWidth = Fonts.getFontRenderer().computeAmount(fps);
       float pingWidth = Fonts.getFontRenderer().computeAmount(ping);
       float tpsWidth = Fonts.getFontRenderer().computeAmount(tps);
-      float gap = 6.0F;
-      float width = 39.0F + fpsWidth + gap + pingWidth + gap + tpsWidth;
+      float gap = 5.0F;
+      float statsX = x + 30.0F;
+      float width = 30.0F + fpsWidth + gap + pingWidth + gap + tpsWidth;
 
       Widget.defaultImpl(this, context.pose(), x, y, width, HEIGHT, 0.0F, false, 96, null);
+      // Flower, head and text share one compact horizontal center line.
       Widget.defaultImpl(this, this.getSvgTexture2(), context.pose(),
-         x + 20.0F, y + 2.5F, 14.0F, 14.0F, 0.0F, 64, null);
+         x + 16.0F, y + 2.25F, ICON_SIZE, ICON_SIZE, 0.0F, 64, null);
 
-      float textY = y + 6.0F;
-      float statsX = x + 38.0F;
+      float textY = y + 4.0F;
       this.render(context, fps, statsX, textY, ThemeManager.INSTANCE.getColor7());
       float pingX = statsX + fpsWidth + gap;
       this.render(context, ping, pingX, textY, ThemeManager.INSTANCE.getColor7());
@@ -52,7 +54,7 @@ public final class LovegirlsWMWidget extends Widget {
       updateAmount(width, HEIGHT);
    }
 
-   /** Player skins are rendered in the second HUD pass, like the native player-list widget. */
+   /** Render the player face in the second HUD pass, matching the native player-list widget. */
    @Override
    public void render2(GuiGraphicsExtractor context) {
       if (MinecraftHolder.getLocalPlayer() == null) {
@@ -63,10 +65,10 @@ public final class LovegirlsWMWidget extends Widget {
       float x = getAmount3();
       float y = getAmount4();
       Render2D.defaultImpl(Render2D.INSTANCE, (Matrix3x2f)context.pose(), skin,
-         x + 3.0F, y + 2.5F, 14.0F, 14.0F, Color.WHITE,
+         x + 3.0F, y + 2.25F, ICON_SIZE, ICON_SIZE, Color.WHITE,
          null, null, null, 0.125F, 0.125F, 0.25F, 0.25F, false, 17280, null);
       Render2D.defaultImpl(Render2D.INSTANCE, (Matrix3x2f)context.pose(), skin,
-         x + 2.0F, y + 1.5F, 16.0F, 16.0F, Color.WHITE,
+         x + 2.5F, y + 1.75F, 11.5F, 11.5F, Color.WHITE,
          null, null, null, 0.625F, 0.125F, 0.75F, 0.25F, false, 17280, null);
    }
 }
