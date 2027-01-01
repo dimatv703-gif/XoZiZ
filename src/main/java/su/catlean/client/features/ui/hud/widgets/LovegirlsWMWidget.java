@@ -15,12 +15,11 @@ import su.catlean.utils.render.Render2D;
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
 
-   // Keep the full artwork large enough for both live values to fit inside their
-   // printed rows, while remaining a compact HUD element.
+   // Preserve the original artwork size; only adjust the text overlay positions.
    private static final float IMAGE_WIDTH = 180.0F;
-   private static final float IMAGE_HEIGHT = 193.8F;
-   private static final float SOURCE_WIDTH = 444.0F;
-   private static final float SOURCE_HEIGHT = 478.0F;
+   private static final float IMAGE_HEIGHT = 80.0F;
+   private static final float SOURCE_WIDTH = 1728.0F;
+   private static final float SOURCE_HEIGHT = 768.0F;
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
@@ -51,15 +50,13 @@ public final class LovegirlsWMWidget extends Widget {
          false, 0, null
       );
 
-      // Coordinates follow the empty value columns in the original 1728x768 art.
-      // Both values now sit within their own dark rounded rows.
+      // Keep the original text-column alignment and move both labels upward.
       float scaleX = IMAGE_WIDTH / SOURCE_WIDTH;
       float scaleY = IMAGE_HEIGHT / SOURCE_HEIGHT;
-      float valueX = x + 190.0F * scaleX;
-      // Coordinates are relative to the actual 444x478 PNG, not the old
-      // incorrectly assumed landscape dimensions. FontRenderer6 uses top-left.
-      float nickY = y + 335.0F * scaleY;
-      float ipY = y + 402.0F * scaleY;
+      float valueX = x + 755.0F * scaleX;
+      // FontRenderer6 uses top-left coordinates.
+      float nickY = y + 490.0F * scaleY;
+      float ipY = y + 602.0F * scaleY;
 
       // Match the pixel-style client-title font used by the original watermark.
       Color text = ThemeManager.INSTANCE.getColor7();
