@@ -14,6 +14,7 @@ public final class LovegirlsWMWidget extends Widget {
 
    private static final float IMAGE_WIDTH = 188.0F;
    private static final float IMAGE_HEIGHT = 80.0F;
+   private static boolean filteringApplied;
 
    private LovegirlsWMWidget() {
       super("lovegirls-wm");
@@ -24,10 +25,16 @@ public final class LovegirlsWMWidget extends Widget {
       float x = getAmount3();
       float y = getAmount4();
 
+      var texture = Identifiers.computeIdentifier("catlean", "textures/gui/lovegirls-watermark.png");
+      if (!filteringApplied) {
+         MinecraftHolder.getMinecraft().getTextureManager().getTexture(texture).setFilter(true, false);
+         filteringApplied = true;
+      }
+
       Render2D.defaultImpl(
          Render2D.INSTANCE,
          (Matrix3x2f)context.pose(),
-         Identifiers.computeIdentifier("catlean", "textures/gui/lovegirls-watermark.png"),
+         texture,
          x, y, IMAGE_WIDTH, IMAGE_HEIGHT,
          Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE,
          0.0F, 0.0F, 1.0F, 1.0F,
