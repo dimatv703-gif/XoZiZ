@@ -33,7 +33,9 @@ public final class StatusLVWidget extends Widget {
             tps = -1.0F;
         } else {
             fps = MinecraftHolder.getMinecraft().getFps();
-            ping = ServerInfoService.defaultImpl(ServerInfoService.INSTANCE, null, 1, null);
+            var connection = MinecraftHolder.getMinecraft().getConnection();
+            var playerInfo = connection.getPlayerInfo(MinecraftHolder.getMinecraft().player.getUUID());
+            ping = playerInfo == null ? -1 : playerInfo.getLatency();
             tps = ServerInfoService.INSTANCE.getAmount2();
             if (ServerInfoService.INSTANCE.isFlag2()) tps = -1.0F;
         }
