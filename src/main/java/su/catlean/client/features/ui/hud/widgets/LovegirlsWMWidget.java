@@ -15,9 +15,10 @@ import su.catlean.utils.render.Render2D;
 public final class LovegirlsWMWidget extends Widget {
    public static final LovegirlsWMWidget INSTANCE = new LovegirlsWMWidget();
 
-   // Match the original watermark's 28px HUD height while preserving artwork ratio.
-   private static final float IMAGE_WIDTH = 56.0F;
-   private static final float IMAGE_HEIGHT = 28.0F;
+   // Use a compact but readable HUD size: larger than the original 28px strip,
+   // while keeping the complete artwork comfortably away from half-screen width.
+   private static final float IMAGE_WIDTH = 96.0F;
+   private static final float IMAGE_HEIGHT = 48.0F;
    private static final float SOURCE_WIDTH = 444.0F;
    private static final float SOURCE_HEIGHT = 222.0F;
 
