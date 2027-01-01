@@ -16,16 +16,17 @@ public final class YaMuzikWidget extends AddonWidget {
             return;
         }
 
-        String fullTitle = track.artists().isBlank()
+        String artistAndTitle = track.artists().isBlank()
                 ? track.title()
-                : track.title() + " — " + track.artists();
-
-        // Keep the complete title and artist; the base widget scales it to fit the screen.
-        context.drawSingleLinePlainFit(fullTitle);
+                : track.artists() + " — " + track.title();
+        String playbackIcon = YaMuzikAudio.isPlaying() && !YaMuzikAudio.isPaused()
+                ? "♫ "
+                : "";
+        context.drawSingleLinePlainFit(playbackIcon + artistAndTitle);
     }
 
     @Override
     public void update() {
-        // The widget reads the current track directly from YaMuzikState.
+        // The widget reads the current track and playback state directly.
     }
 }
