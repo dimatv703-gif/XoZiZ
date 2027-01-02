@@ -326,7 +326,7 @@ public final class ClickGuiScreen extends Screen {
             ModuleComponent component = visible.get(index);
             float rowY = rowTop + index * 43.0F - moduleScroll;
             component.setAmount(listX + 10);
-            component.setAmount2(rowY);
+            component.setAmount2(rowY + 8.0F);
             component.setAmount3(listWidth - 20);
             component.applyIsEmpty(mx, my, button);
             if (button == 1 && !component.getItems().isEmpty()) {
