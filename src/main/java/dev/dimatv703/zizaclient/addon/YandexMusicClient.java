@@ -347,7 +347,15 @@ public final class YandexMusicClient {
             if (albumCover.isBlank()) albumCover = str(album, "ogImage");
             if (!albumCover.isBlank()) cover = albumCover;
         }
-        if (!cover.isBlank()) cover = cover.replace("%%", "200x200");
+        if (!cover.isBlank()) {
+            cover = cover.replace("%%", "400x400");
+        } else if (albums != null && !albums.isEmpty()) {
+            String albumId = str(albums.get(0).getAsJsonObject(), "id");
+            if (!albumId.isBlank()) {
+                cover = "https://avatars.yandex.net/get-music-content/album/"
+                        + albumId + "/400x400";
+            }
+        }
         String trackId = id;
         if (albums != null && !albums.isEmpty()) {
             String albumId = str(albums.get(0).getAsJsonObject(), "id");
