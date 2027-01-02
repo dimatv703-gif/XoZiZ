@@ -4,6 +4,7 @@ package su.catlean.client.render;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.URLConnection;
 import java.net.HttpURLConnection;
@@ -45,26 +46,38 @@ public final class RemoteTextureCache {
                CompletableFuture completableFuture = new CompletableFuture();
                new Thread(
                      () -> {
+                        String responseInfo = "response not received";
                         try {
                            Identifier identifier = Identifiers.computeIdentifier("catlean-img-" + (int)(Random.Default.nextFloat() * 100000));
                            URLConnection connection = URI.create(url).toURL().openConnection();
                            connection.setConnectTimeout(10000);
                            connection.setReadTimeout(15000);
                            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
-                           connection.setRequestProperty("Accept", "image/jpeg,image/png,*/*;q=0.8");
+                           connection.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8");
+                           int status = -1;
                            if (connection instanceof HttpURLConnection http) {
-                              int status = http.getResponseCode();
-                              if (status < 200 || status >= 300) {
-                                 throw new java.io.IOException("Cover HTTP " + status);
-                              }
+                              status = http.getResponseCode();
                            }
                            String contentType = connection.getContentType();
-                           NativeImage read;
+                           String finalUrl = connection.getURL().toString();
+                           byte[] imageBytes;
                            try (InputStream stream = connection.getInputStream()) {
+                              imageBytes = stream.readAllBytes();
+                           }
+                           StringBuilder signature = new StringBuilder();
+                           for (int i = 0; i < Math.min(imageBytes.length, 16); i++) {
+                              if (i > 0) signature.append(' ');
+                              signature.append(String.format("%02X", imageBytes[i] & 0xFF));
+                           }
+                           responseInfo = "HTTP " + status + ", Content-Type=" + contentType
+                              + ", final URL=" + finalUrl + ", bytes=" + imageBytes.length
+                              + ", first bytes=" + signature;
+                           NativeImage read;
+                           try (InputStream stream = new ByteArrayInputStream(imageBytes)) {
                               read = NativeImage.read(stream);
                            }
-                           if (read == null) throw new java.io.IOException("Unsupported/empty cover image: " + contentType);
-                           System.out.println("[MuzikLV] Cover decoded: " + contentType + " (" + read.getWidth() + "x" + read.getHeight() + ")");
+                           if (read == null) throw new java.io.IOException("Unsupported/empty cover image");
+                           System.out.println("[MuzikLV] Cover decoded: " + responseInfo + " (" + read.getWidth() + "x" + read.getHeight() + ")");
                            value++;
                            int value2 = value;
                            MinecraftHolder.getMinecraft()
@@ -80,7 +93,7 @@ public final class RemoteTextureCache {
                               );
                         } catch (Exception exception) {
                            if (loggedFailures.add(url)) {
-                              System.err.println("[MuzikLV] Cover load failed for " + url + ": " + exception);
+                              System.err.println("[MuzikLV] Cover load failed for " + url + ": " + exception + "; " + responseInfo);
                            }
                            completableFuture.complete(catlean);
                            map2.remove(url);
