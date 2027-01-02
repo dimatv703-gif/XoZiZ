@@ -42,8 +42,10 @@ public final class MuzikLVWidget extends Widget {
         if (track != null && track.cover() != null && !track.cover().isBlank()
                 && System.currentTimeMillis() - lastCoverLookup >= 500L) {
             lastCoverLookup = System.currentTimeMillis();
-            String url = track.cover().startsWith("http")
-                    ? track.cover() : "https://" + track.cover();
+            String rawCover = track.cover().trim();
+            String url = rawCover.startsWith("http://") || rawCover.startsWith("https://")
+                    ? rawCover
+                    : "https://" + (rawCover.startsWith("//") ? rawCover.substring(2) : rawCover);
             if (!url.equals(coverUrl)) {
                 coverUrl = url;
                 coverTexture = null;
@@ -87,7 +89,12 @@ public final class MuzikLVWidget extends Widget {
                     x + 7.0F, y + 7.0F, 40.0F, 40.0F, Color.WHITE,
                     null, null, null, 0.0F, 0.0F, 1.0F, 1.0F, false, 17280, null);
         } else {
-            this.render(context, "♪", x + 21.0F, y + 18.0F, accent);
+            // Draw a tiny music-note fallback from primitives; the bundled HUD
+            // font does not contain every Unicode music/control glyph on Android.
+            BoxPass.render(x + 24.0F, y + 17.0F, 2.5F, 15.0F, 1.0F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
+            BoxPass.render(x + 18.0F, y + 28.0F, 8.0F, 5.0F, 2.5F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
         }
 
         // Track metadata and a subtle live playback indicator.
@@ -132,8 +139,20 @@ public final class MuzikLVWidget extends Widget {
                 y + 43.0F, secondary);
 
         // Real pause/resume hit target; no fake next/previous controls.
-        String control = paused ? "▶" : "Ⅱ";
-        Fonts.getFontRenderer5().render(context, control, x + 163.0F, y + 24.0F, accent);
+        // Draw play/pause using rectangles instead of unsupported Unicode glyphs.
+        if (paused) {
+            BoxPass.render(x + 166.0F, y + 26.0F, 3.0F, 10.0F, 0.5F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
+            BoxPass.render(x + 169.0F, y + 28.0F, 3.0F, 6.0F, 0.5F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
+            BoxPass.render(x + 172.0F, y + 30.0F, 3.0F, 2.0F, 0.5F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
+        } else {
+            BoxPass.render(x + 165.0F, y + 25.0F, 2.5F, 13.0F, 1.0F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
+            BoxPass.render(x + 171.0F, y + 25.0F, 2.5F, 13.0F, 1.0F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
+        }
 
         updateAmount(width, height);
     }
