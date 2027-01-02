@@ -24,6 +24,7 @@ public final class MuzikLVWidget extends Widget {
     private Identifier coverTexture;
     private String coverUrl = "";
     private long lastCoverLookup;
+    private String loggedCoverTrack = "";
 
     private MuzikLVWidget() {
         super("muzikLV");
@@ -47,11 +48,20 @@ public final class MuzikLVWidget extends Widget {
             if (!url.equals(coverUrl)) {
                 coverUrl = url;
                 coverTexture = null;
+                if (!track.trackId().equals(loggedCoverTrack)) {
+                    loggedCoverTrack = track.trackId();
+                    System.out.println("[MuzikLV] Track cover URL: " + url);
+                }
             }
             // computeIdentifier returns the placeholder while the download is in
             // flight. Call again on later updates so the real registered texture
             // replaces that placeholder as soon as the cache is ready.
-            coverTexture = RemoteTextureCache.INSTANCE.computeIdentifier(coverUrl);
+            Identifier resolvedCover = RemoteTextureCache.INSTANCE.computeIdentifier(coverUrl);
+            if (resolvedCover != null && !resolvedCover.equals(COVER_PLACEHOLDER)
+                    && !resolvedCover.equals(coverTexture)) {
+                System.out.println("[MuzikLV] Album cover texture ready: " + resolvedCover);
+            }
+            coverTexture = resolvedCover;
         }
     }
 
