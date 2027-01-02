@@ -68,6 +68,7 @@ public final class ClickGuiScreen extends Screen {
    private static ModuleComponent selectedModule;
    private static final Identifier backgroundTexture = Identifiers.computeIdentifier("catlean:textures/gui/lovegirls_background_runtime");
    private static boolean backgroundTextureLoaded;
+   private static float moduleReveal = 1.0F;
 
    private ClickGuiScreen() {
       super(Component.nullToEmpty("LOVEGIRLS BETA"));
@@ -178,9 +179,12 @@ public final class ClickGuiScreen extends Screen {
             listX + 16, y + top + 14, new Color(126, 133, 153));
       float rowTop = y + top + 38;
       float rowHeight = 43.0F;
-      float listClipBottom = y + h - 12;
+      float listClipBottom = y + h - 54;
+      moduleReveal = Math.min(1.0F, moduleReveal + 0.16F);
       int visibleIndex = 0;
       context.enableScissor((int)(listX + 6), (int)rowTop, (int)(detailX - 6), (int)listClipBottom);
+      context.pose().pushMatrix();
+      context.pose().translate(-(1.0F - moduleReveal) * (listWidth + 18.0F), 0.0F);
       for (ModuleComponent component : visible) {
          float rowY = rowTop + visibleIndex * rowHeight - moduleScroll;
          component.setAmount(listX + 10);
@@ -208,6 +212,7 @@ public final class ClickGuiScreen extends Screen {
          }
          visibleIndex++;
       }
+      context.pose().popMatrix();
       context.disableScissor();
 
       this.quad(context, detailX + 1, y + top + 1, detailWidth - 2, h - top - 2,
@@ -238,6 +243,15 @@ public final class ClickGuiScreen extends Screen {
          }
          context.disableScissor();
       }
+
+      float settingsButtonW = 104.0F;
+      float settingsButtonH = 27.0F;
+      float settingsButtonX = x + w - settingsButtonW - 16.0F;
+      float settingsButtonY = y + h - settingsButtonH - 12.0F;
+      this.quad(context, settingsButtonX, settingsButtonY, settingsButtonW, settingsButtonH,
+            new Color(91, 48, 143, 190), new Color(190, 132, 255, 235), 7);
+      Fonts.getFontRenderer10().render(context, "Settings", settingsButtonX + 29, settingsButtonY + 9,
+            new Color(250, 244, 255));
    }
 
    private void drawBackground(GuiGraphicsExtractor context, float x, float y, float w, float h) {
@@ -350,10 +364,18 @@ public final class ClickGuiScreen extends Screen {
       float searchX = x + w - searchW - 14.0F;
       searchFocused = mx >= searchX && mx <= searchX + searchW && my >= y + 10 && my <= y + 38;
       if (searchFocused) return false;
+      float settingsButtonX = x + w - 120.0F;
+      float settingsButtonY = y + h - 39.0F;
+      if (mx >= settingsButtonX && mx <= x + w - 16.0F
+            && my >= settingsButtonY && my <= y + h - 12.0F) {
+         MinecraftHolder.getMinecraft().setScreen(SettingsScreen.INSTANCE);
+         return false;
+      }
       if (mx >= x && mx <= x + side && my >= y + top + 8) {
          int index = (int)((my - (y + top + 12)) / 36.0);
          if (index >= 0 && index < items.size()) {
             selectedCategory = index;
+            moduleReveal = 0.0F;
             selectedModule = null;
             CategoryWindow next = this.currentWindow();
             if (next != null) next.setModuleComponent(null);
@@ -438,6 +460,7 @@ public final class ClickGuiScreen extends Screen {
       if (ch == null) return super.charTyped(input);
       if (searchFocused && searchText.length() < 32) {
          searchText += ch;
+         moduleReveal = 0.0F;
          moduleScroll = 0;
          return false;
       }
