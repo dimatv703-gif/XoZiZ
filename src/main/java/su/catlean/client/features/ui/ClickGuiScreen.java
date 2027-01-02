@@ -114,8 +114,8 @@ public final class ClickGuiScreen extends Screen {
       float sw = this.width;
       float sh = this.height;
       // Compact centered workspace: never cover the whole game viewport.
-      float w = Math.min(900.0F, Math.max(300.0F, sw - 28.0F));
-      float h = Math.min(590.0F, Math.max(260.0F, sh - 28.0F));
+      float w = Math.min(820.0F, Math.max(280.0F, sw * 0.86F));
+      float h = Math.min(520.0F, Math.max(200.0F, sh * 0.84F));
       float x = (sw - w) / 2.0F;
       float y = (sh - h) / 2.0F;
       float top = 48.0F;
@@ -292,8 +292,8 @@ public final class ClickGuiScreen extends Screen {
          popupWindow.applyEntrySet((int)mx, (int)my, button);
          return false;
       }
-      float w = Math.min(900.0F, Math.max(300.0F, this.width - 28.0F));
-      float h = Math.min(590.0F, Math.max(260.0F, this.height - 28.0F));
+      float w = Math.min(820.0F, Math.max(280.0F, this.width * 0.86F));
+      float h = Math.min(520.0F, Math.max(200.0F, this.height * 0.84F));
       float x = (this.width - w) / 2.0F;
       float y = (this.height - h) / 2.0F;
       float top = 48.0F;
@@ -402,7 +402,7 @@ public final class ClickGuiScreen extends Screen {
    }
 
    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-      float panelWidth = Math.min(900.0F, Math.max(300.0F, this.width - 28.0F));
+      float panelWidth = Math.min(820.0F, Math.max(280.0F, this.width * 0.86F));
       float panelX = (this.width - panelWidth) / 2.0F;
       float side = Math.min(116.0F, Math.max(72.0F, panelWidth * 0.16F));
       float listWidth = Math.min(224.0F, Math.max(132.0F, panelWidth * 0.29F));
