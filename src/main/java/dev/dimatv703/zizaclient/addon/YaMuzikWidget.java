@@ -2,8 +2,12 @@ package dev.dimatv703.zizaclient.addon;
 
 import su.catlean.api.addon.feature.AddonWidget;
 import su.catlean.api.addon.feature.AddonWidgetContext;
+import su.catlean.client.services.ThemeManager;
 
 public final class YaMuzikWidget extends AddonWidget {
+    private static final float COMPACT_WIDTH = 148.0f;
+    private static final float COMPACT_HEIGHT = 14.0f;
+
     public YaMuzikWidget() { super("yamuzik"); }
 
     @Override
@@ -14,16 +18,15 @@ public final class YaMuzikWidget extends AddonWidget {
             return;
         }
 
-        String artistAndTitle = track.artists().isBlank()
+        // Keep the HUD widget deliberately compact so it no longer covers the
+        // player's hand/arm. The fit renderer clips long artist/title strings.
+        context.setBounds(COMPACT_WIDTH, COMPACT_HEIGHT);
+        String label = track.artists().isBlank()
                 ? track.title()
-                : track.artists() + " — " + track.title();
+                : track.artists() + " - " + track.title();
 
-        if (YaMuzikAudio.isPlaying() && !YaMuzikAudio.isPaused()) {
-            int frame = (int) ((System.currentTimeMillis() / 160L) % 4L);
-            context.drawSingleLineWithEqualizer(artistAndTitle, frame);
-        } else {
-            context.drawSingleLinePlainFit(artistAndTitle);
-        }
+        // A small music glyph replaces the oversized animated equalizer block.
+        context.drawSingleLineWithLeadingIcon("♫", label);
     }
 
     @Override public void update() { }
