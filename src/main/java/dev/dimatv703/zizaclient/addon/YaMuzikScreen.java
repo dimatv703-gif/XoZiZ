@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/** Standalone zizaClient-styled music application UI; deliberately uses no vanilla widgets. */
+/** Standalone music application UI. */
 public final class YaMuzikScreen extends Screen {
     private final Screen parent;
     private static final Identifier BACKGROUND_TEXTURE =
@@ -52,6 +52,7 @@ public final class YaMuzikScreen extends Screen {
     private static String savedSearchQuery = "";
     private String searchQuery = savedSearchQuery;
     private boolean searchFocused = false;
+    private boolean draggingVolume = false;
     private int visibleRows = 5;
     private float uiScale = 0.78f;
     private float uiLeft;
@@ -60,7 +61,7 @@ public final class YaMuzikScreen extends Screen {
     private final List<TextCommand> pendingText = new ArrayList<>();
 
     public YaMuzikScreen(Screen parent) {
-        super(Component.literal("YA MUZIK — PERSONAL AUDIO SYSTEM"));
+        super(Component.literal("Music"));
         this.parent = parent;
     }
 
@@ -244,6 +245,48 @@ public final class YaMuzikScreen extends Screen {
                 play(firstNew);
             }
         }));
+    }
+
+    private void changePage(int direction) {
+        int maxOffset = Math.max(0, ((tracks.size() - 1) / Math.max(1, visibleRows)) * Math.max(1, visibleRows));
+        listOffset = Math.max(0, Math.min(maxOffset, listOffset + direction * Math.max(1, visibleRows)));
+    }
+
+    private void setVolumeFromMouse(int mx) {
+        float volume = Math.max(0.0f, Math.min(1.0f, (mx - 60) / 138.0f));
+        YaMuzikAudio.setVolume(volume);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+        if (draggingVolume && event.button() == 0) {
+            updateLayout();
+            int mx = (int)((event.x() - uiLeft) / uiScale);
+            setVolumeFromMouse(mx);
+            return true;
+        }
+        return super.mouseDragged(event, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0 && draggingVolume) {
+            draggingVolume = false;
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        updateLayout();
+        int mx = (int)((mouseX - uiLeft) / uiScale);
+        int my = (int)((mouseY - uiTop) / uiScale);
+        if (inside(mx, my, 574, 170, 378, 310)) {
+            changePage(verticalAmount < 0 ? 1 : -1);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     private void togglePause() {
@@ -440,13 +483,12 @@ public final class YaMuzikScreen extends Screen {
         drawPanel(g, 38, 36, 184, 568, 16.0f,
                 new Color(8, 9, 17, 92), new Color(0,0,0,0));
 
-        drawMainTitle(g, "YA MUZIK", 60, 82, primary);
         drawButton(g, 52, 164, 156, 42, "⌕   DISCOVER", activeTab.equals("Search"), mouseX, mouseY);
         drawButton(g, 52, 214, 156, 42, "♫   MY WAVE", activeTab.equals("My Wave"), mouseX, mouseY);
         drawButton(g, 52, 264, 156, 42, "♡   LIKED SONGS", activeTab.equals("Liked"), mouseX, mouseY);
 
         drawStrongLabel(g, "SOUND", 60, 370, primary);
-        drawLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", 164, 370, accent);
+        drawStrongLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", 158, 370, accent);
         int volumeX = 60, volumeY = 393, volumeW = 138;
         fillRounded(g, volumeX, volumeY, volumeW, 8, 4, new Color(255,255,255,72).getRGB());
         int filledVolume = Math.round(volumeW * YaMuzikAudio.getVolume());
@@ -475,10 +517,10 @@ public final class YaMuzikScreen extends Screen {
         YandexMusicClient.Track featured = playing;
         if (featured == null && !tracks.isEmpty()) featured = tracks.get(Math.max(0, Math.min(currentTrack, tracks.size()-1)));
         drawCover(g, featured == null ? null : featured.cover(), 308, 188, 188);
-        drawStrongLabel(g, fitText(featured == null ? "Choose your soundtrack" : featured.title(),
-                264, Fonts.getFontRenderer9()), 270, 400, primary);
-        drawLabel(g, fitText(featured == null ? "Your music, your atmosphere" : featured.artists(),
-                264, Fonts.getFontRenderer5()), 270, 421, secondary);
+        drawMainTitle(g, fitText(featured == null ? "Choose your soundtrack" : featured.title(),
+                264, Fonts.getFontRenderer9()), 270, 394, primary);
+        drawStrongLabel(g, fitText(featured == null ? "Your music, your atmosphere" : featured.artists(),
+                264, Fonts.getFontRenderer9()), 270, 423, secondary);
         boolean featuredLiked = featured != null && likedTrackIds.contains(featured.trackId());
         drawButton(g, 270, 438, 126, 32, featuredLiked ? "♥  LIKED" : "♡  LIKE",
                 featuredLiked, mouseX, mouseY);
@@ -488,8 +530,8 @@ public final class YaMuzikScreen extends Screen {
         // Queue / search results: five clearly separated rows with full-size thumbnails.
         drawPanel(g, 574, 170, 378, 310, 14.0f,
                 new Color(8, 9, 17, 62), new Color(0,0,0,0));
-        drawLabel(g, activeTab.equals("Search") ? "SEARCH RESULTS" : "UP NEXT", 596, 198, secondary);
-        drawLabel(g, tracks.size() + " TRACKS", 866, 198, accent);
+        drawStrongLabel(g, activeTab.equals("Search") ? "SEARCH RESULTS" : "UP NEXT", 596, 198, secondary);
+        drawStrongLabel(g, tracks.size() + " TRACKS", 850, 198, accent);
         visibleRows = Math.min(5, Math.max(1, (280 - 42) / 48));
         for (int row = 0; row < visibleRows && listOffset + row < tracks.size(); row++) {
             int index = listOffset + row;
@@ -503,38 +545,40 @@ public final class YaMuzikScreen extends Screen {
             drawCover(g, track.cover(), 594, ry + 4, 38);
             drawStrongLabel(g, fitText(track.title(), 245, Fonts.getFontRenderer9()), 644, ry + 17,
                     selected ? accent : primary);
-            drawLabel(g, fitText(track.artists(), 245, Fonts.getFontRenderer5()), 644, ry + 34, secondary);
+            drawStrongLabel(g, fitText(track.artists(), 245, Fonts.getFontRenderer9()), 644, ry + 36, secondary);
             drawLabel(g, selected ? "●" : "›", 918, ry + 25, selected ? accent : secondary);
         }
         if (tracks.isEmpty()) {
             drawMainTitle(g, "Nothing here yet", 600, 270, primary);
-            drawLabel(g, status, 600, 292, secondary);
         }
+        int pageCount = Math.max(1, (tracks.size() + visibleRows - 1) / visibleRows);
+        int page = listOffset / visibleRows + 1;
+        drawButton(g, 816, 457, 34, 20, "‹", false, mouseX, mouseY);
+        drawStrongLabel(g, page + " / " + pageCount, 858, 472, primary);
+        drawButton(g, 906, 457, 34, 20, "›", false, mouseX, mouseY);
 
         // Full-width transport dock, detached from the content cards.
         drawPanel(g, 252, 496, 700, 96, 14.0f,
                 new Color(8, 9, 17, 112), new Color(0,0,0,0));
         drawCover(g, playing == null ? null : playing.cover(), 268, 512, 64);
         drawMainTitle(g, fitText(playing == null ? "No track selected" : playing.title(),
-                330, Fonts.getFontRenderer9()), 346, 520, primary);
-        drawStrongLabel(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
-                330, Fonts.getFontRenderer9()), 346, 545, secondary);
+                330, Fonts.getFontRenderer9()), 346, 510, primary);
+        drawMainTitle(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
+                330, Fonts.getFontRenderer9()), 346, 535, secondary);
         long duration = playing == null ? 0L : playing.durationMs();
         long position = Math.min(duration, YaMuzikAudio.getPositionMs());
-        int seekX = 346, seekY = 565, seekW = 330;
+        int seekX = 346, seekY = 552, seekW = 330;
         fillRounded(g, seekX, seekY, seekW, 7, 3, new Color(255,255,255,78).getRGB());
         int seekFill = duration > 0 ? (int)(seekW * (position / (double)duration)) : 0;
         if (seekFill > 0) fillRounded(g, seekX, seekY, seekFill, 7, 3, accent.getRGB());
         if (duration > 0) fillRounded(g, seekX + seekFill - 5, seekY - 3, 10, 13, 5, new Color(250,245,255,250).getRGB());
-        drawStrongLabel(g, formatTime(position), seekX, 586, primary);
-        drawStrongLabel(g, formatTime(duration), seekX + seekW - Fonts.getFontRenderer9().computeAmount(formatTime(duration)), 586, primary);
+        drawMainTitle(g, formatTime(position), seekX, 576, primary);
+        drawMainTitle(g, formatTime(duration), seekX + seekW - Fonts.getFontRenderer9().computeAmount(formatTime(duration)), 576, primary);
 
         drawButton(g, 700, 516, 54, 48, "◀", false, mouseX, mouseY);
         drawButton(g, 768, 510, 82, 58, YaMuzikAudio.isPaused() ? "▶" : "Ⅱ",
                 true, mouseX, mouseY);
         drawButton(g, 864, 516, 54, 48, "▶", false, mouseX, mouseY);
-        if (status != null && !status.isBlank() && !status.toLowerCase(java.util.Locale.ROOT).contains("now playing"))
-            drawLabel(g, fitText(status, 250, Fonts.getFontRenderer5()), 700, 584, secondary);
 
         g.pose().popMatrix();
         renderContext = null;
@@ -602,10 +646,12 @@ public final class YaMuzikScreen extends Screen {
         if (inside(mx, my, 270, 438, 126, 32)) { toggleLikeCurrent(); return true; }
         if (inside(mx, my, 408, 438, 126, 32)) { startWaveForCurrent(); return true; }
         if (inside(mx, my, 60, 386, 138, 22)) {
-            float volume = Math.max(0.0f, Math.min(1.0f, (mx - 60) / 138.0f));
-            YaMuzikAudio.setVolume(volume);
+            draggingVolume = true;
+            setVolumeFromMouse(mx);
             return true;
         }
+        if (inside(mx, my, 816, 457, 34, 20)) { changePage(-1); return true; }
+        if (inside(mx, my, 906, 457, 34, 20)) { changePage(1); return true; }
         if (inside(mx, my, 600, 111, 84, 36)) { search(); return true; }
         if (inside(mx, my, 252, 104, 440, 50)) { searchFocused = true; return true; }
         if (inside(mx, my, 584, 212, 358, 250)) {
@@ -613,7 +659,7 @@ public final class YaMuzikScreen extends Screen {
             if (row >= 0 && row < visibleRows && listOffset + row < tracks.size()) play(listOffset + row);
             return true;
         }
-        if (inside(mx, my, 346, 559, 330, 20)) {
+        if (inside(mx, my, 346, 546, 330, 20)) {
             YandexMusicClient.Track playing = YaMuzikState.getCurrent();
             if (playing != null && playing.durationMs() > 0) {
                 double fraction = Math.max(0.0, Math.min(1.0, (mx - 346) / 330.0));
