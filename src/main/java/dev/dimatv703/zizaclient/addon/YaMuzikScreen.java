@@ -13,6 +13,15 @@ import su.catlean.client.render.font.Fonts;
 import su.catlean.client.render.font.FontRenderer;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
+import su.catlean.utils.MinecraftHolder;
+import su.catlean.utils.render.Identifiers;
 import java.awt.Desktop;
 import java.net.URI;
 import java.util.ArrayList;
@@ -22,6 +31,9 @@ import java.util.concurrent.CompletableFuture;
 /** Standalone zizaClient-styled music application UI; deliberately uses no vanilla widgets. */
 public final class YaMuzikScreen extends Screen {
     private final Screen parent;
+    private static final Identifier BACKGROUND_TEXTURE =
+            Identifiers.computeIdentifier("catlean:textures/gui/yamuzik_background_runtime");
+    private static boolean backgroundTextureLoaded;
     private static final List<YandexMusicClient.Track> tracks = new ArrayList<>();
     private static String status = YandexMusicClient.isAuthorized()
             ? "Yandex Music account connected" : "Connect your account to access your library";
@@ -259,6 +271,36 @@ public final class YaMuzikScreen extends Screen {
         // own extraction pass, using the exact GuiGraphicsExtractor that the
         // native ClickGUI components receive.
         renderOverlay(g, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        updateLayout();
+        if (!backgroundTextureLoaded) {
+            try (InputStream input = YaMuzikScreen.class.getResourceAsStream(
+                    "/assets/catlean/textures/gui/yamuzik_background.jpg")) {
+                if (input == null) throw new IllegalStateException("YaMuzik background is missing");
+                BufferedImage decoded = ImageIO.read(input);
+                if (decoded == null) throw new IllegalStateException("Invalid YaMuzik background");
+                int imageWidth = decoded.getWidth();
+                int imageHeight = decoded.getHeight();
+                if (imageWidth <= 0 || imageHeight <= 0 || (long) imageWidth * imageHeight > 16777216L)
+                    throw new IllegalStateException("Invalid YaMuzik background dimensions");
+                NativeImage nativeImage = new NativeImage(imageWidth, imageHeight, false);
+                for (int py = 0; py < imageHeight; py++)
+                    for (int px = 0; px < imageWidth; px++)
+                        nativeImage.setPixel(px, py, decoded.getRGB(px, py));
+                MinecraftHolder.getMinecraft().getTextureManager().register(BACKGROUND_TEXTURE,
+                        (AbstractTexture) new DynamicTexture(() -> "yamuzik_background", nativeImage));
+                backgroundTextureLoaded = true;
+            } catch (Exception exception) {
+                System.err.println("[LOVEGIRLS] Failed to load YaMuzik background: " + exception);
+                return;
+            }
+        }
+        g.blit(BACKGROUND_TEXTURE, Math.round(uiLeft), Math.round(uiTop),
+                Math.round(uiLeft + 620.0f * uiScale), Math.round(uiTop + 410.0f * uiScale),
+                0.0F, 1.0F, 0.0F, 1.0F);
     }
 
     public void renderOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
