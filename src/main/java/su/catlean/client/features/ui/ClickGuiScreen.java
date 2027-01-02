@@ -3,7 +3,6 @@ package su.catlean.client.features.ui;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.io.InputStream;
 import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.internal.Intrinsics;
@@ -13,8 +12,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,10 +32,8 @@ import su.catlean.client.services.NotificationManager;
 import su.catlean.client.services.OnlineUsersService;
 import su.catlean.client.services.SoundManager;
 import su.catlean.client.services.ThreadManager;
-import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.animation.Animation;
 import su.catlean.utils.input.InputUtil;
-import su.catlean.utils.render.Render2D;
 import su.catlean.utils.render.Identifiers;
 
 public final class ClickGuiScreen extends Screen {
@@ -63,8 +58,7 @@ public final class ClickGuiScreen extends Screen {
    private static String searchText = "";
    private static boolean searchFocused;
    private static ModuleComponent selectedModule;
-   private static Identifier backgroundTexture;
-   private static boolean backgroundTextureAttempted;
+   private static final Identifier backgroundTexture = Identifiers.computeIdentifier("catlean:textures/gui/lovegirls_background.jpg");
 
    private ClickGuiScreen() {
       super(Component.nullToEmpty("LOVEGIRLS BETA"));
@@ -239,26 +233,10 @@ public final class ClickGuiScreen extends Screen {
    }
 
    private void drawBackground(GuiGraphicsExtractor context, float x, float y, float w, float h) {
-      if (!backgroundTextureAttempted) {
-         backgroundTextureAttempted = true;
-         try (InputStream stream = ClickGuiScreen.class.getResourceAsStream("/assets/catlean/textures/gui/lovegirls_background.jpg")) {
-            if (stream != null) {
-               NativeImage image = NativeImage.read(stream);
-               DynamicTexture texture = new DynamicTexture(() -> "lovegirls_gui_background", image);
-               backgroundTexture = Identifiers.computeIdentifier("catlean", "textures/gui/lovegirls_background");
-               MinecraftHolder.getMinecraft().getTextureManager().register(backgroundTexture, texture);
-            } else {
-               System.err.println("[LOVEGIRLS BETA] GUI background resource not found");
-            }
-         } catch (Exception exception) {
-            System.err.println("[LOVEGIRLS BETA] GUI background load failed: " + exception);
-         }
-      }
-      if (backgroundTexture != null) {
-         Render2D.defaultImpl(Render2D.INSTANCE, context.pose(), backgroundTexture, x, y, w, h,
-               Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE, 0.0F, 0.0F, 1.0F, 1.0F,
-               false, 31744, null);
-      }
+      // Use Minecraft's native GUI texture pipeline so the bundled resource is loaded
+      // by the normal resource manager and drawn in the same extraction pass as the UI.
+      context.blit(backgroundTexture, (int)x, (int)y, (int)(x + w), (int)(y + h),
+            0.0F, 1.0F, 0.0F, 1.0F);
    }
 
    private void quad(GuiGraphicsExtractor context, float x, float y, float w, float h, Color fill, Color outline, float radius) {
