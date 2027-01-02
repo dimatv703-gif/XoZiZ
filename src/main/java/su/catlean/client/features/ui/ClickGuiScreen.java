@@ -1,6 +1,13 @@
 package su.catlean.client.features.ui;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import su.catlean.utils.MinecraftHolder;
 import java.util.ArrayList;
 import java.util.List;
 import kotlin.collections.ArraysKt;
@@ -59,7 +66,8 @@ public final class ClickGuiScreen extends Screen {
    private static String searchText = "";
    private static boolean searchFocused;
    private static ModuleComponent selectedModule;
-   private static final Identifier backgroundTexture = Identifiers.computeIdentifier("catlean:textures/gui/lovegirls_background.jpg");
+   private static final Identifier backgroundTexture = Identifiers.computeIdentifier("catlean:textures/gui/lovegirls_background_runtime");
+   private static boolean backgroundTextureLoaded;
 
    private ClickGuiScreen() {
       super(Component.nullToEmpty("LOVEGIRLS BETA"));
@@ -234,8 +242,34 @@ public final class ClickGuiScreen extends Screen {
    }
 
    private void drawBackground(GuiGraphicsExtractor context, float x, float y, float w, float h) {
-      // Use Minecraft's native GUI texture pipeline so the bundled resource is loaded
-      // by the normal resource manager and drawn in the same extraction pass as the UI.
+      // Minecraft's NativeImage decoder accepts PNG, not JPEG. Decode the bundled
+      // JPG with ImageIO, copy its pixels into NativeImage, then register a GUI texture.
+      if (!backgroundTextureLoaded) {
+         backgroundTextureLoaded = true;
+         try (InputStream input = ClickGuiScreen.class.getResourceAsStream(
+               "/assets/catlean/textures/gui/lovegirls_background.jpg")) {
+            if (input == null) throw new IllegalStateException("ClickGUI background resource is missing");
+            BufferedImage decoded = ImageIO.read(input);
+            if (decoded == null) throw new IllegalStateException("ClickGUI background is not a supported image");
+            int imageWidth = decoded.getWidth();
+            int imageHeight = decoded.getHeight();
+            if (imageWidth <= 0 || imageHeight <= 0 || (long) imageWidth * imageHeight > 16777216L) {
+               throw new IllegalStateException("Invalid ClickGUI background dimensions: " + imageWidth + "x" + imageHeight);
+            }
+            NativeImage nativeImage = new NativeImage(imageWidth, imageHeight, false);
+            for (int py = 0; py < imageHeight; py++) {
+               for (int px = 0; px < imageWidth; px++) {
+                  nativeImage.setPixel(px, py, decoded.getRGB(px, py));
+               }
+            }
+            MinecraftHolder.getMinecraft().getTextureManager().register(
+                  backgroundTexture, (AbstractTexture)new DynamicTexture(() -> "lovegirls_clickgui_background", nativeImage));
+         } catch (Exception exception) {
+            backgroundTextureLoaded = false;
+            System.err.println("[LOVEGIRLS] Failed to load ClickGUI background: " + exception);
+            return;
+         }
+      }
       context.blit(backgroundTexture, (int)x, (int)y, (int)(x + w), (int)(y + h),
             0.0F, 1.0F, 0.0F, 1.0F);
    }
