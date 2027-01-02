@@ -104,7 +104,7 @@ public final class SettingsScreen extends Screen {
 
    public boolean keyPressed(KeyEvent input) {
       if (input.key() == 256) {
-         MinecraftHolder.getMinecraft().screen = ClickGuiScreen.INSTANCE);
+         MinecraftHolder.getMinecraft().screen = ClickGuiScreen.INSTANCE;
          return false;
       }
       return super.keyPressed(input);
