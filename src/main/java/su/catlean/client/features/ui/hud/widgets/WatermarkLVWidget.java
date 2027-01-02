@@ -6,12 +6,12 @@ import su.catlean.client.render.SvgTexture;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
 
-/** Static LOVEGIRLS identity matching the purple reference watermark. */
+/** Compact, static LOVEGIRLS watermark. */
 public final class WatermarkLVWidget extends Widget {
     public static final WatermarkLVWidget INSTANCE = new WatermarkLVWidget();
     private static final String BRAND = "LOVEGIRLS";
     private static final String EDITION = "BETA";
-    private final SvgTexture decoration = new SvgTexture("watermark-lv-mark", 240, 64);
+    private final SvgTexture decoration = new SvgTexture("watermark-lv-mark", 100, 34);
 
     private WatermarkLVWidget() {
         super("watermarkLV");
@@ -21,17 +21,18 @@ public final class WatermarkLVWidget extends Widget {
     public void render(GuiGraphicsExtractor context) {
         float x = getAmount3();
         float y = getAmount4();
-        float brandWidth = Fonts.getFontRenderer().computeAmount(BRAND);
-        float editionWidth = Fonts.getFontRenderer().computeAmount(EDITION);
-        float width = Math.max(240.0F, brandWidth + 76.0F);
-        float height = 64.0F;
+        float width = 100.0F;
+        float height = 34.0F;
 
-        // Static vector decoration: no animation or per-frame size changes.
-        Widget.defaultImpl(this, decoration, context.pose(), x, y, 240.0F, 64.0F,
+        // Compact vector mark and underline; deliberately no animation.
+        Widget.defaultImpl(this, decoration, context.pose(), x, y, width, height,
                 1.0F, 0, null);
 
-        this.render(context, BRAND, x + 61.0F, y + 7.0F, ThemeManager.INSTANCE.getColor7());
-        this.render(context, EDITION, x + 61.0F, y + 34.0F, ThemeManager.INSTANCE.getColor2());
+        // Use the bundled bold face at its native HUD size, not the tiny medium face.
+        Fonts.getFontRenderer5().render(context, BRAND, x + 27.0F, y + 5.0F,
+                ThemeManager.INSTANCE.getColor7());
+        Fonts.getFontRenderer5().render(context, EDITION, x + 27.0F, y + 21.0F,
+                ThemeManager.INSTANCE.getColor2());
 
         updateAmount(width, height);
     }
