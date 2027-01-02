@@ -359,6 +359,28 @@ public final class ModuleComponent {
          }
       }
 
+      if (this.module.getEnabled()) {
+         Color activeAccent = new Color(177, 91, 255, Math.max(70, Math.min(235, (int)(190.0F * amount))));
+         TexturedQuadPass.defaultImpl(
+            context.pose(),
+            this.amount + 1.0F,
+            this.amount2 + 4.0F,
+            2.0F,
+            9.0F,
+            2.0F,
+            0.0F,
+            0.0F,
+            1.0F,
+            activeAccent,
+            activeAccent,
+            0.0F,
+            0.0F,
+            0.0F,
+            14336,
+            null
+         );
+      }
+
       Color alpha3 = Render2D.INSTANCE.fetchAlpha(Color.BLACK, ThemeManager.INSTANCE.getColor7(), amount);
       boolean flag5 = this.animation2.getAmount() != 0.0F && InputUtil.checkContains(341) && InputUtil.checkContains(340);
       Object currentTimeMillis = System.currentTimeMillis() - this.time >= 400L && !flag5 ? 0.0F : Math.sin(System.currentTimeMillis() / 15.0) * (flag5 ? 0.5F : 1.0F);
