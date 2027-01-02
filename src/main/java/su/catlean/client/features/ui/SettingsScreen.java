@@ -87,16 +87,16 @@ public final class SettingsScreen extends Screen {
       float cardX = x + 20.0F;
       float cardW = panelWidth - 40.0F;
       if (mouseX >= cardX && mouseX <= cardX + cardW && mouseY >= y + 76.0F && mouseY <= y + 152.0F) {
-         MinecraftHolder.getMinecraft().setScreen(WidgetEditorScreen.INSTANCE);
+         MinecraftHolder.getMinecraft().screen = WidgetEditorScreen.INSTANCE;
          return false;
       }
       if (mouseX >= cardX && mouseX <= cardX + cardW && mouseY >= y + 166.0F && mouseY <= y + 242.0F) {
-         MinecraftHolder.getMinecraft().setScreen(PanelScreen.INSTANCE);
+         MinecraftHolder.getMinecraft().screen = PanelScreen.INSTANCE;
          return false;
       }
       if (mouseX >= x + 20.0F && mouseX <= x + 112.0F
             && mouseY >= y + panelHeight - 48.0F && mouseY <= y + panelHeight - 19.0F) {
-         MinecraftHolder.getMinecraft().setScreen(ClickGuiScreen.INSTANCE);
+         MinecraftHolder.getMinecraft().screen = ClickGuiScreen.INSTANCE;
          return false;
       }
       return super.mouseClicked(click, unused);
@@ -104,7 +104,7 @@ public final class SettingsScreen extends Screen {
 
    public boolean keyPressed(KeyEvent input) {
       if (input.key() == 256) {
-         MinecraftHolder.getMinecraft().setScreen(ClickGuiScreen.INSTANCE);
+         MinecraftHolder.getMinecraft().screen = ClickGuiScreen.INSTANCE);
          return false;
       }
       return super.keyPressed(input);
