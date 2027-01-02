@@ -663,10 +663,28 @@ public final class ModuleManager implements Service {
          ModuleManager.Categories.getCategory(),
          ModuleManager.Categories.getCategory2(),
          ModuleManager.Categories.getCategory3(),
-         ModuleManager.Categories.getCategory4()
+         ModuleManager.Categories.getCategory4(),
+         ModuleManager.Categories.getFunCategory()
       };
       items = CollectionsKt.arrayListOf(categorys);
       INSTANCE.isFlag();
+      SubCategory fun = ModuleManager.Categories.getFunSubCategory();
+      String[] funNames = new String[]{
+         "friends-ac", "friends ac", "hand-derp", "hand derp", "team-check", "team check",
+         "auto-tool", "auto tool", "click-tp", "click tp", "click-teleport",
+         "derp-module", "derp module", "ebatte-sratte", "ebatte sratte",
+         "ec-exploit", "ec exploit", "skin-derp", "skin derp", "troll", "twerk", "yamuzik"
+      };
+      for (Module module : items2) {
+         String searchable = (module.getId() + " " + module.getText3() + " " + module.getAliases())
+               .toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+         for (String name : funNames) {
+            if (searchable.contains(name)) {
+               module.setCategory(fun);
+               break;
+            }
+         }
+      }
       INSTANCE.update();
       defaultImpl(INSTANCE, null, 1, null);
    }
@@ -680,6 +698,20 @@ public final class ModuleManager implements Service {
       private static final Category category3;
       @NotNull
       private static final Category category4;
+      @NotNull
+      private static final SubCategory funSubCategory;
+      @NotNull
+      private static final Category funCategory;
+
+      @NotNull
+      public static final SubCategory getFunSubCategory() {
+         return funSubCategory;
+      }
+
+      @NotNull
+      public static final Category getFunCategory() {
+         return funCategory;
+      }
 
       @NotNull
       public static final Category getCategory() {
@@ -712,6 +744,8 @@ public final class ModuleManager implements Service {
             SubCategories.getSubCategory8(), SubCategories.getSubCategory9(), SubCategories.getSubCategory10(), SubCategories.getSubCategory11()
          };
          category4 = new Category("utility", CollectionsKt.arrayListOf(subCategorys));
+         funSubCategory = new SubCategory("fun");
+         funCategory = new Category("fun", CollectionsKt.arrayListOf(new SubCategory[]{funSubCategory}));
       }
    }
 }
