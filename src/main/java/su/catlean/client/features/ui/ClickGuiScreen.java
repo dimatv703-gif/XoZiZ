@@ -170,6 +170,7 @@ public final class ClickGuiScreen extends Screen {
       float rowHeight = 43.0F;
       float listClipBottom = y + h - 12;
       int visibleIndex = 0;
+      context.enableScissor((int)(listX + 6), (int)rowTop, (int)(detailX - 6), (int)listClipBottom);
       for (ModuleComponent component : visible) {
          float rowY = rowTop + visibleIndex * rowHeight - moduleScroll;
          component.setAmount(listX + 10);
@@ -195,6 +196,7 @@ public final class ClickGuiScreen extends Screen {
          }
          visibleIndex++;
       }
+      context.disableScissor();
 
       this.quad(context, detailX + 1, y + top + 1, detailWidth - 2, h - top - 2,
             new Color(15, 18, 30, 255), new Color(15, 18, 30, 255), 0);
@@ -212,6 +214,7 @@ public final class ClickGuiScreen extends Screen {
          this.quad(context, detailX + 16, y + top + 52, detailWidth - 32, 1,
                new Color(48, 54, 73), new Color(48, 54, 73), 0);
          float settingY = y + top + 65 - settingsScroll;
+         context.enableScissor((int)(detailX + 8), (int)(y + top + 60), (int)(x + w - 8), (int)(y + h - 8));
          for (Object object : selectedModule.getItems()) {
             SettingComponent setting = (SettingComponent)object;
             setting.setAmount2(detailX + 16);
@@ -221,6 +224,7 @@ public final class ClickGuiScreen extends Screen {
             }
             settingY += Math.max(22.0F, setting.getAmount6() + 8.0F);
          }
+         context.disableScissor();
       }
    }
 
