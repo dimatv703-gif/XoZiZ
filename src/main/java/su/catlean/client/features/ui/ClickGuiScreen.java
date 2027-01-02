@@ -161,7 +161,14 @@ public final class ClickGuiScreen extends Screen {
             new Color(248, 244, 255, 255));
       Fonts.getFontRenderer10().render(context, "CONTROL CENTER  /  MODULE MATRIX",
             82.0F, 12.0F, new Color(166, 159, 184, 230));
-      String count = ModuleManager.INSTANCE.getItems2().size() + " MODULES";
+      int enabledCount = 0;
+      for (Object moduleItem : ModuleManager.INSTANCE.getItems2()) {
+         Module module = (Module)moduleItem;
+         if (module.getEnabled()) {
+            enabledCount++;
+         }
+      }
+      String count = enabledCount + " ACTIVE  /  " + ModuleManager.INSTANCE.getItems2().size() + " MODULES";
       float countWidth = Fonts.getFontRenderer5().computeAmount(count);
       Fonts.getFontRenderer5().render(context, count, screenWidth - countWidth - 20.0F,
             12.0F, new Color(202, 166, 255, 245));
