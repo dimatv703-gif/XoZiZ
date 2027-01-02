@@ -255,7 +255,7 @@ public final class ClickGuiScreen extends Screen {
          }
       }
       if (backgroundTexture != null) {
-         Render2D.defaultImpl(Render2D.INSTANCE, context.pose(), backgroundTexture, x + w / 2.0F, y + h / 2.0F, w, h,
+         Render2D.defaultImpl(Render2D.INSTANCE, context.pose(), backgroundTexture, x, y, w, h,
                Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE, 0.0F, 0.0F, 1.0F, 1.0F,
                false, 31744, null);
       }
