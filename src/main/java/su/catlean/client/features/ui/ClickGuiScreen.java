@@ -134,8 +134,8 @@ public final class ClickGuiScreen extends Screen {
       float detailWidth = w - side - listWidth;
 
       this.drawBackground(context, x, y, w, h);
-      this.quad(context, x, y, w, h, new Color(12, 8, 28, 132), new Color(176, 112, 255, 235), 11);
-      this.quad(context, x, y, w, top, new Color(22, 14, 43, 205), new Color(124, 77, 188, 225), 10);
+      this.quad(context, x, y, w, h, new Color(12, 8, 28, 38), new Color(176, 112, 255, 235), 11);
+      this.quad(context, x, y, w, top, new Color(22, 14, 43, 112), new Color(124, 77, 188, 225), 10);
       this.quad(context, x + side, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
       this.quad(context, detailX, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
 
@@ -143,12 +143,12 @@ public final class ClickGuiScreen extends Screen {
       Fonts.getFontRenderer10().render(context, "Modules", x + side + 17, y + 17, new Color(244, 242, 250));
       float searchW = Math.min(190.0F, Math.max(112.0F, w * 0.25F));
       float searchX = x + w - searchW - 14.0F;
-      this.quad(context, searchX, y + 10, searchW, 28, new Color(9, 12, 22, 255),
+      this.quad(context, searchX, y + 10, searchW, 28, new Color(9, 12, 22, 150),
             searchFocused ? new Color(171, 105, 255, 220) : new Color(54, 59, 77, 220), 6);
       Fonts.getFontRenderer10().render(context, searchText.isEmpty() ? "Search modules" : searchText,
             searchX + 10, y + 19, searchText.isEmpty() ? new Color(126, 132, 151) : new Color(238, 233, 248));
 
-      this.quad(context, x + 1, y + top, side - 1, h - top - 1, new Color(14, 10, 30, 218), new Color(76, 48, 113, 190), 0);
+      this.quad(context, x + 1, y + top, side - 1, h - top - 1, new Color(14, 10, 30, 72), new Color(76, 48, 113, 190), 0);
       float catY = y + top + 16;
       for (int i = 0; i < items.size(); i++) {
          CategoryWindow window = (CategoryWindow)items.get(i);
@@ -187,7 +187,7 @@ public final class ClickGuiScreen extends Screen {
          if (rowY + rowHeight > rowTop && rowY < listClipBottom) {
             boolean enabled = component.getModule().getEnabled();
             this.quad(context, listX + 9, rowY, listWidth - 18, 37,
-                  enabled ? new Color(69, 37, 102, 235) : new Color(32, 29, 49, 230),
+                  enabled ? new Color(69, 37, 102, 112) : new Color(32, 29, 49, 96),
                   enabled ? new Color(193, 128, 255, 225) : new Color(100, 89, 128, 200), 7);
             if (enabled) this.quad(context, listX + 10, rowY + 8, 2, 21,
                   new Color(186, 112, 255), new Color(186, 112, 255), 1);
@@ -209,7 +209,7 @@ public final class ClickGuiScreen extends Screen {
       context.disableScissor();
 
       this.quad(context, detailX + 1, y + top + 1, detailWidth - 2, h - top - 2,
-            new Color(13, 10, 29, 205), new Color(76, 48, 113, 150), 0);
+            new Color(13, 10, 29, 82), new Color(76, 48, 113, 150), 0);
       if (selectedModule == null || selectedModule.getModule() == null) {
          Fonts.getFontRenderer10().render(context, "Select a module", detailX + 18, y + top + 24,
                new Color(205, 209, 224));
