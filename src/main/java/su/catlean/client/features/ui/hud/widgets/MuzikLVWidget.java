@@ -11,13 +11,12 @@ import su.catlean.client.render.BoxPass;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
 import su.catlean.client.services.WidgetManager;
-import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Render2D;
 import dev.dimatv703.zizaclient.addon.YaMuzikAudio;
 import dev.dimatv703.zizaclient.addon.YaMuzikState;
 import dev.dimatv703.zizaclient.addon.YandexMusicClient;
 
-/** HUD surface for the existing YaMuzik playback session. */
+/** Compact music HUD for the active YaMuzik playback session. */
 public final class MuzikLVWidget extends Widget {
     public static final MuzikLVWidget INSTANCE = new MuzikLVWidget();
     private YandexMusicClient.Track cachedTrack;
@@ -42,8 +41,13 @@ public final class MuzikLVWidget extends Widget {
             lastCoverLookup = System.currentTimeMillis();
             String url = track.cover().startsWith("http")
                     ? track.cover() : "https://" + track.cover();
-            if (!url.equals(coverUrl)) coverUrl = url;
-            coverTexture = RemoteTextureCache.INSTANCE.computeIdentifier(coverUrl);
+            if (!url.equals(coverUrl)) {
+                coverUrl = url;
+                coverTexture = null;
+            }
+            if (coverTexture == null) {
+                coverTexture = RemoteTextureCache.INSTANCE.computeIdentifier(coverUrl);
+            }
         }
     }
 
@@ -52,52 +56,79 @@ public final class MuzikLVWidget extends Widget {
         YandexMusicClient.Track track = YaMuzikState.getCurrent();
         float x = getAmount3();
         float y = getAmount4();
-        float width = 174.0F;
-        float height = 48.0F;
-        Widget.defaultImpl(this, context.pose(), x, y, width, height, 0.0F, false, 96, null);
+        float width = 184.0F;
+        float height = 54.0F;
+
+        // Single restrained card, matching the client's existing rounded HUD language.
+        Widget.defaultImpl(this, context.pose(), x, y, width, height,
+                0.0F, false, 96, null);
+
+        Color accent = ThemeManager.INSTANCE.getColor2();
+        Color primary = ThemeManager.INSTANCE.getColor7();
+        Color secondary = ThemeManager.INSTANCE.getColor8();
+        Color muted = ThemeManager.INSTANCE.getColor11();
 
         if (track == null) {
-            this.render(context, "YAMUZIK", x + 8.0F, y + 7.0F, ThemeManager.INSTANCE.getColor7());
-            this.render(context, "Нет активного трека", x + 8.0F, y + 24.0F,
-                    ThemeManager.INSTANCE.getColor8());
+            this.render(context, "YAMUZIK", x + 9.0F, y + 9.0F, primary);
+            this.render(context, "Нет активного трека", x + 9.0F, y + 27.0F, secondary);
             updateAmount(width, height);
             return;
         }
 
+        // Album artwork.
+        BoxPass.render(x + 6.0F, y + 6.0F, 42.0F, 42.0F, 4.0F,
+                muted, muted, muted, muted, context.pose(), 1.0F, accent);
         if (coverTexture != null) {
             Render2D.defaultImpl(Render2D.INSTANCE, (Matrix3x2f) context.pose(), coverTexture,
-                    x + 6.0F, y + 6.0F, 36.0F, 36.0F, Color.WHITE,
+                    x + 7.0F, y + 7.0F, 40.0F, 40.0F, Color.WHITE,
                     null, null, null, 0.0F, 0.0F, 1.0F, 1.0F, false, 17280, null);
+        } else {
+            this.render(context, "♪", x + 21.0F, y + 18.0F, accent);
         }
-        String title = fit(track.title(), 19);
-        String artist = fit(track.artists(), 24);
-        this.render(context, title, x + 48.0F, y + 6.0F, ThemeManager.INSTANCE.getColor7());
-        this.render(context, artist, x + 48.0F, y + 17.0F, ThemeManager.INSTANCE.getColor8());
 
+        // Track metadata and a subtle live playback indicator.
+        String title = fit(track.title(), 22);
+        String artist = fit(track.artists(), 26);
+        Fonts.getFontRenderer5().render(context, title, x + 55.0F, y + 7.0F, primary);
+        Fonts.getFontRenderer6().render(context, artist, x + 55.0F, y + 20.0F, secondary);
+
+        boolean paused = YaMuzikAudio.isPaused();
+        if (!paused) {
+            for (int i = 0; i < 3; i++) {
+                float barHeight = 3.0F + (float) Math.sin(
+                        System.currentTimeMillis() / 170.0 + i * 1.2) * 2.0F + 2.0F;
+                float barX = x + 160.0F + i * 3.5F;
+                BoxPass.render(barX, y + 13.0F - barHeight * 0.5F,
+                        2.0F, barHeight, 1.0F, accent, accent, accent, accent,
+                        context.pose(), 0.0F, accent);
+            }
+        }
+
+        // Progress and elapsed/total time.
         long duration = Math.max(0L, track.durationMs());
-        long position = Math.min(duration, YaMuzikAudio.getPositionMs());
-        float progress = duration > 0L ? (float) position / duration : 0.0F;
-        float barX = x + 48.0F;
-        float barY = y + 31.0F;
-        float barWidth = 117.0F;
-        Color trackColor = ThemeManager.INSTANCE.getColor11();
-        Color progressColor = ThemeManager.INSTANCE.getColor2();
+        long position = Math.max(0L, YaMuzikAudio.getPositionMs());
+        if (duration > 0L) position = Math.min(duration, position);
+        float progress = duration > 0L ? Math.min(1.0F, (float) position / duration) : 0.0F;
+        float barX = x + 55.0F;
+        float barY = y + 36.0F;
+        float barWidth = 121.0F;
         BoxPass.render(barX, barY, barWidth, 3.0F, 1.5F,
-                trackColor, trackColor, trackColor, trackColor,
-                context.pose(), 1.0F, ThemeManager.INSTANCE.getColor12());
+                muted, muted, muted, muted, context.pose(), 0.0F, muted);
         if (progress > 0.0F) {
-            BoxPass.render(barX, barY, barWidth * progress, 3.0F, 1.5F,
-                    progressColor, progressColor, progressColor, progressColor,
-                    context.pose(), 0.0F, progressColor);
+            BoxPass.render(barX, barY, Math.max(2.0F, barWidth * progress), 3.0F, 1.5F,
+                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
         }
-        this.render(context, formatTime(position), barX, y + 37.0F, ThemeManager.INSTANCE.getColor8());
+        String elapsed = formatTime(position);
         String total = formatTime(duration);
-        this.render(context, total, barX + barWidth - Fonts.getFontRenderer().computeAmount(total),
-                y + 37.0F, ThemeManager.INSTANCE.getColor8());
+        Fonts.getFontRenderer().render(context, elapsed, barX, y + 43.0F, secondary);
+        Fonts.getFontRenderer().render(context, total,
+                barX + barWidth - Fonts.getFontRenderer().computeAmount(total),
+                y + 43.0F, secondary);
 
-        // This control invokes the actual YaMuzik playback state, not a decorative button.
-        String control = YaMuzikAudio.isPaused() ? "▶" : "Ⅱ";
-        this.render(context, control, x + 153.0F, y + 6.0F, ThemeManager.INSTANCE.getColor2());
+        // Real pause/resume hit target; no fake next/previous controls.
+        String control = paused ? "▶" : "Ⅱ";
+        Fonts.getFontRenderer5().render(context, control, x + 163.0F, y + 24.0F, accent);
+
         updateAmount(width, height);
     }
 
@@ -105,10 +136,10 @@ public final class MuzikLVWidget extends Widget {
     public void onInput$Action(int key, InputEvent.Action action) {
         if (key == 0 && action == InputEvent.Action.Press
                 && YaMuzikState.getCurrent() != null
-                && WidgetManager.INSTANCE.getAmount() >= getAmount3() + 148.0F
-                        && WidgetManager.INSTANCE.getAmount() <= getAmount3() + 171.0F
-                        && WidgetManager.INSTANCE.getAmount2() >= getAmount4() + 2.0F
-                        && WidgetManager.INSTANCE.getAmount2() <= getAmount4() + 20.0F) {
+                && WidgetManager.INSTANCE.getAmount() >= getAmount3() + 157.0F
+                && WidgetManager.INSTANCE.getAmount() <= getAmount3() + 181.0F
+                && WidgetManager.INSTANCE.getAmount2() >= getAmount4() + 20.0F
+                && WidgetManager.INSTANCE.getAmount2() <= getAmount4() + 49.0F) {
             YaMuzikAudio.togglePause();
             return;
         }
