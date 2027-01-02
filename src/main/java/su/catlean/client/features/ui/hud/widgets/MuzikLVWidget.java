@@ -12,6 +12,7 @@ import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
 import su.catlean.client.services.WidgetManager;
 import su.catlean.utils.render.Render2D;
+import su.catlean.utils.render.Identifiers;
 import dev.dimatv703.zizaclient.addon.YaMuzikAudio;
 import dev.dimatv703.zizaclient.addon.YaMuzikState;
 import dev.dimatv703.zizaclient.addon.YandexMusicClient;
@@ -19,6 +20,8 @@ import dev.dimatv703.zizaclient.addon.YandexMusicClient;
 /** Compact music HUD for the active YaMuzik playback session. */
 public final class MuzikLVWidget extends Widget {
     public static final MuzikLVWidget INSTANCE = new MuzikLVWidget();
+    private static final Identifier COVER_PLACEHOLDER =
+            Identifiers.computeIdentifier("catlean", "textures/ui/windows/config.png");
     private YandexMusicClient.Track cachedTrack;
     private Identifier coverTexture;
     private String coverUrl = "";
@@ -59,26 +62,26 @@ public final class MuzikLVWidget extends Widget {
         float width = 184.0F;
         float height = 54.0F;
 
-        // Single restrained card, matching the client's existing rounded HUD language.
+        if (track == null) {
+            // Keep the widget completely invisible until playback supplies a track.
+            updateAmount(0.0F, 0.0F);
+            return;
+        }
+
+        // Use the immediate textured-quad path so the backdrop cannot be drawn
+        // over the text and controls later in the HUD render pass.
         Widget.defaultImpl(this, context.pose(), x, y, width, height,
-                0.0F, false, 96, null);
+                0.0F, false, 32, null);
 
         Color accent = ThemeManager.INSTANCE.getColor2();
         Color primary = ThemeManager.INSTANCE.getColor7();
         Color secondary = ThemeManager.INSTANCE.getColor8();
         Color muted = ThemeManager.INSTANCE.getColor11();
 
-        if (track == null) {
-            this.render(context, "YAMUZIK", x + 9.0F, y + 9.0F, primary);
-            this.render(context, "Нет активного трека", x + 9.0F, y + 27.0F, secondary);
-            updateAmount(width, height);
-            return;
-        }
-
         // Album artwork.
         BoxPass.render(x + 6.0F, y + 6.0F, 42.0F, 42.0F, 4.0F,
                 muted, muted, muted, muted, context.pose(), 1.0F, accent);
-        if (coverTexture != null) {
+        if (coverTexture != null && !coverTexture.equals(COVER_PLACEHOLDER)) {
             Render2D.defaultImpl(Render2D.INSTANCE, (Matrix3x2f) context.pose(), coverTexture,
                     x + 7.0F, y + 7.0F, 40.0F, 40.0F, Color.WHITE,
                     null, null, null, 0.0F, 0.0F, 1.0F, 1.0F, false, 17280, null);
