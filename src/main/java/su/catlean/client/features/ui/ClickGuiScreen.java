@@ -136,7 +136,6 @@ public final class ClickGuiScreen extends Screen {
       float detailX = listX + listWidth;
       float detailWidth = w - side - listWidth;
 
-      this.drawBackground(context, x, y, w, h);
       this.quad(context, x, y, w, h, new Color(12, 8, 28, 38), new Color(176, 112, 255, 235), 11);
       this.quad(context, x, y, w, top, new Color(22, 14, 43, 112), new Color(124, 77, 188, 225), 10);
       this.quad(context, x + side, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
@@ -467,7 +466,16 @@ public final class ClickGuiScreen extends Screen {
       searchFocused = false;
    }
 
-   public void extractBackground(GuiGraphicsExtractor context, int x, int y, float delta) { }
+   public void extractBackground(GuiGraphicsExtractor context, int x, int y, float delta) {
+      // Extract the image in Screen's background phase. Minecraft queues blits from
+      // this phase before the screen's foreground extraction, keeping all GUI widgets
+      // (custom quads, labels, switches and settings) above the wallpaper.
+      float w = Math.min(820.0F, Math.max(280.0F, this.width * 0.86F));
+      float h = Math.min(520.0F, Math.max(200.0F, this.height * 0.84F));
+      float left = (this.width - w) / 2.0F;
+      float top = (this.height - h) / 2.0F;
+      this.drawBackground(context, left, top, w, h);
+   }
    public static final List getItems() { return items; }
 
    static {
