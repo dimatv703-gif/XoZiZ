@@ -310,7 +310,8 @@ public final class YaMuzikAudio {
     }
 
     public static boolean isPlaying() {
-        SourceDataLine active = line;
-        return active != null && !STOP.get();
+        // Keep the compact HUD widget visible while a track is paused or the
+        // audio line is being initialized/recreated. STOP is the only inactive state.
+        return currentUrl != null && !STOP.get();
     }
 }
