@@ -113,6 +113,10 @@ public final class CategoryWindow {
          this.items.add(new Selector(83.0F, 27.0F, (SubCategory)this.category.getSubCategories().get(3), null, 8, null));
       }
 
+      if (this.category.getSubCategories().size() == 1) {
+         this.items.add(new Selector(0.0F, 54.0F, (SubCategory)this.category.getSubCategories().get(0), null, 8, null));
+      }
+
       this.selector = (Selector)this.items.get(0);
       this.selector2 = this.selector;
    }
