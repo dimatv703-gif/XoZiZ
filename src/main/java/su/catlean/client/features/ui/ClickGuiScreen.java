@@ -32,7 +32,6 @@ import su.catlean.client.services.NotificationManager;
 import su.catlean.client.services.OnlineUsersService;
 import su.catlean.client.services.SoundManager;
 import su.catlean.client.services.ThreadManager;
-import su.catlean.client.services.ThemeManager;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.animation.Animation;
 import su.catlean.utils.input.InputUtil;
@@ -154,13 +153,18 @@ public final class ClickGuiScreen extends Screen {
       TexturedQuadPass.defaultImpl(context.pose(), 14.0F, 25.0F, screenWidth - 28.0F, 1.0F,
             0.0F, 0.0F, 0.0F, 1.0F, new Color(112, 52, 170, 95),
             new Color(112, 52, 170, 95), 0.0F, 0.0F, 0.0F, 14336, null);
+      TexturedQuadPass.defaultImpl(context.pose(), 18.0F, 7.0F, 2.0F, 14.0F,
+            0.0F, 0.0F, 0.0F, 0.9F, new Color(185, 104, 255, 230),
+            new Color(185, 104, 255, 230), 0.0F, 0.0F, 0.0F, 14336, null);
 
-      Fonts.getFontRenderer9().render2(context, "CATLEAN", 18.0F, 9.0F, 12);
-      Fonts.getFontRenderer3().render2(context, "CONTROL CENTER  /  MODULE MATRIX",
-            77.0F, 12.0F, 8);
+      Fonts.getFontRenderer9().render(context, "CATLEAN", 18.0F, 8.0F,
+            new Color(248, 244, 255, 255));
+      Fonts.getFontRenderer10().render(context, "CONTROL CENTER  /  MODULE MATRIX",
+            82.0F, 12.0F, new Color(166, 159, 184, 230));
       String count = ModuleManager.INSTANCE.getItems2().size() + " MODULES";
-      float countWidth = Fonts.getFontRenderer3().computeAmount(count);
-      Fonts.getFontRenderer3().render2(context, count, screenWidth - countWidth - 20.0F, 12.0F, 8);
+      float countWidth = Fonts.getFontRenderer5().computeAmount(count);
+      Fonts.getFontRenderer5().render(context, count, screenWidth - countWidth - 20.0F,
+            12.0F, new Color(202, 166, 255, 245));
 
       for (Object item : items) {
          CategoryWindow window = (CategoryWindow)item;
