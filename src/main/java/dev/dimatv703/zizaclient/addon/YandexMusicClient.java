@@ -338,9 +338,16 @@ public final class YandexMusicClient {
             if (artists.length() > 0) artists.append(", ");
             artists.append(str(el.getAsJsonObject(), "name"));
         }
-        String cover = "";
+        String cover = str(obj, "coverUri");
+        if (cover.isBlank()) cover = str(obj, "ogImage");
         JsonArray albums = obj.getAsJsonArray("albums");
-        if (albums != null && !albums.isEmpty()) cover = str(albums.get(0).getAsJsonObject(), "coverUri").replace("%%", "200x200");
+        if (albums != null && !albums.isEmpty()) {
+            JsonObject album = albums.get(0).getAsJsonObject();
+            String albumCover = str(album, "coverUri");
+            if (albumCover.isBlank()) albumCover = str(album, "ogImage");
+            if (!albumCover.isBlank()) cover = albumCover;
+        }
+        if (!cover.isBlank()) cover = cover.replace("%%", "200x200");
         String trackId = id;
         if (albums != null && !albums.isEmpty()) {
             String albumId = str(albums.get(0).getAsJsonObject(), "id");
