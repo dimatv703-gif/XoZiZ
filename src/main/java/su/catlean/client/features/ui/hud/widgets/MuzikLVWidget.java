@@ -103,18 +103,6 @@ public final class MuzikLVWidget extends Widget {
         renderScaled(context, artist, Fonts.getFontRenderer6(), x + 55.0F, y + 20.0F,
                 100.0F, secondary);
 
-        boolean paused = YaMuzikAudio.isPaused();
-        if (!paused) {
-            for (int i = 0; i < 3; i++) {
-                float barHeight = 3.0F + (float) Math.sin(
-                        System.currentTimeMillis() / 170.0 + i * 1.2) * 2.0F + 2.0F;
-                float barX = x + 160.0F + i * 3.5F;
-                BoxPass.render(barX, y + 13.0F - barHeight * 0.5F,
-                        2.0F, barHeight, 1.0F, accent, accent, accent, accent,
-                        context.pose(), 0.0F, accent);
-            }
-        }
-
         // Progress and elapsed/total time.
         long duration = Math.max(0L, track.durationMs());
         long position = Math.max(0L, YaMuzikAudio.getPositionMs());
@@ -135,22 +123,6 @@ public final class MuzikLVWidget extends Widget {
         Fonts.getFontRenderer().render(context, total,
                 barX + barWidth - Fonts.getFontRenderer().computeAmount(total),
                 y + 43.0F, secondary);
-
-        // Real pause/resume hit target; no fake next/previous controls.
-        // Draw play/pause using rectangles instead of unsupported Unicode glyphs.
-        if (paused) {
-            BoxPass.render(x + 166.0F, y + 26.0F, 3.0F, 10.0F, 0.5F,
-                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
-            BoxPass.render(x + 169.0F, y + 28.0F, 3.0F, 6.0F, 0.5F,
-                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
-            BoxPass.render(x + 172.0F, y + 30.0F, 3.0F, 2.0F, 0.5F,
-                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
-        } else {
-            BoxPass.render(x + 165.0F, y + 25.0F, 2.5F, 13.0F, 1.0F,
-                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
-            BoxPass.render(x + 171.0F, y + 25.0F, 2.5F, 13.0F, 1.0F,
-                    accent, accent, accent, accent, context.pose(), 0.0F, accent);
-        }
 
         updateAmount(width, height);
     }
