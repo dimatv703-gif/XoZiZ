@@ -130,7 +130,7 @@ public final class ClickGuiScreen extends Screen {
       float x = (sw - w) / 2.0F;
       float y = (sh - h) / 2.0F;
       float top = 48.0F;
-      float side = Math.min(116.0F, Math.max(72.0F, w * 0.16F));
+      float side = Math.min(154.0F, Math.max(136.0F, w * 0.19F));
       float listWidth = Math.min(224.0F, Math.max(132.0F, w * 0.29F));
       float mainX = x + side;
       float listX = mainX;
@@ -368,7 +368,7 @@ public final class ClickGuiScreen extends Screen {
       float settingsButtonY = y + h - 39.0F;
       if (mx >= settingsButtonX && mx <= x + w - 16.0F
             && my >= settingsButtonY && my <= y + h - 12.0F) {
-         MinecraftHolder.getMinecraft().setScreen(SettingsScreen.INSTANCE);
+         MinecraftHolder.getMinecraft().screen = SettingsScreen.INSTANCE;
          return false;
       }
       if (mx >= x && mx <= x + side && my >= y + top + 8) {
