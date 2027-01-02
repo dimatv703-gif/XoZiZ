@@ -224,15 +224,12 @@ public final class YaMuzikScreen extends Screen {
 
     private void drawPanel(GuiGraphicsExtractor g, float x, float y, float w, float h,
                            float radius, Color fill, Color outline) {
-        // Keep the reliable GUI fill path here. TexturedQuadPass depends on the
-        // ClickGUI blur/render pipeline and can make a standalone Screen disappear.
+        // Flat translucent surface: no synthetic border, double stroke or bevel.
         int left = Math.round(x), top = Math.round(y);
         int width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
-        int r = Math.max(3, Math.round(radius));
-        fillRounded(g, left, top, width, height, r, toned(outline, 145).getRGB());
-        int inset = Math.max(1, Math.min(2, r / 4));
-        fillRounded(g, left + inset, top + inset, width - inset * 2, height - inset * 2,
-                Math.max(2, r - inset), toned(fill, 64).getRGB());
+        int alpha = Math.max(0, Math.min(155, fill.getAlpha()));
+        Color surface = new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), alpha);
+        fillRounded(g, left, top, width, height, Math.max(0, Math.round(radius)), surface.getRGB());
     }
 
     private void drawCover(GuiGraphicsExtractor g, String cover, int x, int y, int size) {
@@ -286,8 +283,7 @@ public final class YaMuzikScreen extends Screen {
             return;
         }
         g.blit(texture, x, y, x + size, y + size, 0.0F, 1.0F, 0.0F, 1.0F);
-        drawPanel(g, x, y, size, size, 8.0f, new Color(0, 0, 0, 0),
-                new Color(255, 255, 255, 65));
+        // Keep the artwork clean: no frame around album covers.
     }
 
     private String fitText(String value, float maxWidth, FontRenderer font) {
@@ -323,7 +319,7 @@ public final class YaMuzikScreen extends Screen {
                 : hover ? toned(ThemeManager.INSTANCE.getColor5(), 88) : toned(ThemeManager.INSTANCE.getColor4(), 58);
         Color outline = active ? ThemeManager.INSTANCE.getColor2().brighter()
                 : ThemeManager.INSTANCE.getColor6();
-        drawPanel(g, x, y, w, h, 11.0f, fill, outline);
+        drawPanel(g, x, y, w, h, 8.0f, fill, new Color(0,0,0,0));
         drawCenteredLabel(g, label, x + w / 2.0f, y + h / 2.0f,
                 active ? Color.WHITE : ThemeManager.INSTANCE.getColor7());
     }
@@ -338,8 +334,9 @@ public final class YaMuzikScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        // The wallpaper is the screen background itself, not a card behind the
-        // Minecraft world. Cover the full viewport before drawing any UI.
+        // Match ClickGUI: wallpaper is confined to the centered menu bounds and
+        // submitted in the background extraction pass, before every text/widget layer.
+        updateLayout();
         if (!backgroundTextureLoaded) {
             try (InputStream input = YaMuzikScreen.class.getResourceAsStream(
                     "/assets/catlean/textures/gui/yamuzik_background.jpg")) {
@@ -363,9 +360,13 @@ public final class YaMuzikScreen extends Screen {
                 return;
             }
         }
-        g.blit(BACKGROUND_TEXTURE, 0, 0, width, height, 0.0F, 1.0F, 0.0F, 1.0F);
-        // Light global veil for contrast; image remains clearly visible.
-        g.fill(0, 0, width, height, new Color(7, 8, 15, 72).getRGB());
+        float left = uiLeft + 22.0F * uiScale;
+        float top = uiTop + 20.0F * uiScale;
+        float right = uiLeft + 978.0F * uiScale;
+        float bottom = uiTop + 620.0F * uiScale;
+        g.blit(BACKGROUND_TEXTURE, Math.round(left), Math.round(top),
+                Math.round(right), Math.round(bottom), 0.0F, 1.0F, 0.0F, 1.0F);
+        // A subtle tint belongs to the image area only; all UI is extracted later.
     }
 
         public void renderOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
@@ -381,14 +382,14 @@ public final class YaMuzikScreen extends Screen {
         Color primary = new Color(249, 247, 255);
         Color secondary = new Color(177, 174, 193);
         Color accent = new Color(191, 132, 255);
-        Color edge = new Color(255, 255, 255, 48);
+        Color edge = new Color(255, 255, 255, 0);
 
         // A new player-first composition: slim navigation rail, large artwork
         // stage, queue column and a single anchored playback dock.
-        drawPanel(g, 22, 20, 956, 600, 25.0f,
-                new Color(8, 9, 17, 174), new Color(255,255,255,72));
-        drawPanel(g, 38, 36, 184, 568, 20.0f,
-                new Color(12, 12, 23, 205), new Color(255,255,255,35));
+        // The photo is the main surface. Only the navigation rail gets a quiet
+        // translucent tint; avoid stacking opaque cards over the wallpaper.
+        drawPanel(g, 38, 36, 184, 568, 16.0f,
+                new Color(8, 9, 17, 92), new Color(0,0,0,0));
 
         drawMainTitle(g, "YA MUZIK", 60, 76, primary);
         drawLabel(g, "PERSONAL AUDIO SYSTEM", 60, 99, accent);
@@ -422,8 +423,8 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, 820, 46, 132, 36, YandexMusicClient.isAuthorized() ? "ACCOUNT" : "CONNECT",
                 false, mouseX, mouseY);
 
-        drawPanel(g, 252, 112, 440, 40, 12.0f,
-                new Color(255,255,255,24), searchFocused ? accent : edge);
+        drawPanel(g, 252, 112, 440, 40, 10.0f,
+                new Color(8, 9, 17, 78), new Color(0,0,0,0));
         String queryText = searchQuery.isEmpty() ? "Search artists, tracks or albums..." : searchQuery;
         if (searchFocused) queryText += "  |";
         drawLabel(g, fitText(queryText, 390, Fonts.getFontRenderer()), 270, 137,
@@ -431,8 +432,8 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, 600, 116, 84, 32, "SEARCH", false, mouseX, mouseY);
 
         // Featured artwork stage — deliberately spacious, not another list card.
-        drawPanel(g, 252, 170, 300, 310, 20.0f,
-                new Color(15, 13, 27, 194), new Color(255,255,255,46));
+        drawPanel(g, 252, 170, 300, 310, 14.0f,
+                new Color(8, 9, 17, 52), new Color(0,0,0,0));
         YandexMusicClient.Track playing = YaMuzikState.getCurrent();
         YandexMusicClient.Track featured = playing;
         if (featured == null && !tracks.isEmpty()) featured = tracks.get(Math.max(0, Math.min(currentTrack, tracks.size()-1)));
@@ -444,8 +445,8 @@ public final class YaMuzikScreen extends Screen {
                 250, Fonts.getFontRenderer()), 278, 476, secondary);
 
         // Queue / search results: five clearly separated rows with full-size thumbnails.
-        drawPanel(g, 574, 170, 378, 310, 20.0f,
-                new Color(13, 13, 24, 190), new Color(255,255,255,42));
+        drawPanel(g, 574, 170, 378, 310, 14.0f,
+                new Color(8, 9, 17, 62), new Color(0,0,0,0));
         drawLabel(g, activeTab.equals("Search") ? "SEARCH RESULTS" : "UP NEXT", 596, 198, secondary);
         drawLabel(g, tracks.size() + " TRACKS", 866, 198, accent);
         visibleRows = Math.min(5, Math.max(1, (280 - 42) / 48));
@@ -470,8 +471,8 @@ public final class YaMuzikScreen extends Screen {
         }
 
         // Full-width transport dock, detached from the content cards.
-        drawPanel(g, 252, 496, 700, 96, 18.0f,
-                new Color(8, 9, 17, 226), new Color(255,255,255,64));
+        drawPanel(g, 252, 496, 700, 96, 14.0f,
+                new Color(8, 9, 17, 112), new Color(0,0,0,0));
         drawCover(g, playing == null ? null : playing.cover(), 268, 512, 64);
         drawLabel(g, fitText(playing == null ? "No track selected" : playing.title(),
                 210, Fonts.getFontRenderer6()), 346, 535, primary);
