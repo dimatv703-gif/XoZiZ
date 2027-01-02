@@ -527,9 +527,9 @@ public final class YaMuzikScreen extends Screen {
         if (featured == null && !tracks.isEmpty()) featured = tracks.get(Math.max(0, Math.min(currentTrack, tracks.size()-1)));
         drawCover(g, featured == null ? null : featured.cover(), 308, 188, 188);
         drawScaledText(g, fitText(featured == null ? "Choose your soundtrack" : featured.title(),
-                190, Fonts.getFontRenderer9()), 270, 386, primary, 1.38f, Fonts.getFontRenderer9());
+                190, Fonts.getFontRenderer9()), 270, 382, primary, 1.38f, Fonts.getFontRenderer9());
         drawScaledText(g, fitText(featured == null ? "Your music, your atmosphere" : featured.artists(),
-                205, Fonts.getFontRenderer9()), 270, 415, secondary, 1.28f, Fonts.getFontRenderer9());
+                205, Fonts.getFontRenderer9()), 270, 407, secondary, 1.28f, Fonts.getFontRenderer9());
         boolean featuredLiked = featured != null && likedTrackIds.contains(featured.trackId());
         drawButton(g, 270, 438, 126, 32, featuredLiked ? "♥  LIKED" : "♡  LIKE",
                 featuredLiked, mouseX, mouseY);
@@ -545,28 +545,33 @@ public final class YaMuzikScreen extends Screen {
         for (int row = 0; row < visibleRows && listOffset + row < tracks.size(); row++) {
             int index = listOffset + row;
             YandexMusicClient.Track track = tracks.get(index);
-            int ry = 212 + row * 50;
+            int ry = 210 + row * 45;
             boolean selected = index == currentTrack;
             boolean hover = mouseX >= 584 && mouseX <= 942 && mouseY >= ry && mouseY <= ry + 46;
             if (selected || hover) drawPanel(g, 584, ry, 358, 46, 11.0f,
                     selected ? new Color(111, 66, 153, 100) : new Color(255,255,255,20),
                     selected ? new Color(203, 151, 255, 105) : new Color(255,255,255,25));
-            drawCover(g, track.cover(), 594, ry + 4, 38);
-            drawStrongLabel(g, fitText(track.title(), 245, Fonts.getFontRenderer9()), 644, ry + 17,
-                    selected ? accent : primary);
-            drawStrongLabel(g, fitText(track.artists(), 245, Fonts.getFontRenderer9()), 644, ry + 36, secondary);
-            drawLabel(g, selected ? "●" : "›", 918, ry + 25, selected ? accent : secondary);
+            drawCover(g, track.cover(), 594, ry + 2, 38);
+            FontRenderer rowFont = Fonts.getFontRenderer9();
+            String rowTitle = fitText(track.title(), 238, rowFont);
+            String rowArtist = fitText(track.artists(), 238, rowFont);
+            float textCenterX = 773.0f;
+            drawScaledText(g, rowTitle, textCenterX - rowFont.computeAmount(rowTitle) * 0.54f,
+                    ry + 7, selected ? accent : primary, 1.08f, rowFont);
+            drawScaledText(g, rowArtist, textCenterX - rowFont.computeAmount(rowArtist) * 0.50f,
+                    ry + 25, secondary, 1.0f, rowFont);
+            drawLabel(g, selected ? "●" : "›", 918, ry + 23, selected ? accent : secondary);
         }
         if (tracks.isEmpty()) {
             drawMainTitle(g, "Nothing here yet", 600, 270, primary);
         }
         int pageCount = Math.max(1, (tracks.size() + visibleRows - 1) / visibleRows);
         int page = listOffset / visibleRows + 1;
-        drawButton(g, 704, 457, 36, 22, "‹", false, mouseX, mouseY);
+        drawButton(g, 704, 444, 36, 24, "‹", false, mouseX, mouseY);
         String pageLabel = page + " / " + pageCount;
         FontRenderer pageFont = Fonts.getFontRenderer9();
-        drawStrongLabel(g, pageLabel, 763 - pageFont.computeAmount(pageLabel) / 2.0f, 473, primary);
-        drawButton(g, 786, 457, 36, 22, "›", false, mouseX, mouseY);
+        drawStrongLabel(g, pageLabel, 763 - pageFont.computeAmount(pageLabel) / 2.0f, 462, primary);
+        drawButton(g, 786, 444, 36, 24, "›", false, mouseX, mouseY);
 
         // Full-width transport dock, detached from the content cards.
         drawPanel(g, 252, 496, 700, 96, 14.0f,
@@ -575,7 +580,7 @@ public final class YaMuzikScreen extends Screen {
         drawScaledText(g, fitText(playing == null ? "No track selected" : playing.title(),
                 235, Fonts.getFontRenderer9()), 346, 501, primary, 1.38f, Fonts.getFontRenderer9());
         drawScaledText(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
-                255, Fonts.getFontRenderer9()), 346, 528, secondary, 1.28f, Fonts.getFontRenderer9());
+                255, Fonts.getFontRenderer9()), 346, 522, secondary, 1.28f, Fonts.getFontRenderer9());
         long duration = playing == null ? 0L : playing.durationMs();
         long position = Math.min(duration, YaMuzikAudio.getPositionMs());
         int seekX = 346, seekY = 552, seekW = 330;
@@ -661,12 +666,12 @@ public final class YaMuzikScreen extends Screen {
             setVolumeFromMouse(mx);
             return true;
         }
-        if (inside(mx, my, 704, 457, 36, 22)) { changePage(-1); return true; }
-        if (inside(mx, my, 786, 457, 36, 22)) { changePage(1); return true; }
+        if (inside(mx, my, 704, 444, 36, 24)) { changePage(-1); return true; }
+        if (inside(mx, my, 786, 444, 36, 24)) { changePage(1); return true; }
         if (inside(mx, my, 600, 111, 84, 36)) { search(); return true; }
         if (inside(mx, my, 252, 104, 440, 50)) { searchFocused = true; return true; }
-        if (inside(mx, my, 584, 212, 358, 250)) {
-            int row = (my - 212) / 50;
+        if (inside(mx, my, 584, 210, 358, 232)) {
+            int row = (my - 210) / 45;
             if (row >= 0 && row < visibleRows && listOffset + row < tracks.size()) play(listOffset + row);
             return true;
         }
