@@ -119,6 +119,31 @@ public final class YandexMusicClient {
         return ordered;
     }
 
+    public static void setTrackLiked(Track track, boolean liked) throws Exception {
+        if (track == null) throw new IOException("Трек не выбран.");
+        String endpoint = liked ? "/add" : "/remove";
+        String body = form(Map.of("trackId", track.trackId()));
+        requestJson(API + "/users/" + enc(currentUid()) + "/likes/tracks" + endpoint, body, true);
+    }
+
+    public static List<Track> waveForTrack(Track track) throws Exception {
+        if (track == null) throw new IOException("Трек не выбран.");
+        JsonObject body = new JsonObject();
+        JsonArray seeds = new JsonArray();
+        seeds.add("track:" + track.trackId());
+        body.add("seeds", seeds);
+        body.add("queue", new JsonArray());
+        body.addProperty("includeTracksInResponse", true);
+        JsonObject session = postApiJson("/rotor/session/new", body);
+        waveSessionId = str(session, "radioSessionId");
+        waveBatchId = str(session, "batchId");
+        waveQueue.clear();
+        waveSeen.clear();
+        if (waveSessionId.isBlank()) throw new IOException("Яндекс не создал волну по этому треку.");
+        markWaveTrackPlayed(track);
+        return uniqueWaveTracks(parseWaveSequence(session.getAsJsonArray("sequence")));
+    }
+
     public static List<Track> myWave() throws Exception {
         JsonObject body = new JsonObject();
         JsonArray seeds = new JsonArray();
