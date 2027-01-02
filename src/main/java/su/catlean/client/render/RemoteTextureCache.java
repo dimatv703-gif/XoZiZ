@@ -9,6 +9,7 @@ import java.net.URLConnection;
 import java.net.HttpURLConnection;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
 import kotlin.random.Random;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -27,6 +28,7 @@ public final class RemoteTextureCache {
    @NotNull
    private static final Identifier catlean = Identifiers.computeIdentifier("catlean", "textures/ui/windows/config.png");
    private static int value;
+   private static final Set<String> loggedFailures = ConcurrentHashMap.newKeySet();
 
    private RemoteTextureCache() {
    }
@@ -56,11 +58,13 @@ public final class RemoteTextureCache {
                                  throw new java.io.IOException("Cover HTTP " + status);
                               }
                            }
+                           String contentType = connection.getContentType();
                            NativeImage read;
                            try (InputStream stream = connection.getInputStream()) {
                               read = NativeImage.read(stream);
                            }
-                           if (read == null) throw new java.io.IOException("Empty cover image");
+                           if (read == null) throw new java.io.IOException("Unsupported/empty cover image: " + contentType);
+                           System.out.println("[MuzikLV] Cover decoded: " + contentType + " (" + read.getWidth() + "x" + read.getHeight() + ")");
                            value++;
                            int value2 = value;
                            MinecraftHolder.getMinecraft()
@@ -75,6 +79,9 @@ public final class RemoteTextureCache {
                                  }
                               );
                         } catch (Exception exception) {
+                           if (loggedFailures.add(url)) {
+                              System.err.println("[MuzikLV] Cover load failed for " + url + ": " + exception);
+                           }
                            completableFuture.complete(catlean);
                            map2.remove(url);
                         }
