@@ -5,6 +5,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URLConnection;
+import java.net.HttpURLConnection;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import kotlin.random.Random;
@@ -43,8 +45,22 @@ public final class RemoteTextureCache {
                      () -> {
                         try {
                            Identifier identifier = Identifiers.computeIdentifier("catlean-img-" + (int)(Random.Default.nextFloat() * 100000));
-                           InputStream openStream = URI.create(url).toURL().openStream();
-                           NativeImage read = NativeImage.read(openStream);
+                           URLConnection connection = URI.create(url).toURL().openConnection();
+                           connection.setConnectTimeout(10000);
+                           connection.setReadTimeout(15000);
+                           connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
+                           connection.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8");
+                           if (connection instanceof HttpURLConnection http) {
+                              int status = http.getResponseCode();
+                              if (status < 200 || status >= 300) {
+                                 throw new java.io.IOException("Cover HTTP " + status);
+                              }
+                           }
+                           NativeImage read;
+                           try (InputStream stream = connection.getInputStream()) {
+                              read = NativeImage.read(stream);
+                           }
+                           if (read == null) throw new java.io.IOException("Empty cover image");
                            value++;
                            int value2 = value;
                            MinecraftHolder.getMinecraft()
