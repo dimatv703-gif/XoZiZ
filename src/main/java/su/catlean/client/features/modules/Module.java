@@ -33,7 +33,7 @@ public abstract class Module implements SettingHolder, Keybindable {
    @NotNull
    private final String id;
    @NotNull
-   private final SubCategory category;
+   private SubCategory category;
    @NotNull
    private final List aliases;
    @NotNull
@@ -102,6 +102,10 @@ public abstract class Module implements SettingHolder, Keybindable {
    @NotNull
    public final SubCategory getCategory() {
       return this.category;
+   }
+
+   public final void setCategory(SubCategory category) {
+      this.category = category;
    }
 
    @NotNull
