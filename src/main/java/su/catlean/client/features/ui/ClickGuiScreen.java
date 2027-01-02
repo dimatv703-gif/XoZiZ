@@ -25,12 +25,14 @@ import su.catlean.client.features.ui.clickgui.CategoryWindow;
 import su.catlean.client.features.ui.clickgui.ModuleComponent;
 import su.catlean.client.features.ui.clickgui.SearchBar;
 import su.catlean.client.features.ui.clickgui.popup.PopupWindow;
+import su.catlean.client.render.TexturedQuadPass;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ModuleManager;
 import su.catlean.client.services.NotificationManager;
 import su.catlean.client.services.OnlineUsersService;
 import su.catlean.client.services.SoundManager;
 import su.catlean.client.services.ThreadManager;
+import su.catlean.client.services.ThemeManager;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.animation.Animation;
 import su.catlean.utils.input.InputUtil;
@@ -121,6 +123,7 @@ public final class ClickGuiScreen extends Screen {
       }
 
       context.pose().translate(-this.width / 2.0F, -this.height / 2.0F);
+      this.renderNeoFrame(context);
       flag = true;
 
       for (Object item3 : items) {
@@ -134,23 +137,44 @@ public final class ClickGuiScreen extends Screen {
          popupWindow.render2(context, value, value2);
       }
 
-      Fonts.getFontRenderer()
-         .render(
-            context,
-            "Drag and drop the configuration here to add\nCTRL + SHIFT + LMB - Reset hovered module\nLMB - enable module\nRMB - open settings\nMMB - bind module\nALT - show binds",
-            5.0F,
-            5.0F,
-            Color.WHITE
-         );
-      Fonts.getFontRenderer()
-         .render(
-            context,
-            "CatLean public beta (free)",
-            MinecraftHolder.getMinecraft().getWindow().getGuiScaledWidth() - 85.0F,
-            MinecraftHolder.getMinecraft().getWindow().getGuiScaledHeight() - 10.0F,
-            Color.WHITE
-         );
       Render2D.INSTANCE.setAmount(1.0F);
+   }
+
+   private void renderNeoFrame(GuiGraphicsExtractor context) {
+      float screenWidth = this.width;
+      float screenHeight = this.height;
+      Color background = new Color(7, 8, 18, 238);
+      Color panel = new Color(13, 14, 29, 232);
+      Color edge = new Color(143, 55, 235, 150);
+      Color accent = new Color(181, 82, 255, 220);
+
+      TexturedQuadPass.defaultImpl(context.pose(), 0.0F, 0.0F, screenWidth, screenHeight,
+            0.0F, 0.0F, 0.0F, 1.0F, background, new Color(72, 25, 125, 90),
+            0.0F, 0.0F, 0.0F, 14336, null);
+      TexturedQuadPass.defaultImpl(context.pose(), 14.0F, 25.0F, screenWidth - 28.0F, 1.0F,
+            0.0F, 0.0F, 0.0F, 1.0F, new Color(112, 52, 170, 95),
+            new Color(112, 52, 170, 95), 0.0F, 0.0F, 0.0F, 14336, null);
+
+      Fonts.getFontRenderer9().render2(context, "CATLEAN", 18.0F, 9.0F, 12);
+      Fonts.getFontRenderer3().render2(context, "CONTROL CENTER  /  MODULE MATRIX",
+            77.0F, 12.0F, 8);
+      String count = ModuleManager.INSTANCE.getItems2().size() + " MODULES";
+      float countWidth = Fonts.getFontRenderer3().computeAmount(count);
+      Fonts.getFontRenderer3().render2(context, count, screenWidth - countWidth - 20.0F, 12.0F, 8);
+
+      for (Object item : items) {
+         CategoryWindow window = (CategoryWindow)item;
+         float x = window.getValue2() - 4.0F;
+         float y = window.getValue3() - 4.0F;
+         float width = window.getAmount() + 8.0F;
+         float height = Math.max(170.0F, Math.min(430.0F, screenHeight - y - 18.0F));
+         TexturedQuadPass.defaultImpl(context.pose(), x, y, width, height,
+               8.0F, 1.2F, 0.0F, 1.0F, panel, edge,
+               0.0F, 0.0F, 0.0F, 14336, null);
+         TexturedQuadPass.defaultImpl(context.pose(), x + 1.0F, y + 34.0F, 1.2F, height - 42.0F,
+               0.0F, 0.0F, 0.0F, 0.82F, accent, accent,
+               0.0F, 0.0F, 0.0F, 14336, null);
+      }
    }
 
    public void tick() {
