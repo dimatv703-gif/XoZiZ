@@ -28,7 +28,6 @@ public final class WatermarkLVWidget extends Widget {
 
         // Static vector decoration: no animation or per-frame size changes.
         Widget.defaultImpl(this, decoration, context.pose(), x, y, 240.0F, 64.0F,
-                ThemeManager.INSTANCE.getColor2(), ThemeManager.INSTANCE.getColor2(),
                 1.0F, 0, null);
 
         this.render(context, BRAND, x + 61.0F, y + 7.0F, ThemeManager.INSTANCE.getColor7());
