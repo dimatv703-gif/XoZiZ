@@ -49,7 +49,7 @@ public final class RemoteTextureCache {
                            connection.setConnectTimeout(10000);
                            connection.setReadTimeout(15000);
                            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
-                           connection.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8");
+                           connection.setRequestProperty("Accept", "image/jpeg,image/png,*/*;q=0.8");
                            if (connection instanceof HttpURLConnection http) {
                               int status = http.getResponseCode();
                               if (status < 200 || status >= 300) {
