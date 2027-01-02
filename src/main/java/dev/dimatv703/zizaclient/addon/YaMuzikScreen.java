@@ -168,7 +168,7 @@ public final class YaMuzikScreen extends Screen {
             } else {
                 YaMuzikState.setCurrent(track);
                 YaMuzikAudio.play(url, track.durationMs(),
-                        () -> Minecraft.getInstance().execute(() -> status = "Now playing: " + track.title()),
+                        () -> Minecraft.getInstance().execute(() -> status = ""),
                         () -> Minecraft.getInstance().execute(this::next),
                         message -> Minecraft.getInstance().execute(() -> status = message), 0L);
             }
@@ -445,17 +445,14 @@ public final class YaMuzikScreen extends Screen {
         drawButton(g, 52, 214, 156, 42, "♫   MY WAVE", activeTab.equals("My Wave"), mouseX, mouseY);
         drawButton(g, 52, 264, 156, 42, "♡   LIKED SONGS", activeTab.equals("Liked"), mouseX, mouseY);
 
-        drawStrongLabel(g, "VOLUME", 60, 370, primary);
-        drawLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", 158, 370, accent);
-        int volumeX = 60, volumeY = 390, segmentW = 25, segmentGap = 3;
-        fillRounded(g, volumeX - 4, volumeY - 5, 144, 28, 10, new Color(8, 10, 20, 118).getRGB());
-        for (int segment = 0; segment < 5; segment++) {
-            int sx = volumeX + segment * (segmentW + segmentGap);
-            boolean enabled = YaMuzikAudio.getVolume() >= (segment + 1) / 5.0f;
-            fillRounded(g, sx, volumeY, segmentW, 15, 5,
-                    enabled ? new Color(211, 165, 255, 235).getRGB() : new Color(255,255,255,78).getRGB());
-            if (enabled) g.fill(sx + 4, volumeY + 4, sx + segmentW - 4, volumeY + 6, new Color(255,255,255,105).getRGB());
-        }
+        drawStrongLabel(g, "SOUND", 60, 370, primary);
+        drawLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", 164, 370, accent);
+        int volumeX = 60, volumeY = 393, volumeW = 138;
+        fillRounded(g, volumeX, volumeY, volumeW, 8, 4, new Color(255,255,255,72).getRGB());
+        int filledVolume = Math.round(volumeW * YaMuzikAudio.getVolume());
+        if (filledVolume > 0) fillRounded(g, volumeX, volumeY, filledVolume, 8, 4, new Color(205,157,255,245).getRGB());
+        int knobX = volumeX + filledVolume;
+        fillRounded(g, knobX - 7, volumeY - 5, 14, 18, 7, new Color(248,242,255,245).getRGB());
 
         drawMainTitle(g, activeTab.equals("Search") ? "Discover music" :
                 activeTab.equals("My Wave") ? "Your personal wave" : "Made for your mood", 252, 76, primary);
@@ -477,11 +474,16 @@ public final class YaMuzikScreen extends Screen {
         YandexMusicClient.Track playing = YaMuzikState.getCurrent();
         YandexMusicClient.Track featured = playing;
         if (featured == null && !tracks.isEmpty()) featured = tracks.get(Math.max(0, Math.min(currentTrack, tracks.size()-1)));
-        drawCover(g, featured == null ? null : featured.cover(), 292, 192, 220);
+        drawCover(g, featured == null ? null : featured.cover(), 308, 188, 188);
         drawStrongLabel(g, fitText(featured == null ? "Choose your soundtrack" : featured.title(),
-                260, Fonts.getFontRenderer9()), 278, 457, primary);
+                264, Fonts.getFontRenderer9()), 270, 400, primary);
         drawLabel(g, fitText(featured == null ? "Your music, your atmosphere" : featured.artists(),
-                260, Fonts.getFontRenderer5()), 278, 478, secondary);
+                264, Fonts.getFontRenderer5()), 270, 421, secondary);
+        boolean featuredLiked = featured != null && likedTrackIds.contains(featured.trackId());
+        drawButton(g, 270, 438, 126, 32, featuredLiked ? "♥  LIKED" : "♡  LIKE",
+                featuredLiked, mouseX, mouseY);
+        drawButton(g, 408, 438, 126, 32, "WAVE FROM TRACK",
+                activeTab.equals("My Wave"), mouseX, mouseY);
 
         // Queue / search results: five clearly separated rows with full-size thumbnails.
         drawPanel(g, 574, 170, 378, 310, 14.0f,
@@ -514,22 +516,24 @@ public final class YaMuzikScreen extends Screen {
                 new Color(8, 9, 17, 112), new Color(0,0,0,0));
         drawCover(g, playing == null ? null : playing.cover(), 268, 512, 64);
         drawStrongLabel(g, fitText(playing == null ? "No track selected" : playing.title(),
-                340, Fonts.getFontRenderer9()), 346, 535, primary);
+                330, Fonts.getFontRenderer9()), 346, 533, primary);
         drawLabel(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
-                340, Fonts.getFontRenderer5()), 346, 555, secondary);
+                330, Fonts.getFontRenderer5()), 346, 554, secondary);
         long duration = playing == null ? 0L : playing.durationMs();
         long position = Math.min(duration, YaMuzikAudio.getPositionMs());
-        int seekX = 346, seekY = 570, seekW = 206;
-        g.fill(seekX, seekY, seekX + seekW, seekY + 4, new Color(255,255,255,65).getRGB());
-        if (duration > 0) g.fill(seekX, seekY,
-                seekX + (int)(seekW * (position / (double)duration)), seekY + 4, accent.getRGB());
-        drawLabel(g, formatTime(position) + " / " + formatTime(duration), 558, 575, secondary);
+        int seekX = 346, seekY = 568, seekW = 330;
+        fillRounded(g, seekX, seekY, seekW, 6, 3, new Color(255,255,255,72).getRGB());
+        int seekFill = duration > 0 ? (int)(seekW * (position / (double)duration)) : 0;
+        if (seekFill > 0) fillRounded(g, seekX, seekY, seekFill, 6, 3, accent.getRGB());
+        if (duration > 0) fillRounded(g, seekX + seekFill - 4, seekY - 3, 8, 12, 4, new Color(250,245,255,245).getRGB());
+        drawLabel(g, formatTime(position) + " / " + formatTime(duration), 684, 574, secondary);
 
         drawButton(g, 700, 516, 54, 48, "◀", false, mouseX, mouseY);
         drawButton(g, 768, 510, 82, 58, YaMuzikAudio.isPaused() ? "▶" : "Ⅱ",
                 true, mouseX, mouseY);
         drawButton(g, 864, 516, 54, 48, "▶", false, mouseX, mouseY);
-        drawLabel(g, status, 700, 584, secondary);
+        if (status != null && !status.isBlank() && !status.toLowerCase(java.util.Locale.ROOT).contains("now playing"))
+            drawLabel(g, fitText(status, 250, Fonts.getFontRenderer5()), 700, 584, secondary);
 
         g.pose().popMatrix();
         renderContext = null;
@@ -594,11 +598,11 @@ public final class YaMuzikScreen extends Screen {
         }
         if (inside(mx, my, 52, 214, 156, 42)) { loadWave(); return true; }
         if (inside(mx, my, 52, 264, 156, 42)) { loadLikes(); return true; }
-        if (inside(mx, my, 278, 458, 126, 34)) { toggleLikeCurrent(); return true; }
-        if (inside(mx, my, 414, 458, 126, 34)) { startWaveForCurrent(); return true; }
-        if (inside(mx, my, 60, 385, 137, 34)) {
-            int segment = Math.max(0, Math.min(4, (mx - 60) / 28));
-            YaMuzikAudio.setVolume((segment + 1) / 5.0f);
+        if (inside(mx, my, 270, 438, 126, 32)) { toggleLikeCurrent(); return true; }
+        if (inside(mx, my, 408, 438, 126, 32)) { startWaveForCurrent(); return true; }
+        if (inside(mx, my, 60, 386, 138, 22)) {
+            float volume = Math.max(0.0f, Math.min(1.0f, (mx - 60) / 138.0f));
+            YaMuzikAudio.setVolume(volume);
             return true;
         }
         if (inside(mx, my, 600, 111, 84, 36)) { search(); return true; }
@@ -608,10 +612,10 @@ public final class YaMuzikScreen extends Screen {
             if (row >= 0 && row < visibleRows && listOffset + row < tracks.size()) play(listOffset + row);
             return true;
         }
-        if (inside(mx, my, 346, 566, 206, 12)) {
+        if (inside(mx, my, 346, 562, 330, 18)) {
             YandexMusicClient.Track playing = YaMuzikState.getCurrent();
             if (playing != null && playing.durationMs() > 0) {
-                double fraction = Math.max(0.0, Math.min(1.0, (mx - 346) / 206.0));
+                double fraction = Math.max(0.0, Math.min(1.0, (mx - 346) / 330.0));
                 YaMuzikAudio.seekTo((long)(playing.durationMs() * fraction));
             }
             return true;
