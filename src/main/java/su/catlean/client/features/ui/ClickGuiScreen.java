@@ -60,7 +60,7 @@ public final class ClickGuiScreen extends Screen {
    private static ModuleComponent selectedModule;
 
    private ClickGuiScreen() {
-      super(Component.nullToEmpty("catlean-interface"));
+      super(Component.nullToEmpty("LOVEGIRLS BETA"));
    }
 
    public final boolean isFlag() { return flag; }
@@ -113,25 +113,25 @@ public final class ClickGuiScreen extends Screen {
    private void renderModernInterface(GuiGraphicsExtractor context) {
       float sw = this.width;
       float sh = this.height;
-      float x = Math.max(10.0F, sw * 0.045F);
-      float y = Math.max(10.0F, sh * 0.055F);
-      float w = sw - x * 2.0F;
-      float h = sh - y * 2.0F;
+      // Compact centered workspace: never cover the whole game viewport.
+      float w = Math.min(900.0F, Math.max(300.0F, sw - 28.0F));
+      float h = Math.min(590.0F, Math.max(260.0F, sh - 28.0F));
+      float x = (sw - w) / 2.0F;
+      float y = (sh - h) / 2.0F;
       float top = 48.0F;
-      float side = Math.max(92.0F, Math.min(124.0F, w * 0.17F));
-      float listWidth = Math.max(176.0F, Math.min(230.0F, w * 0.29F));
+      float side = Math.min(116.0F, Math.max(72.0F, w * 0.16F));
+      float listWidth = Math.min(224.0F, Math.max(132.0F, w * 0.29F));
       float mainX = x + side;
       float listX = mainX;
       float detailX = listX + listWidth;
       float detailWidth = w - side - listWidth;
 
-      this.quad(context, 0, 0, sw, sh, new Color(5, 7, 14, 238), new Color(5, 7, 14, 238), 0);
       this.quad(context, x, y, w, h, new Color(13, 16, 27, 250), new Color(44, 49, 68, 210), 11);
       this.quad(context, x, y, w, top, new Color(18, 21, 34, 255), new Color(18, 21, 34, 255), 10);
       this.quad(context, x + side, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
       this.quad(context, detailX, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
 
-      Fonts.getFontRenderer9().render(context, "CATLEAN", x + 17, y + 17, new Color(245, 242, 255));
+      Fonts.getFontRenderer9().render(context, "LOVEGIRLS BETA", x + 17, y + 17, new Color(245, 242, 255));
       Fonts.getFontRenderer10().render(context, "Modules", x + side + 17, y + 17, new Color(244, 242, 250));
       float searchW = Math.min(190.0F, Math.max(112.0F, w * 0.25F));
       float searchX = x + w - searchW - 14.0F;
@@ -288,12 +288,13 @@ public final class ClickGuiScreen extends Screen {
          popupWindow.applyEntrySet((int)mx, (int)my, button);
          return false;
       }
-      float x = Math.max(10.0F, this.width * 0.045F);
-      float y = Math.max(10.0F, this.height * 0.055F);
-      float w = this.width - x * 2;
-      float top = 48;
-      float side = Math.max(92.0F, Math.min(124.0F, w * 0.17F));
-      float listWidth = Math.max(176.0F, Math.min(230.0F, w * 0.29F));
+      float w = Math.min(900.0F, Math.max(300.0F, this.width - 28.0F));
+      float h = Math.min(590.0F, Math.max(260.0F, this.height - 28.0F));
+      float x = (this.width - w) / 2.0F;
+      float y = (this.height - h) / 2.0F;
+      float top = 48.0F;
+      float side = Math.min(116.0F, Math.max(72.0F, w * 0.16F));
+      float listWidth = Math.min(224.0F, Math.max(132.0F, w * 0.29F));
       float listX = x + side;
       float detailX = listX + listWidth;
       float searchW = Math.min(190.0F, Math.max(112.0F, w * 0.25F));
@@ -397,8 +398,12 @@ public final class ClickGuiScreen extends Screen {
    }
 
    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-      float left = this.width * 0.045F + Math.max(92.0F, Math.min(124.0F, (this.width - this.width * 0.09F) * 0.17F));
-      float listRight = left + Math.max(176.0F, Math.min(230.0F, (this.width - this.width * 0.09F) * 0.29F));
+      float panelWidth = Math.min(900.0F, Math.max(300.0F, this.width - 28.0F));
+      float panelX = (this.width - panelWidth) / 2.0F;
+      float side = Math.min(116.0F, Math.max(72.0F, panelWidth * 0.16F));
+      float listWidth = Math.min(224.0F, Math.max(132.0F, panelWidth * 0.29F));
+      float left = panelX + side;
+      float listRight = left + listWidth;
       if (x >= left && x < listRight) moduleScroll = Math.max(0, moduleScroll - (float)vertical * 28.0F);
       else if (x >= listRight) settingsScroll = Math.max(0, settingsScroll - (float)vertical * 24.0F);
       return false;
