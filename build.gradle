@@ -50,6 +50,10 @@ dependencies {
     include 'com.googlecode.soundlibs:jlayer:1.0.1.4'
     include 'com.googlecode.soundlibs:tritonus-share:0.3.7.4'
 
+    // Pure-Java WebP decoder; no JNI/native binaries, compatible with Android JVM.
+    implementation 'org.glavo:webp:0.2.0'
+    include 'org.glavo:webp:0.2.0'
+
     // kotlin stdlib, kotlinx-serialization, jsvg, netty-socks, media-player-info: bundled by the original jar
     implementation files(filteredBundledLibsFile)
     compileOnly 'com.viaversion:viaversion-common:5.5.1'
