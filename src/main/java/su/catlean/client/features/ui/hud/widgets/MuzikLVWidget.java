@@ -4,13 +4,11 @@ import java.awt.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
-import su.catlean.api.event.events.client.InputEvent;
 import su.catlean.client.features.ui.hud.Widget;
 import su.catlean.client.render.RemoteTextureCache;
 import su.catlean.client.render.BoxPass;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ThemeManager;
-import su.catlean.client.services.WidgetManager;
 import su.catlean.utils.render.Render2D;
 import su.catlean.utils.render.Identifiers;
 import dev.dimatv703.zizaclient.addon.YaMuzikAudio;
@@ -155,20 +153,6 @@ public final class MuzikLVWidget extends Widget {
         }
 
         updateAmount(width, height);
-    }
-
-    @Override
-    public void onInput$Action(int key, InputEvent.Action action) {
-        if (key == 0 && action == InputEvent.Action.Press
-                && YaMuzikState.getCurrent() != null
-                && WidgetManager.INSTANCE.getAmount() >= getAmount3() + 157.0F
-                && WidgetManager.INSTANCE.getAmount() <= getAmount3() + 181.0F
-                && WidgetManager.INSTANCE.getAmount2() >= getAmount4() + 20.0F
-                && WidgetManager.INSTANCE.getAmount2() <= getAmount4() + 49.0F) {
-            YaMuzikAudio.togglePause();
-            return;
-        }
-        super.onInput$Action(key, action);
     }
 
     private static String fitToWidth(String value, su.catlean.client.render.font.FontRenderer font,
