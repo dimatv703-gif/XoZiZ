@@ -567,11 +567,11 @@ public final class YaMuzikScreen extends Screen {
         }
         int pageCount = Math.max(1, (tracks.size() + visibleRows - 1) / visibleRows);
         int page = listOffset / visibleRows + 1;
-        drawButton(g, 704, 444, 36, 24, "‹", false, mouseX, mouseY);
+        drawButton(g, 698, 432, 44, 30, "‹", false, mouseX, mouseY);
         String pageLabel = page + " / " + pageCount;
         FontRenderer pageFont = Fonts.getFontRenderer9();
-        drawStrongLabel(g, pageLabel, 763 - pageFont.computeAmount(pageLabel) / 2.0f, 462, primary);
-        drawButton(g, 786, 444, 36, 24, "›", false, mouseX, mouseY);
+        drawStrongLabel(g, pageLabel, 763 - pageFont.computeAmount(pageLabel) / 2.0f, 450, primary);
+        drawButton(g, 784, 432, 44, 30, "›", false, mouseX, mouseY);
 
         // Full-width transport dock, detached from the content cards.
         drawPanel(g, 252, 496, 700, 96, 14.0f,
@@ -592,9 +592,10 @@ public final class YaMuzikScreen extends Screen {
         drawMainTitle(g, formatTime(duration), seekX + seekW - Fonts.getFontRenderer9().computeAmount(formatTime(duration)), 576, primary);
 
         drawButton(g, 700, 516, 54, 48, "◀", false, mouseX, mouseY);
-        drawButton(g, 768, 510, 82, 58, YaMuzikAudio.isPaused() ? "▶" : "Ⅱ",
+        drawButton(g, 763, 508, 92, 62, YaMuzikAudio.isPaused() ? "PLAY" : "PAUSE",
                 true, mouseX, mouseY);
         drawButton(g, 864, 516, 54, 48, "▶", false, mouseX, mouseY);
+        drawButton(g, 52, 530, 156, 42, "■   STOP", false, mouseX, mouseY);
 
         g.pose().popMatrix();
         renderContext = null;
@@ -666,8 +667,8 @@ public final class YaMuzikScreen extends Screen {
             setVolumeFromMouse(mx);
             return true;
         }
-        if (inside(mx, my, 704, 444, 36, 24)) { changePage(-1); return true; }
-        if (inside(mx, my, 786, 444, 36, 24)) { changePage(1); return true; }
+        if (inside(mx, my, 698, 432, 44, 30)) { changePage(-1); return true; }
+        if (inside(mx, my, 784, 432, 44, 30)) { changePage(1); return true; }
         if (inside(mx, my, 600, 111, 84, 36)) { search(); return true; }
         if (inside(mx, my, 252, 104, 440, 50)) { searchFocused = true; return true; }
         if (inside(mx, my, 584, 210, 358, 232)) {
@@ -683,8 +684,15 @@ public final class YaMuzikScreen extends Screen {
             }
             return true;
         }
+        if (inside(mx, my, 52, 530, 156, 42)) {
+            YaMuzikAudio.stop();
+            YaMuzikState.clear();
+            currentTrack = -1;
+            status = "Playback stopped";
+            return true;
+        }
         if (inside(mx, my, 700, 516, 54, 48)) { previous(); return true; }
-        if (inside(mx, my, 768, 510, 82, 58)) { togglePause(); return true; }
+        if (inside(mx, my, 763, 508, 92, 62)) { togglePause(); return true; }
         if (inside(mx, my, 864, 516, 54, 48)) { next(); return true; }
         return super.mouseClicked(click, doubleClick);
     }
