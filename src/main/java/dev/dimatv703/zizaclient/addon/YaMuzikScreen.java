@@ -402,6 +402,25 @@ public final class YaMuzikScreen extends Screen {
                 activeTab.equals("My Wave"), mouseX, mouseY);
         drawButton(g, x + 22, y + 182, 156, 31, "♡  LIKED",
                 activeTab.equals("Liked"), mouseX, mouseY);
+        drawLabel(g, "OUTPUT LEVEL", x + 24, y + 250, muted);
+        drawLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", x + 143, y + 250,
+                ThemeManager.INSTANCE.getColor2());
+        int volumeX = x + 24, volumeY = y + 264, volumeW = 148;
+        g.fill(volumeX, volumeY, volumeX + volumeW, volumeY + 4,
+                toned(ThemeManager.INSTANCE.getColor8(), 145).getRGB());
+        g.fill(volumeX, volumeY, volumeX + Math.round(volumeW * YaMuzikAudio.getVolume()), volumeY + 4,
+                ThemeManager.INSTANCE.getColor2().getRGB());
+        int knobX = volumeX + Math.round(volumeW * YaMuzikAudio.getVolume());
+        fillRounded(g, knobX - 4, volumeY - 3, 8, 10, 4, Color.WHITE.getRGB());
+        long visualTime = System.currentTimeMillis();
+        for (int bar = 0; bar < 18; bar++) {
+            double phase = visualTime / 170.0 + bar * 0.72;
+            int barHeight = YaMuzikAudio.isPlaying() && !YaMuzikAudio.isPaused()
+                    ? 3 + (int)(Math.abs(Math.sin(phase) * Math.cos(phase * 0.37)) * 13) : 3;
+            int bx = x + 25 + bar * 8;
+            fillRounded(g, bx, y + 291 - barHeight, 4, barHeight, 2,
+                    toned(ThemeManager.INSTANCE.getColor2(), 190).getRGB());
+        }
 
         drawLabel(g, "LIBRARY / STREAM", x + 216, y + 27, muted);
         drawMainTitle(g, activeTab.toUpperCase(), x + 216, y + 49, text);
@@ -538,6 +557,11 @@ public final class YaMuzikScreen extends Screen {
         if (inside(mx, my, x + 22, tabY, 156, 31)) { activeTab = "Search"; status = "Enter a query and press Search"; return true; }
         if (inside(mx, my, x + 22, tabY + 39, 156, 31)) { loadWave(); return true; }
         if (inside(mx, my, x + 22, tabY + 78, 156, 31)) { loadLikes(); return true; }
+        if (inside(mx, my, x + 20, y + 256, 156, 18)) {
+            float volume = Math.max(0.0f, Math.min(1.0f, (mx - (x + 24)) / 148.0f));
+            YaMuzikAudio.setVolume(volume);
+            return true;
+        }
         // Handle the action button before the enclosing input field.
         if (inside(mx, my, x + w - 102, searchY + 2, 82, 32)) { search(); return true; }
         if (inside(mx, my, x + 198, searchY, w - 210, 36)) { searchFocused = true; return true; }
