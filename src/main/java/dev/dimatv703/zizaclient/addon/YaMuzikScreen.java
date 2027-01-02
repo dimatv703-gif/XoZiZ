@@ -403,6 +403,15 @@ public final class YaMuzikScreen extends Screen {
         Fonts.getFontRenderer9().render(g, value, x, y, color);
     }
 
+    private void drawScaledText(GuiGraphicsExtractor g, String value, float x, float y,
+                                Color color, float scale, FontRenderer font) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(scale);
+        font.render(g, value, 0.0f, 0.0f, color);
+        g.pose().popMatrix();
+    }
+
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
                             String label, boolean active, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
@@ -517,10 +526,10 @@ public final class YaMuzikScreen extends Screen {
         YandexMusicClient.Track featured = playing;
         if (featured == null && !tracks.isEmpty()) featured = tracks.get(Math.max(0, Math.min(currentTrack, tracks.size()-1)));
         drawCover(g, featured == null ? null : featured.cover(), 308, 188, 188);
-        drawMainTitle(g, fitText(featured == null ? "Choose your soundtrack" : featured.title(),
-                264, Fonts.getFontRenderer9()), 270, 394, primary);
-        drawStrongLabel(g, fitText(featured == null ? "Your music, your atmosphere" : featured.artists(),
-                264, Fonts.getFontRenderer9()), 270, 423, secondary);
+        drawScaledText(g, fitText(featured == null ? "Choose your soundtrack" : featured.title(),
+                190, Fonts.getFontRenderer9()), 270, 386, primary, 1.38f, Fonts.getFontRenderer9());
+        drawScaledText(g, fitText(featured == null ? "Your music, your atmosphere" : featured.artists(),
+                205, Fonts.getFontRenderer9()), 270, 415, secondary, 1.28f, Fonts.getFontRenderer9());
         boolean featuredLiked = featured != null && likedTrackIds.contains(featured.trackId());
         drawButton(g, 270, 438, 126, 32, featuredLiked ? "♥  LIKED" : "♡  LIKE",
                 featuredLiked, mouseX, mouseY);
@@ -553,18 +562,20 @@ public final class YaMuzikScreen extends Screen {
         }
         int pageCount = Math.max(1, (tracks.size() + visibleRows - 1) / visibleRows);
         int page = listOffset / visibleRows + 1;
-        drawButton(g, 816, 457, 34, 20, "‹", false, mouseX, mouseY);
-        drawStrongLabel(g, page + " / " + pageCount, 858, 472, primary);
-        drawButton(g, 906, 457, 34, 20, "›", false, mouseX, mouseY);
+        drawButton(g, 704, 457, 36, 22, "‹", false, mouseX, mouseY);
+        String pageLabel = page + " / " + pageCount;
+        FontRenderer pageFont = Fonts.getFontRenderer9();
+        drawStrongLabel(g, pageLabel, 763 - pageFont.computeAmount(pageLabel) / 2.0f, 473, primary);
+        drawButton(g, 786, 457, 36, 22, "›", false, mouseX, mouseY);
 
         // Full-width transport dock, detached from the content cards.
         drawPanel(g, 252, 496, 700, 96, 14.0f,
                 new Color(8, 9, 17, 112), new Color(0,0,0,0));
         drawCover(g, playing == null ? null : playing.cover(), 268, 512, 64);
-        drawMainTitle(g, fitText(playing == null ? "No track selected" : playing.title(),
-                330, Fonts.getFontRenderer9()), 346, 510, primary);
-        drawMainTitle(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
-                330, Fonts.getFontRenderer9()), 346, 535, secondary);
+        drawScaledText(g, fitText(playing == null ? "No track selected" : playing.title(),
+                235, Fonts.getFontRenderer9()), 346, 501, primary, 1.38f, Fonts.getFontRenderer9());
+        drawScaledText(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
+                255, Fonts.getFontRenderer9()), 346, 528, secondary, 1.28f, Fonts.getFontRenderer9());
         long duration = playing == null ? 0L : playing.durationMs();
         long position = Math.min(duration, YaMuzikAudio.getPositionMs());
         int seekX = 346, seekY = 552, seekW = 330;
@@ -650,8 +661,8 @@ public final class YaMuzikScreen extends Screen {
             setVolumeFromMouse(mx);
             return true;
         }
-        if (inside(mx, my, 816, 457, 34, 20)) { changePage(-1); return true; }
-        if (inside(mx, my, 906, 457, 34, 20)) { changePage(1); return true; }
+        if (inside(mx, my, 704, 457, 36, 22)) { changePage(-1); return true; }
+        if (inside(mx, my, 786, 457, 36, 22)) { changePage(1); return true; }
         if (inside(mx, my, 600, 111, 84, 36)) { search(); return true; }
         if (inside(mx, my, 252, 104, 440, 50)) { searchFocused = true; return true; }
         if (inside(mx, my, 584, 212, 358, 250)) {
