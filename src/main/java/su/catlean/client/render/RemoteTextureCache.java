@@ -97,8 +97,7 @@ public final class RemoteTextureCache {
                               for (int y = 0; y < height; y++) {
                                  for (int x = 0; x < width; x++) {
                                     int argb = pixels[y * width + x];
-                                    int abgr = (argb & 0xFF00FF00) | ((argb & 0x00FF0000) >>> 16) | ((argb & 0x000000FF) << 16);
-                                    read.setPixelRGBA(x, y, abgr);
+                                    read.setPixel(x, y, argb);
                                  }
                               }
                               System.out.println("[MuzikLV] WebP decoded: " + width + "x" + height);
