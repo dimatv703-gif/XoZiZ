@@ -1,4 +1,3 @@
-// deobf by pusia
 package su.catlean.client.features.ui;
 
 import java.awt.Color;
@@ -23,8 +22,8 @@ import su.catlean.client.features.modules.PromoModule;
 import su.catlean.client.features.modules.misc.ClientInterface;
 import su.catlean.client.features.ui.clickgui.CategoryWindow;
 import su.catlean.client.features.ui.clickgui.ModuleComponent;
-import su.catlean.client.features.ui.clickgui.SearchBar;
 import su.catlean.client.features.ui.clickgui.popup.PopupWindow;
+import su.catlean.client.features.ui.clickgui.settings.SettingComponent;
 import su.catlean.client.render.TexturedQuadPass;
 import su.catlean.client.render.font.Fonts;
 import su.catlean.client.services.ModuleManager;
@@ -53,62 +52,46 @@ public final class ClickGuiScreen extends Screen {
    private static boolean flag3;
    private static int value;
    private static int value2;
+   private static int selectedCategory;
+   private static float moduleScroll;
+   private static float settingsScroll;
+   private static String searchText = "";
+   private static boolean searchFocused;
+   private static ModuleComponent selectedModule;
 
    private ClickGuiScreen() {
       super(Component.nullToEmpty("catlean-interface"));
    }
 
-   public final boolean isFlag() {
-      return flag;
-   }
-
-   public final void setFlag(boolean flag) {
-      ClickGuiScreen.flag = flag;
-   }
-
+   public final boolean isFlag() { return flag; }
+   public final void setFlag(boolean flag) { ClickGuiScreen.flag = flag; }
    @Nullable
-   public final PopupWindow getPopupWindow() {
-      return popupWindow;
-   }
+   public final PopupWindow getPopupWindow() { return popupWindow; }
+   public final void setPopupWindow(PopupWindow popupWindow) { ClickGuiScreen.popupWindow = popupWindow; }
 
-   public final void setPopupWindow(PopupWindow popupWindow) {
-      ClickGuiScreen.popupWindow = popupWindow;
-   }
-
-   public void extractRenderState(GuiGraphicsExtractor context, int value, int value2, float amount) {
-      ClickGuiScreen.value = value;
-      ClickGuiScreen.value2 = value2;
+   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+      value = mouseX;
+      value2 = mouseY;
    }
 
    public final void render(GuiGraphicsExtractor context) {
       if (ClientInterface.INSTANCE.getHellHitPromo()) {
-         for (Object items3Item : OnlineUsersService.INSTANCE.getItems3()) {
-            PromoModule promoModule = (PromoModule)items3Item;
-
-            for (Object item : items) {
-               CategoryWindow categoryWindow = (CategoryWindow)item;
-               categoryWindow.applyContains(promoModule);
-            }
+         for (Object object : OnlineUsersService.INSTANCE.getItems3()) {
+            PromoModule promo = (PromoModule)object;
+            for (Object windowObject : items) ((CategoryWindow)windowObject).applyContains(promo);
          }
       } else {
-         for (Object item2 : items) {
-            CategoryWindow categoryWindow2 = (CategoryWindow)item2;
-            categoryWindow2.applyRemoveIf();
-         }
+         for (Object object : items) ((CategoryWindow)object).applyRemoveIf();
       }
 
       if (!flag3 && !flag2) {
          animation.updateAmount(0.0F);
          flag3 = true;
       }
-
       animation.applyDoubleValue(0.1F);
       context.pose().pushMatrix();
       context.pose().translate(this.width / 2.0F, this.height / 2.0F);
-      if (flag3) {
-         context.pose().scale(1.1F - animation.getAmount());
-      }
-
+      if (flag3) context.pose().scale(1.1F - animation.getAmount());
       if (flag2) {
          animation2.applyDoubleValue(1.0F);
          context.pose().scale(1.0F + animation2.getAmount());
@@ -120,119 +103,156 @@ public final class ClickGuiScreen extends Screen {
       } else {
          animation2.updateAmount(0.0F);
       }
-
       context.pose().translate(-this.width / 2.0F, -this.height / 2.0F);
-      this.renderNeoFrame(context);
-      flag = true;
-
-      for (Object item3 : items) {
-         CategoryWindow categoryWindow3 = (CategoryWindow)item3;
-         categoryWindow3.render(context, value, value2);
-      }
-
+      this.renderModernInterface(context);
       context.pose().popMatrix();
-      SearchBar.INSTANCE.render(context, value, value2);
-      if (popupWindow != null) {
-         popupWindow.render2(context, value, value2);
-      }
-
+      if (popupWindow != null) popupWindow.render2(context, value, value2);
       Render2D.INSTANCE.setAmount(1.0F);
    }
 
-   private void renderNeoFrame(GuiGraphicsExtractor context) {
-      float screenWidth = this.width;
-      float screenHeight = this.height;
-      Color background = new Color(7, 8, 18, 238);
-      Color panel = new Color(13, 14, 29, 232);
-      Color edge = new Color(143, 55, 235, 150);
-      Color accent = new Color(181, 82, 255, 220);
+   private void renderModernInterface(GuiGraphicsExtractor context) {
+      float sw = this.width;
+      float sh = this.height;
+      float x = Math.max(10.0F, sw * 0.045F);
+      float y = Math.max(10.0F, sh * 0.055F);
+      float w = sw - x * 2.0F;
+      float h = sh - y * 2.0F;
+      float top = 48.0F;
+      float side = Math.max(92.0F, Math.min(124.0F, w * 0.17F));
+      float listWidth = Math.max(176.0F, Math.min(230.0F, w * 0.29F));
+      float mainX = x + side;
+      float listX = mainX;
+      float detailX = listX + listWidth;
+      float detailWidth = w - side - listWidth;
 
-      TexturedQuadPass.defaultImpl(context.pose(), 0.0F, 0.0F, screenWidth, screenHeight,
-            0.0F, 0.0F, 0.0F, 1.0F, background, new Color(72, 25, 125, 90),
-            0.0F, 0.0F, 0.0F, 14336, null);
-      TexturedQuadPass.defaultImpl(context.pose(), 14.0F, 25.0F, screenWidth - 28.0F, 1.0F,
-            0.0F, 0.0F, 0.0F, 1.0F, new Color(112, 52, 170, 95),
-            new Color(112, 52, 170, 95), 0.0F, 0.0F, 0.0F, 14336, null);
-      TexturedQuadPass.defaultImpl(context.pose(), 18.0F, 7.0F, 2.0F, 14.0F,
-            0.0F, 0.0F, 0.0F, 0.9F, new Color(185, 104, 255, 230),
-            new Color(185, 104, 255, 230), 0.0F, 0.0F, 0.0F, 14336, null);
+      this.quad(context, 0, 0, sw, sh, new Color(5, 7, 14, 238), new Color(5, 7, 14, 238), 0);
+      this.quad(context, x, y, w, h, new Color(13, 16, 27, 250), new Color(44, 49, 68, 210), 11);
+      this.quad(context, x, y, w, top, new Color(18, 21, 34, 255), new Color(18, 21, 34, 255), 10);
+      this.quad(context, x + side, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
+      this.quad(context, detailX, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
 
-      Fonts.getFontRenderer9().render(context, "CATLEAN", 18.0F, 8.0F,
-            new Color(248, 244, 255, 255));
-      Fonts.getFontRenderer10().render(context, "CONTROL CENTER  /  MODULE MATRIX",
-            82.0F, 12.0F, new Color(166, 159, 184, 230));
-      int enabledCount = 0;
-      for (Object moduleItem : ModuleManager.INSTANCE.getItems2()) {
-         Module module = (Module)moduleItem;
-         if (module.getEnabled()) {
-            enabledCount++;
+      Fonts.getFontRenderer9().render(context, "CATLEAN", x + 17, y + 17, new Color(245, 242, 255));
+      Fonts.getFontRenderer10().render(context, "Modules", x + side + 17, y + 17, new Color(244, 242, 250));
+      float searchW = Math.min(190.0F, Math.max(112.0F, w * 0.25F));
+      float searchX = x + w - searchW - 14.0F;
+      this.quad(context, searchX, y + 10, searchW, 28, new Color(9, 12, 22, 255),
+            searchFocused ? new Color(171, 105, 255, 220) : new Color(54, 59, 77, 220), 6);
+      Fonts.getFontRenderer10().render(context, searchText.isEmpty() ? "Search modules" : searchText,
+            searchX + 10, y + 19, searchText.isEmpty() ? new Color(126, 132, 151) : new Color(238, 233, 248));
+
+      this.quad(context, x + 1, y + top, side - 1, h - top - 1, new Color(10, 13, 23, 255), new Color(10, 13, 23, 255), 0);
+      float catY = y + top + 16;
+      for (int i = 0; i < items.size(); i++) {
+         CategoryWindow window = (CategoryWindow)items.get(i);
+         float rowY = catY + i * 36.0F;
+         boolean active = i == selectedCategory;
+         if (active) {
+            this.quad(context, x + 8, rowY - 4, side - 16, 29,
+                  new Color(91, 48, 143, 125), new Color(142, 83, 207, 100), 5);
+            this.quad(context, x + 8, rowY + 1, 2, 19, new Color(191, 124, 255), new Color(191, 124, 255), 1);
          }
+         String label = this.capitalize(window.getCategory().getId());
+         Fonts.getFontRenderer10().render(context, label, x + 19, rowY + 5,
+               active ? new Color(246, 235, 255) : new Color(151, 158, 177));
       }
-      String count = enabledCount + " ACTIVE  /  " + ModuleManager.INSTANCE.getItems2().size() + " MODULES";
-      float countWidth = Fonts.getFontRenderer5().computeAmount(count);
-      Fonts.getFontRenderer5().render(context, count, screenWidth - countWidth - 20.0F,
-            12.0F, new Color(202, 166, 255, 245));
 
-      for (Object item : items) {
-         CategoryWindow window = (CategoryWindow)item;
-         float x = window.getValue2() - 4.0F;
-         float y = window.getValue3() - 4.0F;
-         float width = window.getAmount() + 8.0F;
-         float height = Math.max(170.0F, Math.min(430.0F, screenHeight - y - 18.0F));
-         TexturedQuadPass.defaultImpl(context.pose(), x, y, width, height,
-               8.0F, 1.2F, 0.0F, 1.0F, panel, edge,
-               0.0F, 0.0F, 0.0F, 14336, null);
-         TexturedQuadPass.defaultImpl(context.pose(), x + 1.0F, y + 34.0F, 1.2F, height - 42.0F,
-               0.0F, 0.0F, 0.0F, 0.82F, accent, accent,
-               0.0F, 0.0F, 0.0F, 14336, null);
+      CategoryWindow window = this.currentWindow();
+      if (window == null) return;
+      List<ModuleComponent> visible = new ArrayList<>();
+      for (ModuleComponent component : window.getItems2()) {
+         Module module = component.getModule();
+         String haystack = (module.getText3() + " " + module.getId() + " " + module.getCategory().getId()).toLowerCase();
+         if (searchText.isEmpty() || haystack.contains(searchText.toLowerCase())) visible.add(component);
+      }
+      Fonts.getFontRenderer10().render(context, visible.size() + " available",
+            listX + 16, y + top + 14, new Color(126, 133, 153));
+      float rowTop = y + top + 38;
+      float rowHeight = 43.0F;
+      float listClipBottom = y + h - 12;
+      int visibleIndex = 0;
+      for (ModuleComponent component : visible) {
+         float rowY = rowTop + visibleIndex * rowHeight - moduleScroll;
+         component.setAmount(listX + 10);
+         component.setAmount2(rowY);
+         component.setAmount3(listWidth - 20);
+         if (rowY + rowHeight > rowTop && rowY < listClipBottom) {
+            boolean enabled = component.getModule().getEnabled();
+            this.quad(context, listX + 9, rowY, listWidth - 18, 37,
+                  enabled ? new Color(42, 30, 60, 255) : new Color(20, 24, 37, 245),
+                  enabled ? new Color(116, 72, 163, 160) : new Color(44, 50, 68, 190), 6);
+            if (enabled) this.quad(context, listX + 10, rowY + 8, 2, 21,
+                  new Color(186, 112, 255), new Color(186, 112, 255), 1);
+            Fonts.getFontRenderer10().render(context, component.getModule().getText3(),
+                  listX + 19, rowY + 9, enabled ? new Color(248, 239, 255) : new Color(212, 216, 229));
+            String sub = this.capitalize(component.getModule().getCategory().getId());
+            Fonts.getFontRenderer5().render(context, sub, listX + 19, rowY + 24, new Color(125, 132, 152));
+            float switchX = listX + listWidth - 39;
+            this.quad(context, switchX, rowY + 11, 22, 13,
+                  enabled ? new Color(145, 83, 207) : new Color(56, 63, 81), 
+                  enabled ? new Color(145, 83, 207) : new Color(56, 63, 81), 7);
+            this.quad(context, switchX + (enabled ? 11 : 2), rowY + 13, 9, 9,
+                  new Color(245, 241, 255), new Color(245, 241, 255), 5);
+         }
+         visibleIndex++;
+      }
+
+      this.quad(context, detailX + 1, y + top + 1, detailWidth - 2, h - top - 2,
+            new Color(15, 18, 30, 255), new Color(15, 18, 30, 255), 0);
+      if (selectedModule == null || selectedModule.getModule() == null) {
+         Fonts.getFontRenderer10().render(context, "Select a module", detailX + 18, y + top + 24,
+               new Color(205, 209, 224));
+         Fonts.getFontRenderer5().render(context, "Its settings will appear here", detailX + 18, y + top + 43,
+               new Color(120, 128, 149));
+      } else {
+         Module module = selectedModule.getModule();
+         Fonts.getFontRenderer9().render(context, module.getText3(), detailX + 18, y + top + 22,
+               new Color(246, 241, 255));
+         Fonts.getFontRenderer5().render(context, this.capitalize(module.getCategory().getId()),
+               detailX + 18, y + top + 39, new Color(145, 151, 172));
+         this.quad(context, detailX + 16, y + top + 52, detailWidth - 32, 1,
+               new Color(48, 54, 73), new Color(48, 54, 73), 0);
+         float settingY = y + top + 65 - settingsScroll;
+         for (Object object : selectedModule.getItems()) {
+            SettingComponent setting = (SettingComponent)object;
+            setting.setAmount2(detailX + 16);
+            setting.setAmount3(settingY);
+            if (settingY + Math.max(18, setting.getAmount6()) > y + top + 60 && settingY < y + h - 8) {
+               setting.render(context, value, value2, 1.0F);
+            }
+            settingY += Math.max(22.0F, setting.getAmount6() + 8.0F);
+         }
       }
    }
 
-   public void tick() {
-      super.tick();
-      if (popupWindow == null) {
-         if (InputUtil.checkContains(263)) {
-            for (Object item : items) {
-               CategoryWindow categoryWindow = (CategoryWindow)item;
-               categoryWindow.setValue4(categoryWindow.getValue4() - 10);
-            }
-         }
-
-         if (InputUtil.checkContains(262)) {
-            for (Object item2 : items) {
-               CategoryWindow categoryWindow2 = (CategoryWindow)item2;
-               categoryWindow2.setValue4(categoryWindow2.getValue4() + 10);
-            }
-         }
-
-         if (InputUtil.checkContains(265)) {
-            for (Object item3 : items) {
-               CategoryWindow categoryWindow3 = (CategoryWindow)item3;
-               categoryWindow3.setValue5(categoryWindow3.getValue5() - 10);
-            }
-         }
-
-         if (InputUtil.checkContains(264)) {
-            for (Object item4 : items) {
-               CategoryWindow categoryWindow4 = (CategoryWindow)item4;
-               categoryWindow4.setValue5(categoryWindow4.getValue5() + 10);
-            }
-         }
-      }
+   private void quad(GuiGraphicsExtractor context, float x, float y, float w, float h, Color fill, Color outline, float radius) {
+      TexturedQuadPass.defaultImpl(context.pose(), x, y, w, h, radius, 0.0F, 0.0F, 1.0F,
+            fill, outline, 0.0F, 0.0F, 0.0F, 14336, null);
    }
+
+   private String capitalize(String text) {
+      if (text == null || text.isEmpty()) return "";
+      return Character.toUpperCase(text.charAt(0)) + text.substring(1).replace('-', ' ');
+   }
+
+   @Nullable
+   private CategoryWindow currentWindow() {
+      if (items.isEmpty()) return null;
+      selectedCategory = Math.max(0, Math.min(selectedCategory, items.size() - 1));
+      return (CategoryWindow)items.get(selectedCategory);
+   }
+
+   public void tick() { super.tick(); }
 
    private final void applyContains(SubCategory subCategory) {
-      for (Object item : items) {
-         CategoryWindow categoryWindow = (CategoryWindow)item;
-         if (categoryWindow.getCategory().getSubCategories().contains(subCategory)) {
-            for (Object item2 : categoryWindow.getItems()) {
-               Selector selector = (Selector)item2;
+      for (Object object : items) {
+         CategoryWindow window = (CategoryWindow)object;
+         if (window.getCategory().getSubCategories().contains(subCategory)) {
+            for (Object selectorObject : window.getItems()) {
+               Selector selector = (Selector)selectorObject;
                if (Intrinsics.areEqual(selector.getSubCategory(), subCategory)) {
-                  categoryWindow.setModuleComponent(null);
+                  window.setModuleComponent(null);
                   SoundManager.INSTANCE.getSound5().applyExecuteIfPossible();
-                  if (!Intrinsics.areEqual(categoryWindow.getSelector().getSubCategory(), subCategory)) {
-                     categoryWindow.updateSelector(selector);
-                  }
+                  if (!Intrinsics.areEqual(window.getSelector().getSubCategory(), subCategory)) window.updateSelector(selector);
                }
             }
          }
@@ -240,13 +260,14 @@ public final class ClickGuiScreen extends Screen {
    }
 
    public final void updateModule(Module module) {
-      for (Object item : items) {
-         CategoryWindow categoryWindow = (CategoryWindow)item;
-
-         for (Object items2Item : categoryWindow.getItems2()) {
-            ModuleComponent moduleComponent = (ModuleComponent)items2Item;
-            if (Intrinsics.areEqual(moduleComponent.getModule(), module)) {
-               categoryWindow.setModuleComponent(moduleComponent);
+      for (Object object : items) {
+         CategoryWindow window = (CategoryWindow)object;
+         for (Object componentObject : window.getItems2()) {
+            ModuleComponent component = (ModuleComponent)componentObject;
+            if (Intrinsics.areEqual(component.getModule(), module)) {
+               window.setModuleComponent(component);
+               selectedModule = component;
+               selectedCategory = items.indexOf(window);
             }
          }
       }
@@ -254,148 +275,147 @@ public final class ClickGuiScreen extends Screen {
 
    public final void applyExecute(Module module) {
       this.applyContains(module.getCategory());
-      ThreadManager instance = ThreadManager.INSTANCE;
-      short shortValue = 300;
-      instance.getExecutorService().execute(new ClickGuiScreen.OpenTask(shortValue, module));
+      ThreadManager.INSTANCE.getExecutorService().execute(new OpenTask(300, module));
    }
 
-   public boolean isPauseScreen() {
+   public boolean isPauseScreen() { return false; }
+
+   public boolean mouseClicked(MouseButtonEvent click, boolean unused) {
+      double mx = click.x();
+      double my = click.y();
+      int button = click.button();
+      if (popupWindow != null) {
+         popupWindow.applyEntrySet((int)mx, (int)my, button);
+         return false;
+      }
+      float x = Math.max(10.0F, this.width * 0.045F);
+      float y = Math.max(10.0F, this.height * 0.055F);
+      float w = this.width - x * 2;
+      float top = 48;
+      float side = Math.max(92.0F, Math.min(124.0F, w * 0.17F));
+      float listWidth = Math.max(176.0F, Math.min(230.0F, w * 0.29F));
+      float listX = x + side;
+      float detailX = listX + listWidth;
+      float searchW = Math.min(190.0F, Math.max(112.0F, w * 0.25F));
+      float searchX = x + w - searchW - 14.0F;
+      searchFocused = mx >= searchX && mx <= searchX + searchW && my >= y + 10 && my <= y + 38;
+      if (searchFocused) return false;
+      if (mx >= x && mx <= x + side && my >= y + top + 8) {
+         int index = (int)((my - (y + top + 12)) / 36.0);
+         if (index >= 0 && index < items.size()) {
+            selectedCategory = index;
+            selectedModule = null;
+            CategoryWindow next = this.currentWindow();
+            if (next != null) next.setModuleComponent(null);
+            moduleScroll = 0;
+            settingsScroll = 0;
+         }
+         return false;
+      }
+      CategoryWindow window = this.currentWindow();
+      if (window == null) return false;
+      if (mx >= listX && mx < detailX) {
+         List<ModuleComponent> visible = new ArrayList<>();
+         for (ModuleComponent component : window.getItems2()) {
+            String haystack = (component.getModule().getText3() + " " + component.getModule().getId() + " " + component.getModule().getCategory().getId()).toLowerCase();
+            if (searchText.isEmpty() || haystack.contains(searchText.toLowerCase())) visible.add(component);
+         }
+         float rowTop = y + top + 38;
+         int index = (int)((my - rowTop + moduleScroll) / 43.0F);
+         if (index >= 0 && index < visible.size()) {
+            ModuleComponent component = visible.get(index);
+            float rowY = rowTop + index * 43.0F - moduleScroll;
+            component.setAmount(listX + 10);
+            component.setAmount2(rowY);
+            component.setAmount3(listWidth - 20);
+            component.applyIsEmpty(mx, my, button);
+            if (button == 1 && !component.getItems().isEmpty()) {
+               selectedModule = component;
+               window.setModuleComponent(component);
+               settingsScroll = 0;
+            } else if (button == 0 && component.getItems().isEmpty()) {
+               selectedModule = null;
+               window.setModuleComponent(null);
+            }
+         }
+         return false;
+      }
+      if (mx >= detailX) {
+         if (selectedModule != null) window.applyBooleanValue(mx, my, button);
+         return false;
+      }
       return false;
    }
 
-   public boolean mouseClicked(MouseButtonEvent click, boolean flag) {
-      double value3 = click.x();
-      double value4 = click.y();
-      int button = click.button();
-      if (popupWindow != null) {
-         popupWindow.applyEntrySet((int)value3, (int)value4, button);
-         return false;
-      } else {
-         if (!SearchBar.INSTANCE.checkGetGuiScaledWidth(value3, value4, button)) {
-            for (Object item : items) {
-               CategoryWindow categoryWindow = (CategoryWindow)item;
-               categoryWindow.applyBooleanValue(value3, value4, button);
-            }
-         }
-
-         return super.mouseClicked(click, flag);
-      }
-   }
-
    public boolean mouseReleased(MouseButtonEvent click) {
-      double value3 = click.x();
-      double value4 = click.y();
-      int button = click.button();
-
-      for (Object item : items) {
-         CategoryWindow categoryWindow = (CategoryWindow)item;
-         categoryWindow.updateAmount(value3, value4, button);
-      }
-
-      SearchBar.INSTANCE.updateAmount(value3, value4, button);
+      CategoryWindow window = this.currentWindow();
+      if (window != null && selectedModule != null) window.updateAmount(click.x(), click.y(), click.button());
       return super.mouseReleased(click);
    }
 
    public boolean keyPressed(KeyEvent input) {
       int key = input.key();
-      int scancode = input.scancode();
-      int modifiers = input.modifiers();
       if (popupWindow != null) {
          popupWindow.updateValue(key);
          return false;
-      } else {
-         for (Object item : items) {
-            CategoryWindow categoryWindow = (CategoryWindow)item;
-            categoryWindow.updateValue(key);
-         }
-
-         SearchBar.INSTANCE.updateValue(key, scancode, modifiers);
-         return super.keyPressed(input);
       }
+      if (searchFocused) {
+         if (key == 256) searchFocused = false;
+         else if (key == 259 && !searchText.isEmpty()) searchText = searchText.substring(0, searchText.length() - 1);
+         else if (key == 261) searchText = "";
+         moduleScroll = 0;
+         return false;
+      }
+      CategoryWindow window = this.currentWindow();
+      if (window != null && selectedModule != null) {
+         window.updateValue(key);
+         return false;
+      }
+      if (key == 256) {
+         this.onClose();
+         return false;
+      }
+      return super.keyPressed(input);
    }
 
    public boolean charTyped(CharacterEvent input) {
-      Character firstOrNull = ArraysKt.firstOrNull(input.codepointAsString().toCharArray());
-      if (firstOrNull == null) {
-         return super.charTyped(input);
-      } else {
-         char ch = firstOrNull;
-         if (popupWindow != null) {
-            popupWindow.updateSymbol(ch);
-            return super.charTyped(input);
-         } else {
-            for (Object item : items) {
-               CategoryWindow categoryWindow = (CategoryWindow)item;
-               categoryWindow.updateSymbol(ch);
-            }
-
-            SearchBar.INSTANCE.applyLength(ch);
-            return super.charTyped(input);
-         }
+      Character ch = ArraysKt.firstOrNull(input.codepointAsString().toCharArray());
+      if (ch == null) return super.charTyped(input);
+      if (searchFocused && searchText.length() < 32) {
+         searchText += ch;
+         moduleScroll = 0;
+         return false;
       }
+      CategoryWindow window = this.currentWindow();
+      if (window != null && selectedModule != null) window.updateSymbol(ch);
+      return false;
    }
 
-   public boolean mouseScrolled(double amount, double amount2, double amount3, double amount4) {
-      if (popupWindow != null) {
-         popupWindow.updateAmount(amount, amount2, amount4);
-         return super.mouseScrolled(amount, amount2, amount3, amount4);
-      } else if (SearchBar.INSTANCE.testAmount(amount, amount2, amount4)) {
-         return super.mouseScrolled(amount, amount2, amount3, amount4);
-      } else {
-         boolean flag4 = false;
-
-         for (Object item : items) {
-            CategoryWindow categoryWindow = (CategoryWindow)item;
-            if (categoryWindow.testAmount(amount, amount2, amount4, amount3)) {
-               flag4 = true;
-            }
-         }
-
-         if (!flag4) {
-            for (Object item2 : items) {
-               CategoryWindow categoryWindow2 = (CategoryWindow)item2;
-               categoryWindow2.updateAmount(amount4, amount3);
-            }
-         }
-
-         return super.mouseScrolled(amount, amount2, amount3, amount4);
-      }
+   public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+      float left = this.width * 0.045F + Math.max(92.0F, Math.min(124.0F, (this.width - this.width * 0.09F) * 0.17F));
+      float listRight = left + Math.max(176.0F, Math.min(230.0F, (this.width - this.width * 0.09F) * 0.29F));
+      if (x >= left && x < listRight) moduleScroll = Math.max(0, moduleScroll - (float)vertical * 28.0F);
+      else if (x >= listRight) settingsScroll = Math.max(0, settingsScroll - (float)vertical * 24.0F);
+      return false;
    }
 
    public void onClose() {
-      for (Object item : items) {
-         CategoryWindow categoryWindow = (CategoryWindow)item;
-         categoryWindow.update();
-      }
-
+      for (Object object : items) ((CategoryWindow)object).update();
       flag = false;
       flag2 = true;
       flag3 = false;
+      searchFocused = false;
    }
 
-   public void extractBackground(GuiGraphicsExtractor context, int value, int value2, float amount) {
-   }
-
-   public static final List getItems() {
-      return items;
-   }
+   public void extractBackground(GuiGraphicsExtractor context, int x, int y, float delta) { }
+   public static final List getItems() { return items; }
 
    static {
-      Iterable items2 = ModuleManager.INSTANCE.getItems();
-      var arrayList = new ArrayList(CollectionsKt.collectionSizeOrDefault(items2, 10));
-      int value3 = 0;
-
-      for (Object object : items2) {
-         int value4 = value3++;
-         if (value4 < 0) {
-            CollectionsKt.throwIndexOverflow();
-         }
-
-         Category category = (Category)object;
-         arrayList.add(new CategoryWindow(category, value4));
-      }
-
-      items = arrayList;
+      Iterable categories = ModuleManager.INSTANCE.getItems();
+      var windows = new ArrayList(CollectionsKt.collectionSizeOrDefault(categories, 10));
+      int index = 0;
+      for (Object object : categories) windows.add(new CategoryWindow((Category)object, index++));
+      items = windows;
       animation = new Animation(NotificationManager.Notification.Type.OUT_BACK, 150L);
       animation2 = new Animation(NotificationManager.Notification.Type.IN_QUAD, 100L);
    }
@@ -403,29 +423,16 @@ public final class ClickGuiScreen extends Screen {
    public static final class OpenTask implements Runnable {
       public final int value;
       public final Module module;
-
-      public OpenTask(int value, Module module) {
-         this.value = value;
-         this.module = module;
-      }
-
+      public OpenTask(int value, Module module) { this.value = value; this.module = module; }
       @Override
       public final void run() {
-         try {
-            Thread.sleep(this.value);
-         } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            return;
-         }
-
-         for (Object item : ClickGuiScreen.getItems()) {
-            CategoryWindow categoryWindow = (CategoryWindow)item;
-
-            for (Object items2Item : categoryWindow.getItems2()) {
-               ModuleComponent moduleComponent = (ModuleComponent)items2Item;
-               if (Intrinsics.areEqual(moduleComponent.getModule(), this.module)) {
-                  moduleComponent.applyCurrentTimeMillis();
-               }
+         try { Thread.sleep(this.value); }
+         catch (InterruptedException exception) { Thread.currentThread().interrupt(); return; }
+         for (Object object : ClickGuiScreen.getItems()) {
+            CategoryWindow window = (CategoryWindow)object;
+            for (Object componentObject : window.getItems2()) {
+               ModuleComponent component = (ModuleComponent)componentObject;
+               if (Intrinsics.areEqual(component.getModule(), this.module)) component.applyCurrentTimeMillis();
             }
          }
       }
