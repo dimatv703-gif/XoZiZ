@@ -282,8 +282,9 @@ public final class YaMuzikScreen extends Screen {
         updateLayout();
         int mx = (int)((mouseX - uiLeft) / uiScale);
         int my = (int)((mouseY - uiTop) / uiScale);
-        if (inside(mx, my, 574, 170, 378, 310)) {
-            changePage(verticalAmount < 0 ? 1 : -1);
+        if (inside(mx, my, 584, 202, 358, 210)) {
+            int maxOffset = Math.max(0, tracks.size() - Math.max(1, visibleRows));
+            listOffset = Math.max(0, Math.min(maxOffset, listOffset + (verticalAmount < 0 ? 1 : -1)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
@@ -539,16 +540,17 @@ public final class YaMuzikScreen extends Screen {
         // Queue / search results: five clearly separated rows with full-size thumbnails.
         drawPanel(g, 574, 170, 378, 310, 14.0f,
                 new Color(8, 9, 17, 62), new Color(0,0,0,0));
-        drawStrongLabel(g, activeTab.equals("Search") ? "SEARCH RESULTS" : "UP NEXT", 596, 198, secondary);
-        drawStrongLabel(g, tracks.size() + " TRACKS", 850, 198, accent);
-        visibleRows = Math.min(5, Math.max(1, (280 - 42) / 48));
+        // Keep the queue header minimal: count only, with no "UP NEXT" title.
+        drawStrongLabel(g, tracks.size() + " TRACKS", 850, 185, accent);
+        visibleRows = 4;
+        g.enableScissor(584, 202, 942, 410);
         for (int row = 0; row < visibleRows && listOffset + row < tracks.size(); row++) {
             int index = listOffset + row;
             YandexMusicClient.Track track = tracks.get(index);
-            int ry = 210 + row * 45;
+            int ry = 204 + row * 49;
             boolean selected = index == currentTrack;
             boolean hover = mouseX >= 584 && mouseX <= 942 && mouseY >= ry && mouseY <= ry + 46;
-            if (selected || hover) drawPanel(g, 584, ry, 358, 46, 11.0f,
+            if (selected || hover) drawPanel(g, 584, ry, 358, 44, 11.0f,
                     selected ? new Color(111, 66, 153, 100) : new Color(255,255,255,20),
                     selected ? new Color(203, 151, 255, 105) : new Color(255,255,255,25));
             drawCover(g, track.cover(), 594, ry + 2, 38);
@@ -562,15 +564,15 @@ public final class YaMuzikScreen extends Screen {
                     ry + 25, secondary, 1.0f, rowFont);
             drawLabel(g, selected ? "●" : "›", 918, ry + 23, selected ? accent : secondary);
         }
+        g.disableScissor();
         if (tracks.isEmpty()) {
             drawMainTitle(g, "Nothing here yet", 600, 270, primary);
         }
         int pageCount = Math.max(1, (tracks.size() + visibleRows - 1) / visibleRows);
-        int page = listOffset / visibleRows + 1;
+        int page = Math.min(pageCount, listOffset / visibleRows + 1);
         drawButton(g, 698, 432, 44, 30, "‹", false, mouseX, mouseY);
         String pageLabel = page + " / " + pageCount;
-        FontRenderer pageFont = Fonts.getFontRenderer9();
-        drawStrongLabel(g, pageLabel, 763 - pageFont.computeAmount(pageLabel) / 2.0f, 450, primary);
+        drawCenteredLabel(g, pageLabel, 763, 447, primary);
         drawButton(g, 784, 432, 44, 30, "›", false, mouseX, mouseY);
 
         // Full-width transport dock, detached from the content cards.
@@ -671,8 +673,8 @@ public final class YaMuzikScreen extends Screen {
         if (inside(mx, my, 784, 432, 44, 30)) { changePage(1); return true; }
         if (inside(mx, my, 600, 111, 84, 36)) { search(); return true; }
         if (inside(mx, my, 252, 104, 440, 50)) { searchFocused = true; return true; }
-        if (inside(mx, my, 584, 210, 358, 232)) {
-            int row = (my - 210) / 45;
+        if (inside(mx, my, 584, 204, 358, 196)) {
+            int row = (my - 204) / 49;
             if (row >= 0 && row < visibleRows && listOffset + row < tracks.size()) play(listOffset + row);
             return true;
         }
