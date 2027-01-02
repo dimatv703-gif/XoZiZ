@@ -5,7 +5,7 @@ import su.catlean.api.addon.feature.AddonWidgetContext;
 
 public final class YaMuzikWidget extends AddonWidget {
     private static final float COMPACT_WIDTH = 148.0f;
-    private static final float COMPACT_HEIGHT = 11.0f;
+    private static final float COMPACT_HEIGHT = 12.0f;
 
     public YaMuzikWidget() { super("yamuzik"); }
 
