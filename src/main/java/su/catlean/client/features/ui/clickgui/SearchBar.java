@@ -135,8 +135,8 @@ public final class SearchBar {
             14336,
             null
          );
-         Fonts.getFontRenderer3()
-            .render2(
+         Fonts.getFontRenderer10()
+            .render(
                context,
                value7 == 4 && flag2 ? "Back" : hubSelector3.getName(),
                amount + 20.0F,
@@ -161,7 +161,7 @@ public final class SearchBar {
    private final void render(GuiGraphicsExtractor guiGraphicsExtractor, int value, int value2, float amount, float amount2, float amount3, float amount4) {
       callback = null;
       if (flag2) {
-         Fonts.getFontRenderer3()
+         Fonts.getFontRenderer10()
             .render(
                guiGraphicsExtractor,
                text + (System.currentTimeMillis() % 1000.0 > 500.0 ? "" : "_"),
@@ -228,7 +228,7 @@ public final class SearchBar {
                   }
                }
 
-               Fonts.getFontRenderer3()
+               Fonts.getFontRenderer10()
                   .render(guiGraphicsExtractor, key, amount5, amount22 + 1.0F, Render2D.INSTANCE.computeColor(Color.WHITE, animation.getAmount()));
             }
          }
