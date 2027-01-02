@@ -34,6 +34,7 @@ import su.catlean.client.services.SoundManager;
 import su.catlean.client.services.ThreadManager;
 import su.catlean.utils.animation.Animation;
 import su.catlean.utils.input.InputUtil;
+import su.catlean.utils.render.Render2D;
 import su.catlean.utils.render.Identifiers;
 
 public final class ClickGuiScreen extends Screen {
