@@ -362,7 +362,7 @@ public final class YaMuzikScreen extends Screen {
             }
         }
         g.blit(BACKGROUND_TEXTURE, Math.round(uiLeft), Math.round(uiTop),
-                Math.round(uiLeft + 620.0f * uiScale), Math.round(uiTop + 410.0f * uiScale),
+                Math.round(uiLeft + 900.0f * uiScale), Math.round(uiTop + 560.0f * uiScale),
                 0.0F, 1.0F, 0.0F, 1.0F);
     }
 
