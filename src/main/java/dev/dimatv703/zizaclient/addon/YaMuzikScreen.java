@@ -594,8 +594,8 @@ public final class YaMuzikScreen extends Screen {
         }
         if (inside(mx, my, 52, 214, 156, 42)) { loadWave(); return true; }
         if (inside(mx, my, 52, 264, 156, 42)) { loadLikes(); return true; }
-        if (inside(mx, my, 278, 493, 126, 34)) { toggleLikeCurrent(); return true; }
-        if (inside(mx, my, 414, 493, 126, 34)) { startWaveForCurrent(); return true; }
+        if (inside(mx, my, 278, 458, 126, 34)) { toggleLikeCurrent(); return true; }
+        if (inside(mx, my, 414, 458, 126, 34)) { startWaveForCurrent(); return true; }
         if (inside(mx, my, 60, 385, 137, 34)) {
             int segment = Math.max(0, Math.min(4, (mx - 60) / 28));
             YaMuzikAudio.setVolume((segment + 1) / 5.0f);
