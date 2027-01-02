@@ -15,6 +15,8 @@ import kotlin.random.Random;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
+import org.glavo.webp.WebPImage;
+import org.glavo.webp.WebPFrame;
 import org.jetbrains.annotations.NotNull;
 import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Identifiers;
@@ -60,6 +62,10 @@ public final class RemoteTextureCache {
                            }
                            String contentType = connection.getContentType();
                            String finalUrl = connection.getURL().toString();
+                           if (status != -1 && (status < 200 || status >= 300)) {
+                              responseInfo = "HTTP " + status + ", Content-Type=" + contentType + ", final URL=" + finalUrl;
+                              throw new java.io.IOException("Cover HTTP " + status);
+                           }
                            byte[] imageBytes;
                            try (InputStream stream = connection.getInputStream()) {
                               imageBytes = stream.readAllBytes();
@@ -72,9 +78,34 @@ public final class RemoteTextureCache {
                            responseInfo = "HTTP " + status + ", Content-Type=" + contentType
                               + ", final URL=" + finalUrl + ", bytes=" + imageBytes.length
                               + ", first bytes=" + signature;
+                           boolean webpSignature = imageBytes.length >= 12
+                              && imageBytes[0] == 'R' && imageBytes[1] == 'I'
+                              && imageBytes[2] == 'F' && imageBytes[3] == 'F'
+                              && imageBytes[8] == 'W' && imageBytes[9] == 'E'
+                              && imageBytes[10] == 'B' && imageBytes[11] == 'P';
                            NativeImage read;
-                           try (InputStream stream = new ByteArrayInputStream(imageBytes)) {
-                              read = NativeImage.read(stream);
+                           if (webpSignature || (contentType != null && contentType.toLowerCase(java.util.Locale.ROOT).contains("image/webp"))) {
+                              WebPImage decoded = WebPImage.read(new ByteArrayInputStream(imageBytes));
+                              WebPFrame frame = decoded.getFirstFrame();
+                              int width = frame.getWidth();
+                              int height = frame.getHeight();
+                              if (width <= 0 || height <= 0 || (long) width * height > 16777216L) {
+                                 throw new java.io.IOException("Invalid/oversized WebP dimensions: " + width + "x" + height);
+                              }
+                              read = new NativeImage(width, height, false);
+                              int[] pixels = frame.getArgbArray();
+                              for (int y = 0; y < height; y++) {
+                                 for (int x = 0; x < width; x++) {
+                                    int argb = pixels[y * width + x];
+                                    int abgr = (argb & 0xFF00FF00) | ((argb & 0x00FF0000) >>> 16) | ((argb & 0x000000FF) << 16);
+                                    read.setPixelRGBA(x, y, abgr);
+                                 }
+                              }
+                              System.out.println("[MuzikLV] WebP decoded: " + width + "x" + height);
+                           } else {
+                              try (InputStream stream = new ByteArrayInputStream(imageBytes)) {
+                                 read = NativeImage.read(stream);
+                              }
                            }
                            if (read == null) throw new java.io.IOException("Unsupported/empty cover image");
                            System.out.println("[MuzikLV] Cover decoded: " + responseInfo + " (" + read.getWidth() + "x" + read.getHeight() + ")");
