@@ -103,6 +103,16 @@ public final class MuzikLVWidget extends Widget {
         renderScaled(context, artist, Fonts.getFontRenderer6(), x + 55.0F, y + 20.0F,
                 100.0F, secondary);
 
+        // Animated three-bar playback indicator (no pause/play button).
+        for (int i = 0; i < 3; i++) {
+            float barHeight = 3.0F + (float) Math.sin(
+                    System.currentTimeMillis() / 170.0 + i * 1.2) * 2.0F + 2.0F;
+            float barX = x + 160.0F + i * 3.5F;
+            BoxPass.render(barX, y + 13.0F - barHeight * 0.5F,
+                    2.0F, barHeight, 1.0F, accent, accent, accent, accent,
+                    context.pose(), 0.0F, accent);
+        }
+
         // Progress and elapsed/total time.
         long duration = Math.max(0L, track.durationMs());
         long position = Math.max(0L, YaMuzikAudio.getPositionMs());
