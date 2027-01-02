@@ -515,18 +515,19 @@ public final class YaMuzikScreen extends Screen {
         drawPanel(g, 252, 496, 700, 96, 14.0f,
                 new Color(8, 9, 17, 112), new Color(0,0,0,0));
         drawCover(g, playing == null ? null : playing.cover(), 268, 512, 64);
-        drawStrongLabel(g, fitText(playing == null ? "No track selected" : playing.title(),
-                330, Fonts.getFontRenderer9()), 346, 533, primary);
-        drawLabel(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
-                330, Fonts.getFontRenderer5()), 346, 554, secondary);
+        drawMainTitle(g, fitText(playing == null ? "No track selected" : playing.title(),
+                330, Fonts.getFontRenderer9()), 346, 520, primary);
+        drawStrongLabel(g, fitText(playing == null ? "Pick a track to begin" : playing.artists(),
+                330, Fonts.getFontRenderer9()), 346, 545, secondary);
         long duration = playing == null ? 0L : playing.durationMs();
         long position = Math.min(duration, YaMuzikAudio.getPositionMs());
-        int seekX = 346, seekY = 568, seekW = 330;
-        fillRounded(g, seekX, seekY, seekW, 6, 3, new Color(255,255,255,72).getRGB());
+        int seekX = 346, seekY = 565, seekW = 330;
+        fillRounded(g, seekX, seekY, seekW, 7, 3, new Color(255,255,255,78).getRGB());
         int seekFill = duration > 0 ? (int)(seekW * (position / (double)duration)) : 0;
-        if (seekFill > 0) fillRounded(g, seekX, seekY, seekFill, 6, 3, accent.getRGB());
-        if (duration > 0) fillRounded(g, seekX + seekFill - 4, seekY - 3, 8, 12, 4, new Color(250,245,255,245).getRGB());
-        drawLabel(g, formatTime(position) + " / " + formatTime(duration), 684, 574, secondary);
+        if (seekFill > 0) fillRounded(g, seekX, seekY, seekFill, 7, 3, accent.getRGB());
+        if (duration > 0) fillRounded(g, seekX + seekFill - 5, seekY - 3, 10, 13, 5, new Color(250,245,255,250).getRGB());
+        drawStrongLabel(g, formatTime(position), seekX, 586, primary);
+        drawStrongLabel(g, formatTime(duration), seekX + seekW - Fonts.getFontRenderer9().computeAmount(formatTime(duration)), 586, primary);
 
         drawButton(g, 700, 516, 54, 48, "◀", false, mouseX, mouseY);
         drawButton(g, 768, 510, 82, 58, YaMuzikAudio.isPaused() ? "▶" : "Ⅱ",
@@ -612,7 +613,7 @@ public final class YaMuzikScreen extends Screen {
             if (row >= 0 && row < visibleRows && listOffset + row < tracks.size()) play(listOffset + row);
             return true;
         }
-        if (inside(mx, my, 346, 562, 330, 18)) {
+        if (inside(mx, my, 346, 559, 330, 20)) {
             YandexMusicClient.Track playing = YaMuzikState.getCurrent();
             if (playing != null && playing.durationMs() > 0) {
                 double fraction = Math.max(0.0, Math.min(1.0, (mx - 346) / 330.0));
