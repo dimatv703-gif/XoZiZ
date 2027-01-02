@@ -173,7 +173,7 @@ public final class ClickGuiScreen extends Screen {
       for (ModuleComponent component : visible) {
          float rowY = rowTop + visibleIndex * rowHeight - moduleScroll;
          component.setAmount(listX + 10);
-         component.setAmount2(rowY);
+         component.setAmount2(rowY + 8.0F);
          component.setAmount3(listWidth - 20);
          if (rowY + rowHeight > rowTop && rowY < listClipBottom) {
             boolean enabled = component.getModule().getEnabled();
