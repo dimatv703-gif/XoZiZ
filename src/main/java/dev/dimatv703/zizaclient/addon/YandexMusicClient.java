@@ -348,7 +348,7 @@ public final class YandexMusicClient {
             if (!albumCover.isBlank()) cover = albumCover;
         }
         if (!cover.isBlank()) {
-            cover = cover.replace("%%", "400x400");
+            cover = cover.replace("%%", "1000x1000");
         } else if (albums != null && !albums.isEmpty()) {
             String albumId = str(albums.get(0).getAsJsonObject(), "id");
             if (!albumId.isBlank()) {
