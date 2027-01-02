@@ -341,7 +341,12 @@ public final class ClickGuiScreen extends Screen {
          return false;
       }
       if (mx >= detailX) {
-         if (selectedModule != null) window.applyBooleanValue(mx, my, button);
+         if (selectedModule != null) {
+            for (Object object : selectedModule.getItems()) {
+               SettingComponent setting = (SettingComponent)object;
+               if (setting.testAmount(mx, my, button)) setting.updateAmount(mx, my, button);
+            }
+         }
          return false;
       }
       return false;
