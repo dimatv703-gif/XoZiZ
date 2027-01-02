@@ -3,6 +3,7 @@ package su.catlean.client.features.ui;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.InputStream;
 import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.internal.Intrinsics;
@@ -12,6 +13,9 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import su.catlean.api.category.Category;
@@ -35,6 +39,7 @@ import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.animation.Animation;
 import su.catlean.utils.input.InputUtil;
 import su.catlean.utils.render.Render2D;
+import su.catlean.utils.render.Identifiers;
 
 public final class ClickGuiScreen extends Screen {
    @NotNull
@@ -58,6 +63,8 @@ public final class ClickGuiScreen extends Screen {
    private static String searchText = "";
    private static boolean searchFocused;
    private static ModuleComponent selectedModule;
+   private static Identifier backgroundTexture;
+   private static boolean backgroundTextureAttempted;
 
    private ClickGuiScreen() {
       super(Component.nullToEmpty("LOVEGIRLS BETA"));
@@ -126,8 +133,9 @@ public final class ClickGuiScreen extends Screen {
       float detailX = listX + listWidth;
       float detailWidth = w - side - listWidth;
 
-      this.quad(context, x, y, w, h, new Color(13, 16, 27, 250), new Color(44, 49, 68, 210), 11);
-      this.quad(context, x, y, w, top, new Color(18, 21, 34, 255), new Color(18, 21, 34, 255), 10);
+      this.drawBackground(context, x, y, w, h);
+      this.quad(context, x, y, w, h, new Color(12, 8, 28, 132), new Color(176, 112, 255, 235), 11);
+      this.quad(context, x, y, w, top, new Color(22, 14, 43, 205), new Color(124, 77, 188, 225), 10);
       this.quad(context, x + side, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
       this.quad(context, detailX, y + top, 1, h - top, new Color(42, 47, 64, 190), new Color(42, 47, 64, 190), 0);
 
@@ -140,7 +148,7 @@ public final class ClickGuiScreen extends Screen {
       Fonts.getFontRenderer10().render(context, searchText.isEmpty() ? "Search modules" : searchText,
             searchX + 10, y + 19, searchText.isEmpty() ? new Color(126, 132, 151) : new Color(238, 233, 248));
 
-      this.quad(context, x + 1, y + top, side - 1, h - top - 1, new Color(10, 13, 23, 255), new Color(10, 13, 23, 255), 0);
+      this.quad(context, x + 1, y + top, side - 1, h - top - 1, new Color(14, 10, 30, 218), new Color(76, 48, 113, 190), 0);
       float catY = y + top + 16;
       for (int i = 0; i < items.size(); i++) {
          CategoryWindow window = (CategoryWindow)items.get(i);
@@ -179,27 +187,29 @@ public final class ClickGuiScreen extends Screen {
          if (rowY + rowHeight > rowTop && rowY < listClipBottom) {
             boolean enabled = component.getModule().getEnabled();
             this.quad(context, listX + 9, rowY, listWidth - 18, 37,
-                  enabled ? new Color(42, 30, 60, 255) : new Color(20, 24, 37, 245),
-                  enabled ? new Color(116, 72, 163, 160) : new Color(44, 50, 68, 190), 6);
+                  enabled ? new Color(69, 37, 102, 235) : new Color(32, 29, 49, 230),
+                  enabled ? new Color(193, 128, 255, 225) : new Color(100, 89, 128, 200), 7);
             if (enabled) this.quad(context, listX + 10, rowY + 8, 2, 21,
                   new Color(186, 112, 255), new Color(186, 112, 255), 1);
             Fonts.getFontRenderer10().render(context, component.getModule().getText3(),
                   listX + 19, rowY + 9, enabled ? new Color(248, 239, 255) : new Color(212, 216, 229));
             String sub = this.capitalize(component.getModule().getCategory().getId());
             Fonts.getFontRenderer5().render(context, sub, listX + 19, rowY + 24, new Color(125, 132, 152));
-            float switchX = listX + listWidth - 39;
-            this.quad(context, switchX, rowY + 11, 22, 13,
-                  enabled ? new Color(145, 83, 207) : new Color(56, 63, 81), 
-                  enabled ? new Color(145, 83, 207) : new Color(56, 63, 81), 7);
-            this.quad(context, switchX + (enabled ? 11 : 2), rowY + 13, 9, 9,
-                  new Color(245, 241, 255), new Color(245, 241, 255), 5);
+            float switchX = listX + listWidth - 43;
+            this.quad(context, switchX, rowY + 10, 30, 17,
+                  enabled ? new Color(139, 75, 205, 255) : new Color(55, 52, 75, 255),
+                  enabled ? new Color(213, 164, 255, 255) : new Color(117, 106, 145, 230), 9);
+            this.quad(context, switchX + (enabled ? 15 : 2), rowY + 12, 13, 13,
+                  new Color(255, 250, 255), new Color(255, 255, 255, 235), 7);
+            if (enabled) this.quad(context, switchX + 17, rowY + 14, 9, 9,
+                  new Color(255, 255, 255, 90), new Color(255, 255, 255, 0), 5);
          }
          visibleIndex++;
       }
       context.disableScissor();
 
       this.quad(context, detailX + 1, y + top + 1, detailWidth - 2, h - top - 2,
-            new Color(15, 18, 30, 255), new Color(15, 18, 30, 255), 0);
+            new Color(13, 10, 29, 205), new Color(76, 48, 113, 150), 0);
       if (selectedModule == null || selectedModule.getModule() == null) {
          Fonts.getFontRenderer10().render(context, "Select a module", detailX + 18, y + top + 24,
                new Color(205, 209, 224));
@@ -225,6 +235,29 @@ public final class ClickGuiScreen extends Screen {
             settingY += Math.max(22.0F, setting.getAmount6() + 8.0F);
          }
          context.disableScissor();
+      }
+   }
+
+   private void drawBackground(GuiGraphicsExtractor context, float x, float y, float w, float h) {
+      if (!backgroundTextureAttempted) {
+         backgroundTextureAttempted = true;
+         try (InputStream stream = ClickGuiScreen.class.getResourceAsStream("/assets/catlean/textures/gui/lovegirls_background.jpg")) {
+            if (stream != null) {
+               NativeImage image = NativeImage.read(stream);
+               DynamicTexture texture = new DynamicTexture(() -> "lovegirls_gui_background", image);
+               backgroundTexture = Identifiers.computeIdentifier("catlean", "textures/gui/lovegirls_background");
+               MinecraftHolder.getMinecraft().getTextureManager().register(backgroundTexture, texture);
+            } else {
+               System.err.println("[LOVEGIRLS BETA] GUI background resource not found");
+            }
+         } catch (Exception exception) {
+            System.err.println("[LOVEGIRLS BETA] GUI background load failed: " + exception);
+         }
+      }
+      if (backgroundTexture != null) {
+         Render2D.defaultImpl(Render2D.INSTANCE, context.pose(), backgroundTexture, x, y, w, h,
+               Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE, 0.0F, 0.0F, 1.0F, 1.0F,
+               false, 31744, null);
       }
    }
 
