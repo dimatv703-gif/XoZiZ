@@ -48,9 +48,10 @@ public final class MuzikLVWidget extends Widget {
                 coverUrl = url;
                 coverTexture = null;
             }
-            if (coverTexture == null) {
-                coverTexture = RemoteTextureCache.INSTANCE.computeIdentifier(coverUrl);
-            }
+            // computeIdentifier returns the placeholder while the download is in
+            // flight. Call again on later updates so the real registered texture
+            // replaces that placeholder as soon as the cache is ready.
+            coverTexture = RemoteTextureCache.INSTANCE.computeIdentifier(coverUrl);
         }
     }
 
@@ -90,10 +91,12 @@ public final class MuzikLVWidget extends Widget {
         }
 
         // Track metadata and a subtle live playback indicator.
-        String title = fit(track.title(), 22);
-        String artist = fit(track.artists(), 26);
-        Fonts.getFontRenderer5().render(context, title, x + 55.0F, y + 7.0F, primary);
-        Fonts.getFontRenderer6().render(context, artist, x + 55.0F, y + 20.0F, secondary);
+        String title = fitToWidth(track.title(), Fonts.getFontRenderer5(), 100.0F);
+        String artist = fitToWidth(track.artists(), Fonts.getFontRenderer6(), 100.0F);
+        renderScaled(context, title, Fonts.getFontRenderer5(), x + 55.0F, y + 7.0F,
+                100.0F, primary);
+        renderScaled(context, artist, Fonts.getFontRenderer6(), x + 55.0F, y + 20.0F,
+                100.0F, secondary);
 
         boolean paused = YaMuzikAudio.isPaused();
         if (!paused) {
@@ -149,9 +152,31 @@ public final class MuzikLVWidget extends Widget {
         super.onInput$Action(key, action);
     }
 
-    private static String fit(String value, int max) {
+    private static String fitToWidth(String value, su.catlean.client.render.font.FontRenderer font,
+                                     float maxWidth) {
         if (value == null) return "";
-        return value.length() <= max ? value : value.substring(0, Math.max(1, max - 1)) + "…";
+        String result = value;
+        while (!result.isEmpty() && font.computeAmount(result) > maxWidth) {
+            result = result.substring(0, result.length() - 1);
+        }
+        if (!result.equals(value) && result.length() > 1) {
+            result = result.substring(0, result.length() - 1) + "…";
+        }
+        return result;
+    }
+
+    private static void renderScaled(GuiGraphicsExtractor context, String value,
+                                     su.catlean.client.render.font.FontRenderer font,
+                                     float x, float y, float maxWidth, Color color) {
+        if (value.isEmpty()) return;
+        float textWidth = font.computeAmount(value);
+        float scale = textWidth > maxWidth ? maxWidth / textWidth : 1.0F;
+        context.pose().pushMatrix();
+        context.pose().translate(x, y);
+        context.pose().scale(scale, scale);
+        context.pose().translate(-x, -y);
+        font.render(context, value, x, y, color);
+        context.pose().popMatrix();
     }
 
     private static String formatTime(long millis) {
