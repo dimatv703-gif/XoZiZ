@@ -368,7 +368,7 @@ public final class ClickGuiScreen extends Screen {
       float settingsButtonY = y + h - 39.0F;
       if (mx >= settingsButtonX && mx <= x + w - 16.0F
             && my >= settingsButtonY && my <= y + h - 12.0F) {
-         MinecraftHolder.getMinecraft().screen = SettingsScreen.INSTANCE;
+         MinecraftHolder.getMinecraft().gui.setScreen(SettingsScreen.INSTANCE);
          return false;
       }
       if (mx >= x && mx <= x + side && my >= y + top + 8) {
