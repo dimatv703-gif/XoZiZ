@@ -180,6 +180,8 @@ public final class ClickGuiScreen extends Screen {
       float rowTop = y + top + 38;
       float rowHeight = 43.0F;
       float listClipBottom = y + h - 54;
+      float maxModuleScroll = Math.max(0.0F, visible.size() * rowHeight - (listClipBottom - rowTop));
+      moduleScroll = Math.max(0.0F, Math.min(moduleScroll, maxModuleScroll));
       moduleReveal = Math.min(1.0F, moduleReveal + 0.16F);
       int visibleIndex = 0;
       context.enableScissor((int)(listX + 6), (int)rowTop, (int)(detailX - 6), (int)listClipBottom);
@@ -356,7 +358,7 @@ public final class ClickGuiScreen extends Screen {
       float x = (this.width - w) / 2.0F;
       float y = (this.height - h) / 2.0F;
       float top = 48.0F;
-      float side = Math.min(116.0F, Math.max(72.0F, w * 0.16F));
+      float side = Math.min(154.0F, Math.max(136.0F, w * 0.19F));
       float listWidth = Math.min(224.0F, Math.max(132.0F, w * 0.29F));
       float listX = x + side;
       float detailX = listX + listWidth;
@@ -393,6 +395,8 @@ public final class ClickGuiScreen extends Screen {
             if (searchText.isEmpty() || haystack.contains(searchText.toLowerCase())) visible.add(component);
          }
          float rowTop = y + top + 38;
+         float listClipBottom = y + h - 54;
+         if (my < rowTop || my >= listClipBottom) return false;
          int index = (int)((my - rowTop + moduleScroll) / 43.0F);
          if (index >= 0 && index < visible.size()) {
             ModuleComponent component = visible.get(index);
@@ -472,12 +476,27 @@ public final class ClickGuiScreen extends Screen {
    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
       float panelWidth = Math.min(820.0F, Math.max(280.0F, this.width * 0.86F));
       float panelX = (this.width - panelWidth) / 2.0F;
-      float side = Math.min(116.0F, Math.max(72.0F, panelWidth * 0.16F));
+      float panelHeight = Math.min(520.0F, Math.max(200.0F, this.height * 0.84F));
+      float panelTop = (this.height - panelHeight) / 2.0F;
+      float side = Math.min(154.0F, Math.max(136.0F, panelWidth * 0.19F));
       float listWidth = Math.min(224.0F, Math.max(132.0F, panelWidth * 0.29F));
       float left = panelX + side;
       float listRight = left + listWidth;
-      if (x >= left && x < listRight) moduleScroll = Math.max(0, moduleScroll - (float)vertical * 28.0F);
-      else if (x >= listRight) settingsScroll = Math.max(0, settingsScroll - (float)vertical * 24.0F);
+      float rowTop = panelTop + 48.0F + 38.0F;
+      float listClipBottom = panelTop + panelHeight - 54.0F;
+      if (x >= left && x < listRight && y >= rowTop && y < listClipBottom) {
+         CategoryWindow window = this.currentWindow();
+         int count = 0;
+         if (window != null) {
+            for (ModuleComponent component : window.getItems2()) {
+               String haystack = (component.getModule().getText3() + " " + component.getModule().getId()
+                     + " " + component.getModule().getCategory().getId()).toLowerCase();
+               if (searchText.isEmpty() || haystack.contains(searchText.toLowerCase())) count++;
+            }
+         }
+         float maxScroll = Math.max(0.0F, count * 43.0F - (listClipBottom - rowTop));
+         moduleScroll = Math.max(0.0F, Math.min(maxScroll, moduleScroll - (float)vertical * 28.0F));
+      } else if (x >= listRight) settingsScroll = Math.max(0, settingsScroll - (float)vertical * 24.0F);
       return false;
    }
 
