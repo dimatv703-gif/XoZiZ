@@ -24,6 +24,10 @@ import su.catlean.utils.MinecraftHolder;
 import su.catlean.utils.render.Identifiers;
 import java.awt.Desktop;
 import java.net.URI;
+import java.net.URL;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -34,6 +38,8 @@ public final class YaMuzikScreen extends Screen {
     private static final Identifier BACKGROUND_TEXTURE =
             Identifiers.computeIdentifier("catlean:textures/gui/yamuzik_background_runtime");
     private static boolean backgroundTextureLoaded;
+    private static final Map<String, Identifier> COVER_TEXTURES = new ConcurrentHashMap<>();
+    private static final Set<String> LOADING_COVERS = ConcurrentHashMap.newKeySet();
     private static final List<YandexMusicClient.Track> tracks = new ArrayList<>();
     private static String status = YandexMusicClient.isAuthorized()
             ? "Yandex Music account connected" : "Connect your account to access your library";
@@ -228,6 +234,61 @@ public final class YaMuzikScreen extends Screen {
                 Math.max(2, r - inset), toned(fill, 64).getRGB());
     }
 
+    private void drawCover(GuiGraphicsExtractor g, String cover, int x, int y, int size) {
+        if (cover == null || cover.isBlank()) {
+            drawPanel(g, x, y, size, size, 8.0f,
+                    toned(ThemeManager.INSTANCE.getColor2(), 100), ThemeManager.INSTANCE.getColor6());
+            drawCenteredLabel(g, "♫", x + size / 2.0f, y + size / 2.0f, Color.WHITE);
+            return;
+        }
+        String url = cover.startsWith("http://") || cover.startsWith("https://")
+                ? cover : "https://" + cover.replaceFirst("^/+", "");
+        Identifier texture = COVER_TEXTURES.get(url);
+        if (texture == null) {
+            if (LOADING_COVERS.add(url)) {
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        URI parsed = URI.create(url);
+                        String host = parsed.getHost();
+                        if (!"https".equalsIgnoreCase(parsed.getScheme()) || host == null
+                                || !(host.equals("avatars.yandex.net") || host.endsWith(".yandex.net")))
+                            throw new IllegalArgumentException("Untrusted cover URL");
+                        BufferedImage decoded = ImageIO.read(new URL(url));
+                        if (decoded == null || decoded.getWidth() < 1 || decoded.getHeight() < 1
+                                || (long) decoded.getWidth() * decoded.getHeight() > 4194304L)
+                            throw new IllegalArgumentException("Invalid cover image");
+                        NativeImage nativeImage = new NativeImage(decoded.getWidth(), decoded.getHeight(), false);
+                        for (int py = 0; py < decoded.getHeight(); py++)
+                            for (int px = 0; px < decoded.getWidth(); px++)
+                                nativeImage.setPixel(px, py, decoded.getRGB(px, py));
+                        Minecraft.getInstance().execute(() -> {
+                            try {
+                                Identifier id = Identifiers.computeIdentifier(
+                                        "catlean:textures/gui/yamuzik_cover_" + Integer.toHexString(url.hashCode()));
+                                MinecraftHolder.getMinecraft().getTextureManager().register(id,
+                                        (AbstractTexture) new DynamicTexture(() -> "yamuzik_cover", nativeImage));
+                                COVER_TEXTURES.put(url, id);
+                            } catch (Exception exception) {
+                                nativeImage.close();
+                            } finally {
+                                LOADING_COVERS.remove(url);
+                            }
+                        });
+                    } catch (Exception exception) {
+                        LOADING_COVERS.remove(url);
+                    }
+                });
+            }
+            drawPanel(g, x, y, size, size, 8.0f,
+                    toned(ThemeManager.INSTANCE.getColor2(), 100), ThemeManager.INSTANCE.getColor6());
+            drawCenteredLabel(g, "♫", x + size / 2.0f, y + size / 2.0f, Color.WHITE);
+            return;
+        }
+        g.blit(texture, x, y, x + size, y + size, 0.0F, 1.0F, 0.0F, 1.0F);
+        drawPanel(g, x, y, size, size, 8.0f, new Color(0, 0, 0, 0),
+                new Color(255, 255, 255, 65));
+    }
+
     private String fitText(String value, float maxWidth, FontRenderer font) {
         if (value == null || value.isEmpty()) return "";
         if (font.computeAmount(value) <= maxWidth) return value;
@@ -333,17 +394,17 @@ public final class YaMuzikScreen extends Screen {
 
         drawBrandLabel(g, "zizaClient", x + 30, y + 27, ThemeManager.INSTANCE.getColor2());
         drawMainTitle(g, "YA.MUZIK", x + 30, y + 48, text);
-        drawLabel(g, "YOUR PERSONAL MUSIC SPACE", x + 30, y + 72, muted);
+        drawLabel(g, "PERSONAL AUDIO SYSTEM", x + 30, y + 72, muted);
 
-        drawButton(g, x + 22, y + 104, 156, 31, "SEARCH",
+        drawButton(g, x + 22, y + 104, 156, 31, "⌕  SEARCH",
                 activeTab.equals("Search"), mouseX, mouseY);
-        drawButton(g, x + 22, y + 143, 156, 31, "MY WAVE",
+        drawButton(g, x + 22, y + 143, 156, 31, "〰  MY WAVE",
                 activeTab.equals("My Wave"), mouseX, mouseY);
-        drawButton(g, x + 22, y + 182, 156, 31, "LIKED",
+        drawButton(g, x + 22, y + 182, 156, 31, "♡  LIKED",
                 activeTab.equals("Liked"), mouseX, mouseY);
 
-        drawLabel(g, "MUSIC", x + 216, y + 31, muted);
-        drawLabel(g, activeTab.toUpperCase(), x + 216, y + 52, text);
+        drawLabel(g, "LIBRARY / STREAM", x + 216, y + 27, muted);
+        drawMainTitle(g, activeTab.toUpperCase(), x + 216, y + 49, text);
         drawButton(g, x + w - 154, y + 24, 132, 30, "ACCOUNT",
                 false, mouseX, mouseY);
 
@@ -376,13 +437,15 @@ public final class YaMuzikScreen extends Screen {
                         index == currentTrack ? ThemeManager.INSTANCE.getColor10()
                                 : ThemeManager.INSTANCE.getColor4(), outline);
             }
-            float rowCenter = x + 198 + (w - 210) / 2.0f;
-            float textWidth = w - 260.0f;
+            drawCover(g, track.cover(), x + 212, ry + 3, 28);
+            float textWidth = w - 290.0f;
             String title = fitText(track.title(), textWidth, Fonts.getFontRenderer6());
             String artists = fitText(track.artists(), textWidth, Fonts.getFontRenderer());
-            drawCenteredLabel(g, title, rowCenter, ry + 10,
+            drawLabel(g, title, x + 250, ry + 9,
                     index == currentTrack ? ThemeManager.INSTANCE.getColor2() : text);
-            drawCenteredLabel(g, artists, rowCenter, ry + 24, muted);
+            drawLabel(g, artists, x + 250, ry + 23, muted);
+            drawLabel(g, index == currentTrack ? "●" : "›", x + w - 39, ry + 14,
+                    index == currentTrack ? ThemeManager.INSTANCE.getColor2() : muted);
         }
         if (tracks.isEmpty()) drawLabel(g, status, x + 218, listTop + 54, muted);
 
@@ -390,24 +453,25 @@ public final class YaMuzikScreen extends Screen {
         drawPanel(g, x + 198, bottom, w - 210, 88, 15.0f,
                 ThemeManager.INSTANCE.getColor5(), outline);
         YandexMusicClient.Track playing = YaMuzikState.getCurrent();
-        String now = playing == null ? "Nothing is playing"
-                : playing.artists() + " — " + playing.title();
-        if (now.length() > 58) now = now.substring(0, 55) + "...";
-        drawLabel(g, now, x + 218, bottom + 16, text);
+        drawCover(g, playing == null ? null : playing.cover(), x + 212, bottom + 12, 58);
+        String now = playing == null ? "Nothing is playing" : playing.title();
+        String artistNow = playing == null ? "Choose a track to start" : playing.artists();
+        drawLabel(g, fitText(now, 240, Fonts.getFontRenderer6()), x + 282, bottom + 22, text);
+        drawLabel(g, fitText(artistNow, 240, Fonts.getFontRenderer()), x + 282, bottom + 39, muted);
         long duration = playing == null ? 0L : playing.durationMs();
         long position = Math.min(duration, YaMuzikAudio.getPositionMs());
-        int seekX = x + 218, seekY = bottom + 27, seekW = w - 252;
+        int seekX = x + 282, seekY = bottom + 55, seekW = w - 316;
         g.fill(seekX, seekY, seekX + seekW, seekY + 3, toned(ThemeManager.INSTANCE.getColor8(), 130).getRGB());
         if (duration > 0) g.fill(seekX, seekY, seekX + (int)(seekW * (position / (double)duration)), seekY + 3,
                 ThemeManager.INSTANCE.getColor2().getRGB());
-        drawLabel(g, formatTime(position) + " / " + formatTime(duration), seekX, bottom + 39, muted);
+        drawLabel(g, formatTime(position) + " / " + formatTime(duration), seekX, bottom + 68, muted);
         drawButton(g, x + 20, bottom + 34, 30, 24, "−", false, mouseX, mouseY);
-        drawLabel(g, Math.round(YaMuzikAudio.getVolume() * 100) + "%", x + 58, bottom + 47, muted);
+        drawLabel(g, "VOL " + Math.round(YaMuzikAudio.getVolume() * 100) + "%", x + 58, bottom + 47, muted);
         drawButton(g, x + 108, bottom + 34, 30, 24, "+", false, mouseX, mouseY);
-        drawButton(g, x + w / 2 - 100, bottom + 54, 36, 30, "‹", false, mouseX, mouseY);
+        drawButton(g, x + w / 2 - 100, bottom + 54, 36, 30, "◀", false, mouseX, mouseY);
         drawButton(g, x + w / 2 - 54, bottom + 54, 108, 30,
-                YaMuzikAudio.isPaused() ? "▶  PLAY" : "Ⅱ  PAUSE", false, mouseX, mouseY);
-        drawButton(g, x + w / 2 + 64, bottom + 54, 36, 30, "›", false, mouseX, mouseY);
+                YaMuzikAudio.isPaused() ? "▶  PLAY" : "Ⅱ  PAUSE", true, mouseX, mouseY);
+        drawButton(g, x + w / 2 + 64, bottom + 54, 36, 30, "▶", false, mouseX, mouseY);
         drawButton(g, x + w - 102, bottom + 54, 82, 30, "CLOSE", false, mouseX, mouseY);
         drawLabel(g, status, x + 218, y + h - 10, muted);
 
